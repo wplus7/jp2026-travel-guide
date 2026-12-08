@@ -51,7 +51,7 @@ python scripts/build_site.py
 git add -A && git commit -m "feat: ..."
 ```
 
-版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.1.0`）。
+版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.1.2`）。
 
 ## 数据与免责
 
