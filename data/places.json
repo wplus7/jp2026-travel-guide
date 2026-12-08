@@ -1,0 +1,218 @@
+{
+  "hkg": {
+    "id": "hkg",
+    "name": "香港国际机场",
+    "lat": 22.312599,
+    "lon": 113.9173,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "香港國際機場, 東岸路, 赤鱲角, 大嶼山, 離島區, 新界, 香港, 中国"
+  },
+  "cts": {
+    "id": "cts",
+    "name": "新千岁机场",
+    "lat": 42.786787,
+    "lon": 141.68296,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "新千歳空港, 浪漫通り, 千歲市, 石狩振興局, 北海道, 北海道地方, 066-8655, 日本"
+  },
+  "otaru_korakuen": {
+    "id": "otaru_korakuen",
+    "name": "おたる宏楽園",
+    "lat": 43.161656,
+    "lon": 141.049953,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "新光五丁目, 新光, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0152, 日本"
+  },
+  "otaru_canal": {
+    "id": "otaru_canal",
+    "name": "小樽运河",
+    "lat": 43.202023,
+    "lon": 141.0006,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "小樽運河, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0031, 日本"
+  },
+  "sakaimachi": {
+    "id": "sakaimachi",
+    "name": "堺町通り",
+    "lat": 43.190996,
+    "lon": 141.006996,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "小樽堺町郵便局, 堺町通り, 色内一丁目, 東雲町, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0027, 日本"
+  },
+  "kitaichi_glass": {
+    "id": "kitaichi_glass",
+    "name": "北一硝子",
+    "lat": 43.193447,
+    "lon": 141.007936,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "北一硝子特約駐車場, 小樽港線, 色内一丁目, 堺町, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0021, 日本"
+  },
+  "otaru_musicbox": {
+    "id": "otaru_musicbox",
+    "name": "小樽音乐盒堂",
+    "lat": 43.190579,
+    "lon": 141.007792,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "小樽音樂盒堂本館, 入舟線, 入船一丁目, 相生町, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0028, 日本"
+  },
+  "hnd": {
+    "id": "hnd",
+    "name": "羽田机场",
+    "lat": 35.545692,
+    "lon": 139.776099,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "东京国际机场, 羽田空港, 大田區, 东京都/東京都, 144-0041, 日本"
+  },
+  "kawaguchiko": {
+    "id": "kawaguchiko",
+    "name": "河口湖",
+    "lat": 35.51306,
+    "lon": 138.744824,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "河口湖, 富士河口湖町, 南都留郡, 山梨县, 401-0392, 日本"
+  },
+  "haostay": {
+    "id": "haostay",
+    "name": "HAOSTAY 河口湖",
+    "lat": 35.503587,
+    "lon": 138.760437,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "Haostay - Fujikawaguchiko, 青木ヶ原船津線, 船津, 勝山, 富士河口湖町, 南都留郡, 山梨县, 401-0392, 日本"
+  },
+  "oishi_park": {
+    "id": "oishi_park",
+    "name": "大石公园",
+    "lat": 35.52329,
+    "lon": 138.746537,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "大石公園, 大石, 富士河口湖町, 南都留郡, 山梨县, 401-0392, 日本"
+  },
+  "music_forest": {
+    "id": "music_forest",
+    "name": "河口湖音乐之森美术馆",
+    "lat": 35.5177,
+    "lon": 138.7665,
+    "source": "manual",
+    "display_name": "河口湖畔河口3077-20，人工估算"
+  },
+  "ropeway": {
+    "id": "ropeway",
+    "name": "天上山公园缆车",
+    "lat": 35.50364,
+    "lon": 138.777071,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "天上山公園, 浅川, 富士河口湖町, 南都留郡, 山梨县, 401-0392, 日本"
+  },
+  "shinjuku_station": {
+    "id": "shinjuku_station",
+    "name": "新宿站",
+    "lat": 35.688726,
+    "lon": 139.698762,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "新宿駅;3番出入口, 西新宿一丁目, 西新宿, 新宿区, 东京都/東京都, 160-0023, 日本"
+  },
+  "via_inn": {
+    "id": "via_inn",
+    "name": "VIA INN 新宿",
+    "lat": 35.693326,
+    "lon": 139.707415,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "ヴィアイン新宿, 新宿五丁目, 新宿区, 東京都"
+  },
+  "meiji_jingu": {
+    "id": "meiji_jingu",
+    "name": "明治神宫",
+    "lat": 35.674842,
+    "lon": 139.699627,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "明治神宮, 1, 代々木神園町, 澀谷區, 东京都/東京都, 151-8557, 日本"
+  },
+  "shibuya_crossing": {
+    "id": "shibuya_crossing",
+    "name": "涩谷十字路口",
+    "lat": 35.659495,
+    "lon": 139.700498,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "澀谷路口, 道玄坂, 道玄坂二丁目, 道玄坂, 澀谷區, 东京都/東京都, 150-0043, 日本"
+  },
+  "shinjuku_gyoen": {
+    "id": "shinjuku_gyoen",
+    "name": "新宿御苑",
+    "lat": 35.685072,
+    "lon": 139.709547,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "新宿御苑, 新宿区, 东京都/東京都, 160-0014, 日本"
+  },
+  "sensoji": {
+    "id": "sensoji",
+    "name": "浅草寺",
+    "lat": 35.713403,
+    "lon": 139.795526,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "淺草寺, 1, 浅草二丁目, 浅草, 臺東區, 东京都/東京都, 111-0032, 日本"
+  },
+  "ueno_park": {
+    "id": "ueno_park",
+    "name": "上野公园",
+    "lat": 35.714019,
+    "lon": 139.773929,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "上野恩赐公园, 83, 臺東區, 东京都/東京都, 110-0007, 日本"
+  },
+  "akihabara": {
+    "id": "akihabara",
+    "name": "秋叶原",
+    "lat": 35.701893,
+    "lon": 139.774368,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "秋葉原, 臺東區, 东京都/東京都, 110-0006, 日本"
+  },
+  "tsukiji": {
+    "id": "tsukiji",
+    "name": "筑地场外市场",
+    "lat": 35.665388,
+    "lon": 139.770473,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "築地場外市場, 晴海通り, 築地一丁目, 築地, 中央区, 东京都/東京都, 104-0045, 日本"
+  },
+  "ginza": {
+    "id": "ginza",
+    "name": "银座",
+    "lat": 35.672013,
+    "lon": 139.76472,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "銀座, 中央区, 东京都/東京都, 104-0061, 日本"
+  },
+  "disneyland": {
+    "id": "disneyland",
+    "name": "东京迪士尼乐园",
+    "lat": 35.632659,
+    "lon": 139.881417,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "東京迪士尼樂園;东京迪士尼乐园, 舞浜(大字), 舞浜, 浦安市, 千葉縣, 279-0031, 日本"
+  },
+  "disneysea": {
+    "id": "disneysea",
+    "name": "东京迪士尼海洋",
+    "lat": 35.627259,
+    "lon": 139.884411,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "東京迪士尼海洋, 舞浜, 浦安市, 千葉縣, 279-0031, 日本"
+  },
+  "nrt": {
+    "id": "nrt",
+    "name": "成田机场",
+    "lat": 35.775852,
+    "lon": 140.393324,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "成田國際機場, 成田市, 千葉縣, 286-8585, 日本"
+  },
+  "hotel_ginnan": {
+    "id": "hotel_ginnan",
+    "name": "Hotel Ginnan 筑地",
+    "lat": 35.6681,
+    "lon": 139.7723,
+    "source": "manual",
+    "display_name": "東京都中央区築地2-15-4（人工估算）"
+  }
+}

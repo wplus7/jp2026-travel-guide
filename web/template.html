@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f1ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="日本行程 2026">
+<title>北海道·富士山·东京｜2026 冬季行程</title>
+<style>
+:root{
+  --bg:#f4f1ea; --card:#fffdf8; --ink:#211e19; --sub:#746d61;
+  --line:#e5ddcf; --accent:#c0442c; --accent-soft:#f7e5df;
+  --indigo:#2d4a58; --indigo-soft:#e3ecef;
+  --gold:#a87c34; --green:#3d6a50; --green-soft:#e3efe8;
+  --map-bg:#e9eeea; --grid:#cfd9d3;
+  --shadow:0 1px 2px rgba(50,38,24,.05),0 10px 28px rgba(50,38,24,.07);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141311; --card:#1e1c19; --ink:#f1ece3; --sub:#a9a196;
+    --line:#332f28; --accent:#e27055; --accent-soft:#3a241f;
+    --indigo:#8fb3c0; --indigo-soft:#22323a;
+    --gold:#d0a45c; --green:#7fb494; --green-soft:#223129;
+    --map-bg:#19221f; --grid:#2c3833;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);line-height:1.62;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Noto Sans SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+.serif{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",serif}
+
+/* ---------- hero ---------- */
+body:not([data-tab="days"]) .hero{display:none}
+.hero{
+  position:relative;padding:26px 0 20px;overflow:hidden;
+  border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(120% 90% at 100% 0%,rgba(192,68,44,.10),transparent 62%),
+    radial-gradient(90% 70% at 0% 100%,rgba(45,74,88,.10),transparent 60%);
+}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kicker{font-size:10px;letter-spacing:.22em;color:var(--sub);text-transform:uppercase}
+.share-btn{
+  border:1px solid var(--line);background:var(--card);color:var(--sub);
+  border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;
+}
+.share-btn:active{transform:scale(.97)}
+.hero h1{
+  font-size:31px;line-height:1.25;letter-spacing:.04em;margin:10px 0 6px;font-weight:600;
+}
+.hero h1 em{font-style:normal;color:var(--accent);margin:0 5px}
+.hero .dates{color:var(--sub);font-size:13px;letter-spacing:.03em;margin:0}
+.hero .dates b{color:var(--ink);font-weight:600}
+.countdown{
+  display:inline-flex;align-items:center;gap:7px;margin-top:12px;
+  background:var(--accent-soft);color:var(--accent);border-radius:999px;
+  padding:6px 13px;font-size:12.5px;font-weight:600;
+}
+.countdown .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:18px}
+.hero-stats div{text-align:left;min-width:0}
+.hero-stats .n{font-size:18px;font-weight:600;line-height:1.2;white-space:nowrap}
+.hero-stats .l{font-size:9.5px;color:var(--sub);letter-spacing:.03em;white-space:nowrap}
+.seal{
+  position:absolute;right:18px;top:78px;width:38px;height:38px;border:1.5px solid var(--accent);
+  color:var(--accent);border-radius:6px;display:grid;place-items:center;font-size:17px;
+  font-family:"Songti SC",serif;opacity:.75;transform:rotate(-6deg);
+}
+
+/* ---------- panels ---------- */
+.panel{display:none;padding-bottom:20px}
+.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin:24px 0 8px}
+.sec-h h2{font-size:20px;margin:0;font-weight:600;letter-spacing:.02em}
+.sec-h .en{font-size:9.5px;letter-spacing:.2em;color:var(--sub);text-transform:uppercase}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px;margin:13px 0;
+}
+p{margin:.35em 0}
+
+/* ---------- day strip ---------- */
+.day-strip{
+  position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;
+  padding:10px 16px;margin:0 -16px 4px;
+  background:var(--bg);backdrop-filter:blur(14px);
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.day-strip::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--sub);
+  border-radius:999px;padding:6px 12px;font-size:12px;white-space:nowrap;cursor:pointer;
+  transition:.15s;
+}
+.chip small{font-size:9.5px;opacity:.7;margin-left:3px}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.active small{opacity:.85}
+
+/* ---------- day card ---------- */
+.day-head{display:flex;align-items:flex-start;gap:12px}
+.day-num{
+  font-size:10px;letter-spacing:.12em;color:var(--accent);font-weight:700;
+  border:1px solid currentColor;border-radius:5px;padding:3px 6px;margin-top:3px;white-space:nowrap;
+}
+.day-title{flex:1}
+.day-date{font-size:12px;color:var(--sub);letter-spacing:.04em}
+.day-title h2{font-size:20px;line-height:1.35;margin:2px 0 0;font-weight:600}
+.city-tag{
+  font-size:10.5px;color:var(--indigo);background:var(--indigo-soft);
+  border-radius:999px;padding:4px 9px;white-space:nowrap;margin-top:2px;
+}
+.hotel-row{
+  display:flex;gap:9px;align-items:flex-start;margin-top:14px;padding:10px 12px;
+  background:var(--green-soft);border-radius:12px;font-size:12.5px;line-height:1.5;
+}
+.hotel-row .hi{font-size:15px;line-height:1.3}
+.hotel-row b{display:block;font-size:13px}
+.hotel-row span{color:var(--sub);font-size:11.5px}
+.hotel-row a{color:var(--green);text-decoration:none;font-size:11px;white-space:nowrap;margin-left:auto;align-self:center}
+
+.timeline{margin-top:18px}
+.tl-item{display:grid;grid-template-columns:38px 1fr;gap:13px;position:relative;padding-bottom:20px}
+.tl-item:last-child{padding-bottom:2px}
+.tl-item:not(:last-child):before{
+  content:"";position:absolute;left:18px;top:38px;bottom:0;width:1px;background:var(--line);
+}
+.tl-icon{
+  width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:var(--accent-soft);font-size:16px;position:relative;z-index:1;
+}
+.tl-body{min-width:0}
+.tl-top{display:flex;align-items:center;gap:8px}
+.tl-time{
+  font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.05em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.tl-body h3{font-size:15px;margin:0;font-weight:600;line-height:1.45;flex:1}
+.tl-check{
+  flex:0 0 auto;width:23px;height:23px;border-radius:50%;border:1.5px solid var(--line);
+  background:transparent;color:transparent;font-size:12px;line-height:1;cursor:pointer;padding:0;
+}
+.tl-check:active{transform:scale(.9)}
+.tl-item.done .tl-check{background:var(--green);border-color:var(--green);color:#fff}
+.tl-item.done .tl-body{opacity:.42}
+.tl-item.done .tl-body h3{text-decoration:line-through}
+.tl-body p{font-size:13px;color:var(--sub);margin:4px 0 0;line-height:1.6}
+.transit{
+  display:inline-flex;align-items:center;gap:5px;margin-top:7px;font-size:11px;
+  color:var(--indigo);background:var(--indigo-soft);border-radius:7px;padding:2px 8px;
+}
+.transit:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+
+.tipbox{
+  margin-top:16px;padding:12px 14px;border-left:3px solid var(--gold);
+  background:color-mix(in srgb,var(--gold) 7%,transparent);border-radius:0 10px 10px 0;
+}
+.tipbox .th{font-size:11px;letter-spacing:.1em;color:var(--gold);font-weight:700;margin-bottom:4px}
+.tipbox ul{margin:0;padding-left:16px}
+.tipbox li{font-size:12.5px;color:var(--sub);line-height:1.65;margin:3px 0}
+
+.day-actions{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px;margin-top:18px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;
+  padding:10px 6px;font-size:12px;cursor:pointer;white-space:nowrap;
+}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.35}
+
+.note{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+.note summary{font-size:12px;color:var(--sub);cursor:pointer;list-style:none}
+.note summary::-webkit-details-marker{display:none}
+.note textarea{
+  width:100%;min-height:68px;margin-top:9px;padding:10px 12px;font-size:13px;line-height:1.55;
+  color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;resize:vertical;
+}
+.note .saved{font-size:10.5px;color:var(--green);text-align:right;height:14px}
+
+/* ---------- map ---------- */
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.map-frame{margin:2px -6px 0}
+.map-frame svg{display:block;width:100%;height:auto;border-radius:14px}
+.road{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.air{fill:none;stroke:var(--indigo);stroke-width:1.7;stroke-dasharray:4 5;stroke-linecap:round;opacity:.75}
+.stop-dot{fill:var(--accent);stroke:var(--card);stroke-width:2.5}
+.stop-num{fill:#fff;font-size:9.5px;font-weight:700;text-anchor:middle;font-family:-apple-system,sans-serif}
+.stop-label{
+  fill:var(--ink);font-size:10.5px;font-weight:600;paint-order:stroke;
+  stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round;
+}
+.dist-label{fill:var(--sub);font-size:8.5px;text-anchor:middle;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.north{fill:var(--sub);font-size:9px;text-anchor:middle}
+.scalebar{stroke:var(--sub);stroke-width:1.2}
+.scale-txt{fill:var(--sub);font-size:8.5px}
+.map-cap{font-size:11px;color:var(--sub);margin-top:10px;display:flex;justify-content:space-between;gap:10px}
+.map-cap span:last-child{text-align:right}
+.stop-list{margin-top:6px}
+.stop-row{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.stop-row:last-child{border-bottom:0}
+.stop-row .n{
+  flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);
+  color:var(--accent);font-size:10.5px;font-weight:700;display:grid;place-items:center;
+}
+.stop-row .co{margin-left:auto;color:var(--sub);font-size:10.5px;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--sub);margin-top:8px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2.4px solid var(--accent);vertical-align:middle;margin-right:5px}
+.legend i.air{border-top:1.7px dashed var(--indigo)}
+
+/* ---------- route ---------- */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 12px;box-shadow:var(--shadow)}
+.tile .n{font-size:21px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile .n small{font-size:11px;color:var(--sub);font-weight:400;margin-left:2px}
+.tile .l{font-size:10.5px;color:var(--sub);margin-top:2px;letter-spacing:.03em}
+.bar-row{display:grid;grid-template-columns:48px 1fr 48px;gap:9px;align-items:center;margin:9px 0}
+.bar-date{font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.bar-track{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:var(--gold);opacity:.85}
+.bar-fill.ok{background:var(--green)}
+.bar-km{font-size:10.5px;text-align:right;font-variant-numeric:tabular-nums;color:var(--sub)}
+.finding{padding:13px 0;border-bottom:1px dashed var(--line)}
+.finding:last-child{border-bottom:0;padding-bottom:2px}
+.finding .tag{font-size:10px;letter-spacing:.06em;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:2px 7px}
+.finding h3{font-size:14px;margin:6px 0 3px;font-weight:600}
+.finding p{font-size:12.5px;color:var(--sub);margin:0;line-height:1.65}
+.note-line{font-size:11.5px;color:var(--sub);line-height:1.6;margin-top:10px}
+
+/* ---------- tips ---------- */
+.weather{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.weather div{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 10px}
+.weather .c{font-size:11px;color:var(--sub)}
+.weather .t{font-size:13.5px;font-weight:600;margin:1px 0}
+.weather .n{font-size:9.5px;color:var(--sub);line-height:1.45}
+details.cat{
+  background:var(--card);border:1px solid var(--line);border-radius:15px;
+  padding:0 15px;margin:9px 0;box-shadow:var(--shadow);
+}
+details.cat summary{
+  list-style:none;display:flex;align-items:center;gap:10px;padding:14px 0;cursor:pointer;font-weight:600;font-size:14px;
+}
+details.cat summary::-webkit-details-marker{display:none}
+details.cat summary .ci{font-size:17px}
+details.cat summary .chev{margin-left:auto;color:var(--sub);font-size:12px;transition:.2s}
+details.cat[open] summary .chev{transform:rotate(90deg)}
+details.cat ul{margin:0 0 14px;padding-left:19px}
+details.cat li{font-size:12.5px;color:var(--sub);line-height:1.7;margin:5px 0}
+details.cat li::marker{color:var(--accent)}
+.rainy div{padding:10px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.rainy div:last-child{border-bottom:0}
+.rainy b{display:block;font-size:12px;color:var(--indigo)}
+.emerg{background:var(--accent-soft);border:0}
+.emerg b{font-size:20px;letter-spacing:.02em}
+.emerg p{font-size:12px;color:var(--sub);margin:4px 0}
+
+/* ---------- checklist ---------- */
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0 4px}
+.progress i{display:block;height:100%;background:var(--green);border-radius:99px;transition:.3s}
+.prog-txt{font-size:11px;color:var(--sub);display:flex;justify-content:space-between}
+.check-group{margin-top:16px}
+.check-group h3{font-size:12px;letter-spacing:.08em;color:var(--sub);font-weight:600;margin:0 0 4px}
+.check-row{display:flex;gap:11px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;cursor:pointer}
+.check-row:last-child{border-bottom:0}
+.check-row input{
+  flex:0 0 auto;width:19px;height:19px;margin:2px 0 0;accent-color:var(--green);cursor:pointer;
+}
+.check-row span{line-height:1.5}
+.check-row input:checked + span{color:var(--sub);text-decoration:line-through}
+.reset{
+  margin-top:16px;width:100%;border:1px solid var(--line);background:transparent;color:var(--sub);
+  border-radius:11px;padding:10px;font-size:12px;cursor:pointer;
+}
+
+/* ---------- tabbar ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:var(--card);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);
+  box-shadow:0 -8px 24px rgba(40,30,20,.06);
+}
+.tabbar-inner{display:grid;grid-template-columns:repeat(5,1fr);max-width:680px;margin:0 auto}
+.tabbar button{
+  background:none;border:0;padding:8px 0 7px;color:var(--sub);font-size:10px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;
+}
+.tabbar button .ic{font-size:18px;line-height:1.15;filter:grayscale(.55);opacity:.8}
+.tabbar button.active{color:var(--accent);font-weight:600}
+.tabbar button.active .ic{filter:none;opacity:1}
+
+.toast{
+  position:fixed;left:50%;bottom:92px;transform:translate(-50%,10px);z-index:99;
+  background:var(--ink);color:var(--bg);font-size:12.5px;padding:9px 16px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;
+}
+.toast.show{opacity:.95;transform:translate(-50%,0)}
+.footer{text-align:center;color:var(--sub);font-size:10.5px;padding:24px 0 8px;line-height:1.8}
+@media (min-width:680px){
+  body{padding-bottom:96px}
+  .hero h1{font-size:38px}
+}
+@media print{
+  .tabbar,.toast,.day-strip,.share-btn{display:none}
+  .panel{display:block!important}
+  body{padding:0}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <span class="kicker">JAPAN · WINTER 2026 / 27</span>
+      <button class="share-btn" id="shareBtn">分享行程</button>
+    </div>
+    <h1 class="serif">北海道<em>·</em>富士山<em>·</em>东京</h1>
+    <p class="dates"><b>2026.12.24</b> — <b>2027.01.03</b> · 11 天 · 王嘉琪</p>
+    <div class="countdown" id="countdown"><span class="dot"></span><span>计算中…</span></div>
+    <div class="hero-stats" id="heroStats"></div>
+  </div>
+  <div class="seal serif">旅</div>
+</header>
+
+<main class="wrap">
+
+  <!-- 行程 -->
+  <section class="panel active" id="tab-days">
+    <div class="day-strip" id="dayStrip"></div>
+    <div id="dayView"></div>
+  </section>
+
+  <!-- 地图 -->
+  <section class="panel" id="tab-map">
+    <div class="sec-h"><h2>地图行程示意</h2><span class="en">Route Map</span></div>
+    <div class="card">
+      <div class="seg" id="mapDays"></div>
+      <div class="map-frame" id="mapFrame"></div>
+      <div class="map-cap"><span id="mapCapL">按真实经纬度投影</span><span id="mapCapR">示意图 · 非精确比例</span></div>
+      <div class="legend"><span><i></i>地面移动</span><span><i class="air"></i>航班</span><span>数字 = 到访顺序</span></div>
+    </div>
+    <div class="card">
+      <div class="sec-h" style="margin:0 0 6px"><h2 style="font-size:15px" id="stopTitle">本日地点</h2></div>
+      <div class="stop-list" id="stopList"></div>
+    </div>
+  </section>
+
+  <!-- 路线分析 -->
+  <section class="panel" id="tab-route">
+    <div class="sec-h"><h2>路线与回头路</h2><span class="en">Route Analysis</span></div>
+    <div class="tiles" id="routeTiles"></div>
+    <div class="card">
+      <h3 style="font-size:14px;margin:0 0 4px">每日地面路程</h3>
+      <p class="note-line" style="margin:0 0 8px">条形长度为当天计划地面路程；绿色 = 已接近最短路径，金色 = 有优化空间。</p>
+      <div id="routeBars"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;margin:0 0 4px">算法结论</h3>
+      <p class="note-line" id="routeSummary"></p>
+    </div>
+    <div class="card" id="findings"></div>
+  </section>
+
+  <!-- 贴士 -->
+  <section class="panel" id="tab-tips">
+    <div class="sec-h"><h2>注意事项</h2><span class="en">Before You Go</span></div>
+    <div class="weather" id="weather"></div>
+    <div id="tipsList"></div>
+    <div class="sec-h"><h2>雨天 / 备选方案</h2><span class="en">Plan B</span></div>
+    <div class="card rainy" id="rainy"></div>
+    <div class="card emerg">
+      <b>110 / 119</b>
+      <p>报警 / 火警急救 · 日本观光厅热线 050-3816-2787（中英文 24h）</p>
+      <p>中国驻日本大使馆 03-3403-3065 · 外交部领保 +86-10-12308</p>
+    </div>
+  </section>
+
+  <!-- 清单 -->
+  <section class="panel" id="tab-check">
+    <div class="sec-h"><h2>出发清单</h2><span class="en">Checklist</span></div>
+    <div class="card">
+      <div class="prog-txt"><span id="progTxt">0 / 0</span><span>勾选后自动保存在本机</span></div>
+      <div class="progress"><i id="progBar" style="width:0"></i></div>
+      <div id="checkGroups"></div>
+      <button class="reset" id="resetCheck">清空所有勾选</button>
+    </div>
+    <p class="footer">数据来源：TravelItinerary.pdf · 坐标 © OpenStreetMap contributors (ODbL)<br>生成于 <span id="genAt"></span></p>
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <div class="tabbar-inner">
+    <button data-tab="days" class="active"><span class="ic">🗓️</span><span>行程</span></button>
+    <button data-tab="map"><span class="ic">🗺️</span><span>地图</span></button>
+    <button data-tab="route"><span class="ic">🧭</span><span>路线</span></button>
+    <button data-tab="tips"><span class="ic">🧳</span><span>贴士</span></button>
+    <button data-tab="check"><span class="ic">✅</span><span>清单</span></button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = __DATA_JSON__;
+const ITIN = DATA.itinerary, PLACES = DATA.places, ANA = DATA.analysis, GUIDE = DATA.guide;
+const DAYS = ITIN.days, HOTELS = Object.fromEntries(ITIN.hotels.map(h => [h.id, h]));
+const ICONS = {plane:'✈️',train:'🚄',bus:'🚌',taxi:'🚕',hotel:'🏨',camera:'📷',food:'🍜',shop:'🛍️',temple:'⛩️',ticket:'🎫',onsen:'♨️',warning:'⚠️'};
+const AIRPORTS = new Set(['hkg','cts','hnd','nrt']);
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = ds => { const [, m, d] = ds.split('-'); return `${+m}月${+d}日`; };
+const sl = ds => { const [, m, d] = ds.split('-'); return `${+m}/${+d}`; };
+
+const state = { tab: 'days', day: 0, mapDay: 'all', mapRendered: false };
+
+/* ---------------- hero ---------------- */
+function initHero() {
+  const start = new Date('2026-12-24T00:00:00+09:00');
+  const end = new Date('2027-01-03T23:59:59+09:00');
+  const now = new Date();
+  let text = '', idx = 0;
+  if (now < start) {
+    text = `距出发 ${Math.ceil((start - now) / 864e5)} 天 · 行前准备中`;
+  } else if (now <= end) {
+    idx = Math.min(Math.floor((now - start) / 864e5), DAYS.length - 1);
+    text = `旅途第 ${idx + 1} 天 · 共 ${DAYS.length} 天`;
+  } else {
+    text = '行程已结束 · 回忆长存';
+  }
+  $('#countdown').innerHTML = `<span class="dot"></span><span>${esc(text)}</span>`;
+  state.day = idx;
+
+  const cities = new Set(DAYS.map(d => d.city));
+  const km = Math.round(ANA.total_planned_km);
+  $('#heroStats').innerHTML = [
+    [DAYS.length, '天'], [cities.size, '座城市'], [km, 'km 地面'], [ITIN.hotels.length, '家酒店']
+  ].map(([n, l]) => `<div><div class="n serif">${n}</div><div class="l">${l}</div></div>`).join('');
+  $('#genAt').textContent = DATA.generated;
+}
+
+/* ---------------- day list ---------------- */
+function renderStrip() {
+  $('#dayStrip').innerHTML = DAYS.map((d, i) =>
+    `<button class="chip ${i === state.day ? 'active' : ''}" data-day="${i}">${sl(d.date)}<small>${esc(d.weekday)}</small></button>`
+  ).join('');
+}
+
+function doneSet(date) {
+  try { return new Set(JSON.parse(localStorage.getItem('jp2026.done.' + date) || '[]')); }
+  catch { return new Set(); }
+}
+function saveDone(date, set) {
+  localStorage.setItem('jp2026.done.' + date, JSON.stringify([...set]));
+}
+
+function mapsUrl(day) {
+  const ids = [];
+  day.route.forEach(id => { if (ids[ids.length - 1] !== id) ids.push(id); });
+  if (ids.length < 2) return null;
+  if (ids[0] === ids[ids.length - 1]) ids.pop();
+  if (ids.length < 2) return null;
+  const p = id => `${PLACES[id].lat},${PLACES[id].lon}`;
+  const wp = ids.slice(1, -1).map(p).join('|');
+  return `https://www.google.com/maps/dir/?api=1&origin=${p(ids[0])}&destination=${p(ids[ids.length - 1])}`
+    + (wp ? `&waypoints=${encodeURIComponent(wp)}` : '') + '&travelmode=transit';
+}
+
+function renderDay(i) {
+  state.day = i;
+  const d = DAYS[i];
+  const hotel = d.hotel ? HOTELS[d.hotel] : null;
+  const hp = d.hotel ? PLACES[d.hotel] : null;
+  const done = doneSet(d.date);
+  const note = localStorage.getItem('jp2026.note.' + d.date) || '';
+  const gmap = mapsUrl(d);
+
+  const items = d.items.map((it, j) => {
+    const key = `${d.date}:${j}`;
+    return `<div class="tl-item ${done.has(key) ? 'done' : ''}" data-key="${key}">
+      <div class="tl-icon">${ICONS[it.icon] || '•'}</div>
+      <div class="tl-body">
+        <div class="tl-top">
+          <span class="tl-time">${esc(it.time)}</span>
+          <h3>${esc(it.title)}</h3>
+          <button class="tl-check" data-check="${key}" aria-label="标记完成">✓</button>
+        </div>
+        <p>${esc(it.desc)}</p>
+        ${it.transit ? `<span class="transit">${esc(it.transit)}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  $('#dayView').innerHTML = `<article class="card day">
+    <div class="day-head">
+      <div class="day-num">DAY ${String(i + 1).padStart(2, '0')}</div>
+      <div class="day-title">
+        <div class="day-date">${md(d.date)} · ${esc(d.weekday)}</div>
+        <h2>${esc(d.title)}</h2>
+      </div>
+      <span class="city-tag">${esc(d.city)}</span>
+    </div>
+    ${hotel ? `<div class="hotel-row">
+      <span class="hi">🏨</span>
+      <div><b>${esc(hotel.name)}</b><span>${esc(hotel.addr)}${hotel.phone && hotel.phone !== '—' ? ' · ' + esc(hotel.phone) : ''}</span></div>
+      ${hp ? `<a href="https://www.google.com/maps/search/?api=1&query=${hp.lat},${hp.lon}" target="_blank" rel="noopener">地图</a>` : ''}
+    </div>` : ''}
+    <div class="timeline">${items}</div>
+    ${d.tips && d.tips.length ? `<div class="tipbox"><div class="th">当天提示</div><ul>${d.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+    <div class="day-actions">
+      <button class="btn" data-nav="${i - 1}" ${i === 0 ? 'disabled' : ''}>← 前一天</button>
+      ${gmap ? `<a class="btn primary" href="${gmap}" target="_blank" rel="noopener">🗺️ 地图导航</a>` : `<span class="btn">✈️ 移动日</span>`}
+      <button class="btn" data-nav="${i + 1}" ${i === DAYS.length - 1 ? 'disabled' : ''}>后一天 →</button>
+    </div>
+    <details class="note">
+      <summary>📝 旅途备注 · 自动保存在本机</summary>
+      <textarea data-note="${d.date}" placeholder="记下想调整的店、时间、集合点…">${esc(note)}</textarea>
+      <div class="saved" data-saved></div>
+    </details>
+  </article>`;
+
+  $('#dayStrip').scrollLeft = Math.max(0, i * 62 - 120);
+  renderStrip();
+}
+
+/* ---------------- map ---------------- */
+function merc(lat, lon) { return { x: lon * Math.PI / 180, y: Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) }; }
+function hav(a, b) {
+  const R = 6371.0088, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function niceNum(x) {
+  const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+
+function mapSVG(ids, opts = {}) {
+  const W = 360, H = opts.h || 300, PAD = 40;
+  const valid = ids.filter(id => PLACES[id]);
+  const raw = valid.map(id => PLACES[id]);
+  const proj = raw.map(p => merc(p.lat, p.lon));
+  let minx = Math.min(...proj.map(p => p.x)), maxx = Math.max(...proj.map(p => p.x));
+  let miny = Math.min(...proj.map(p => p.y)), maxy = Math.max(...proj.map(p => p.y));
+  if (maxx - minx < 1e-6) { minx -= .01; maxx += .01; }
+  if (maxy - miny < 1e-6) { miny -= .01; maxy += .01; }
+  const s = Math.min((W - 2 * PAD) / (maxx - minx), (H - 2 * PAD) / (maxy - miny));
+  const ox = (W - (maxx - minx) * s) / 2, oy = (H - (maxy - miny) * s) / 2;
+  const X = x => ox + (x - minx) * s;
+  const Y = y => oy + (maxy - y) * s;
+  const pts = proj.map(p => ({ x: X(p.x), y: Y(p.y) }));
+  const lat0 = (Math.min(...raw.map(p => p.lat)) + Math.max(...raw.map(p => p.lat))) / 2;
+
+  const path = [];
+  const labels = [];
+  valid.forEach((id, i) => {
+    if (i === 0) return;
+    const a = raw[i - 1], b = raw[i], p1 = pts[i - 1], p2 = pts[i];
+    const air = AIRPORTS.has(valid[i - 1]) && AIRPORTS.has(id);
+    const km = hav(a, b);
+    const segPx = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    if (air) {
+      const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+      const cx = (p1.x + p2.x) / 2 - dy / len * len * 0.13;
+      const cy = (p1.y + p2.y) / 2 + dx / len * len * 0.13;
+      path.push(`<path class="air" d="M${p1.x.toFixed(1)},${p1.y.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}"/>`);
+      if (segPx > 55) labels.push(`<text class="dist-label" x="${cx.toFixed(1)}" y="${(cy - 4).toFixed(1)}">✈ ${Math.round(km)} km</text>`);
+    } else {
+      path.push(`<line class="road" x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}"/>`);
+      if (km >= 3 && segPx > 46) {
+        const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        labels.push(`<text class="dist-label" x="${mx.toFixed(1)}" y="${(my - 4).toFixed(1)}">${Math.round(km)} km</text>`);
+      }
+    }
+  });
+
+  const labelOf = id => (opts.labels && opts.labels[id]) || PLACES[id].name;
+  const seen = new Set(), stops = [];
+  valid.forEach((id, i) => {
+    if (!seen.has(id)) { seen.add(id); stops.push({ id, i, n: stops.length + 1 }); }
+  });
+  const dotBoxes = stops.map(s => ({ x: pts[s.i].x - 12, y: pts[s.i].y - 12, w: 24, h: 24 }));
+  const placed = [];
+  const dots = stops.map((st, k) => {
+    const p = pts[st.i];
+    const text = labelOf(st.id);
+    const left = p.x > W * 0.62;
+    const tw = Math.min(150, [...text].length * 10 + 6);
+    const obstacles = dotBoxes.filter((_, j) => j !== k).concat(placed);
+    let dy = 4, box = null;
+    for (const off of [4, -13, 20, -29, 36, -45, 52]) {
+      dy = off;
+      const bx = left ? p.x - 15 - tw : p.x + 15;
+      box = { x: bx, y: p.y + dy - 11, w: tw, h: 14 };
+      const hit = obstacles.some(q => !(box.x + box.w < q.x || q.x + q.w < box.x || box.y + box.h < q.y || q.y + q.h < box.y));
+      if (!hit) break;
+    }
+    placed.push(box);
+    const tx = p.x + (left ? -15 : 15);
+    return `<circle class="stop-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="11"/>
+      <text class="stop-num" x="${p.x.toFixed(1)}" y="${(p.y + 3.4).toFixed(1)}">${st.n}</text>
+      <text class="stop-label" x="${tx.toFixed(1)}" y="${(p.y + dy).toFixed(1)}" text-anchor="${left ? 'end' : 'start'}">${esc(text)}</text>`;
+  }).join('');
+
+  const kmpp = 6371.0088 * Math.cos(lat0 * Math.PI / 180) / s;
+  const barKm = niceNum(64 * kmpp), barPx = barKm / kmpp;
+  const by = H - 16;
+
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="行程示意地图">
+    <defs><pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="var(--grid)" stroke-width="0.7"/>
+    </pattern></defs>
+    <rect width="${W}" height="${H}" rx="14" fill="var(--map-bg)"/>
+    <rect width="${W}" height="${H}" rx="14" fill="url(#grid)" opacity=".55"/>
+    ${path.join('')}
+    ${labels.join('')}
+    ${dots}
+    <g transform="translate(${W - 22},22)">
+      <path d="M0 10 L4 0 L8 10" fill="none" stroke="var(--sub)" stroke-width="1.2"/>
+      <text class="north" x="4" y="20">N</text>
+    </g>
+    <line class="scalebar" x1="18" y1="${by}" x2="${18 + barPx}" y2="${by}"/>
+    <line class="scalebar" x1="18" y1="${by - 3}" x2="18" y2="${by + 3}"/>
+    <line class="scalebar" x1="${18 + barPx}" y1="${by - 3}" x2="${18 + barPx}" y2="${by + 3}"/>
+    <text class="scale-txt" x="18" y="${by - 7}">${barKm} km</text>
+  </svg>`;
+}
+
+// 全程图用城市级节点，避免东京圈多个点重叠；富士山支线见 D4/D5 地图
+const OVERVIEW = ['hkg','cts','otaru_korakuen','cts','via_inn','hkg'];
+const OVERVIEW_LABEL = {hkg:'香港', cts:'新千岁', otaru_korakuen:'小樽', via_inn:'东京'};
+
+function renderMap(kind) {
+  state.mapDay = kind;
+  const isAll = kind === 'all';
+  const ids = isAll ? OVERVIEW : DAYS[kind].route;
+  $('#mapFrame').innerHTML = mapSVG(ids, { h: isAll ? 330 : 300, labels: isAll ? OVERVIEW_LABEL : null });
+  $('#mapCapL').textContent = isAll ? '全程路线 · 富士山支线见 D4/D5' : `DAY ${kind + 1} · ${DAYS[kind].title}`;
+  $('#stopTitle').textContent = isAll ? '全程地点' : '本日地点';
+  $('#mapCapR').textContent = isAll ? '返程由成田起飞 · 地面 ' + Math.round(ANA.total_planned_km) + ' km' : '按到访顺序';
+
+  const seen = new Set(), rows = [];
+  ids.forEach(id => {
+    if (seen.has(id) || !PLACES[id]) return;
+    seen.add(id);
+    const p = PLACES[id];
+    rows.push(`<div class="stop-row"><span class="n">${rows.length + 1}</span><span>${esc(p.name)}</span><span class="co">${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</span></div>`);
+  });
+  $('#stopList').innerHTML = rows.join('');
+
+  $('#mapDays').innerHTML = [`<button class="chip ${isAll ? 'active' : ''}" data-map="all">全程</button>`]
+    .concat(DAYS.map((d, i) => `<button class="chip ${kind === i ? 'active' : ''}" data-map="${i}">D${i + 1}<small>${sl(d.date)}</small></button>`)).join('');
+  const strip = $('#mapDays'), act = strip.querySelector('.chip.active');
+  if (act) strip.scrollLeft = Math.max(0, act.offsetLeft - strip.clientWidth / 2 + act.clientWidth / 2);
+}
+
+/* ---------------- route ---------------- */
+function renderRoute() {
+  const a = ANA;
+  const pct = a.total_planned_km ? (a.total_optimal_km / a.total_planned_km * 100) : 100;
+  $('#routeTiles').innerHTML = `
+    <div class="tile"><div class="n">${Math.round(a.total_planned_km)}<small>km</small></div><div class="l">计划地面路程</div></div>
+    <div class="tile"><div class="n">${Math.round(a.total_optimal_km)}<small>km</small></div><div class="l">理论最短</div></div>
+    <div class="tile"><div class="n">${pct.toFixed(1)}<small>%</small></div><div class="l">顺路度</div></div>`;
+
+  const max = Math.max(...a.days.map(d => d.planned_km), 1);
+  $('#routeBars').innerHTML = a.days.map(d => {
+    const w = Math.max(2, d.planned_km / max * 100);
+    const ow = Math.max(1, d.optimal_km / max * 100);
+    return `<div class="bar-row">
+      <span class="bar-date">${sl(d.date)}</span>
+      <span class="bar-track" title="计划 ${d.planned_km} km / 最短 ${d.optimal_km} km">
+        <i class="bar-fill ${d.backtrack ? '' : 'ok'}" style="display:block;width:${w}%"></i>
+      </span>
+      <span class="bar-km">${d.planned_km}</span>
+    </div>`;
+  }).join('');
+
+  const flagged = a.days.filter(d => d.backtrack);
+  $('#routeSummary').textContent = flagged.length
+    ? `逐日顺序里 ${flagged.length} 天存在明显回头路，按算法重排可少走 ${flagged.reduce((s, d) => s + d.saving_km, 0).toFixed(1)} km。`
+    : `逐日顺序已接近最短路径（顺路度 ${pct.toFixed(1)}%）。真正值得调整的是跨天安排：12/31 与 1/2 的筑地重复、1/2 换酒店带行李去迪士尼。`;
+
+  $('#findings').innerHTML = `<h3 style="font-size:14px;margin:0 0 4px">建议这样调整</h3>` +
+    (a.findings || []).map(f => `<div class="finding"><span class="tag">${esc(f.tag)}</span><h3>${esc(f.title)}</h3><p>${esc(f.desc)}</p></div>`).join('');
+}
+
+/* ---------------- tips ---------------- */
+function renderTips() {
+  $('#weather').innerHTML = GUIDE.weather.map(w =>
+    `<div><div class="c">${esc(w.city)}</div><div class="t">${esc(w.temp)}</div><div class="n">${esc(w.note)}</div></div>`).join('');
+  $('#tipsList').innerHTML = GUIDE.tips.map((t, i) =>
+    `<details class="cat" ${i < 2 ? 'open' : ''}>
+      <summary><span class="ci">${t.icon}</span>${esc(t.cat)}<span class="chev">›</span></summary>
+      <ul>${t.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    </details>`).join('');
+  $('#rainy').innerHTML = GUIDE.rainy.map(r =>
+    `<div><b>${esc(r.city)}</b>${esc(r.plan)}</div>`).join('');
+}
+
+/* ---------------- checklist ---------------- */
+const CHECK_KEY = 'jp2026.checklist.v2';
+function renderChecks() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}'); } catch {}
+  let total = 0, done = 0;
+  $('#checkGroups').innerHTML = GUIDE.checklist.map((g, gi) =>
+    `<div class="check-group"><h3>${esc(g.group)}</h3>` + g.items.map((it, ii) => {
+      const id = `${gi}-${ii}`; total++; if (saved[id]) done++;
+      return `<label class="check-row"><input type="checkbox" data-check-id="${id}" ${saved[id] ? 'checked' : ''}><span>${esc(it)}</span></label>`;
+    }).join('') + '</div>').join('');
+  updateProgress(done, total);
+}
+function updateProgress(done, total) {
+  $('#progTxt').textContent = `${done} / ${total}`;
+  $('#progBar').style.width = total ? (done / total * 100) + '%' : '0';
+}
+
+/* ---------------- events ---------------- */
+function setTab(tab) {
+  state.tab = tab;
+  document.body.dataset.tab = tab;
+  $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+  $$('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab === 'map') { renderMap(state.mapDay); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  history.replaceState(null, '', '#' + tab);
+}
+
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function initEvents() {
+  $('.tabbar').addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab);
+  });
+
+  $('#dayStrip').addEventListener('click', e => {
+    const b = e.target.closest('[data-day]');
+    if (b) { renderDay(+b.dataset.day); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  });
+
+  $('#dayView').addEventListener('click', e => {
+    const c = e.target.closest('[data-check]');
+    if (c) {
+      const [date] = c.dataset.check.split(':');
+      const set = doneSet(date);
+      const key = c.dataset.check;
+      set.has(key) ? set.delete(key) : set.add(key);
+      saveDone(date, set);
+      c.closest('.tl-item').classList.toggle('done', set.has(key));
+      return;
+    }
+    const n = e.target.closest('[data-nav]');
+    if (n && !n.disabled) {
+      const i = +n.dataset.nav;
+      if (i >= 0 && i < DAYS.length) { renderDay(i); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    }
+  });
+
+  $('#dayView').addEventListener('input', e => {
+    const ta = e.target.closest('[data-note]');
+    if (!ta) return;
+    localStorage.setItem('jp2026.note.' + ta.dataset.note, ta.value);
+    const s = ta.parentElement.querySelector('[data-saved]');
+    s.textContent = '已保存';
+    clearTimeout(ta._t); ta._t = setTimeout(() => { s.textContent = ''; }, 1200);
+  });
+
+  $('#mapDays').addEventListener('click', e => {
+    const b = e.target.closest('[data-map]');
+    if (b) renderMap(b.dataset.map === 'all' ? 'all' : +b.dataset.map);
+  });
+
+  $('#checkGroups').addEventListener('change', e => {
+    const cb = e.target.closest('[data-check-id]');
+    if (!cb) return;
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}'); } catch {}
+    saved[cb.dataset.checkId] = cb.checked;
+    if (!cb.checked) delete saved[cb.dataset.checkId];
+    localStorage.setItem(CHECK_KEY, JSON.stringify(saved));
+    const boxes = $$('#checkGroups input');
+    updateProgress(boxes.filter(b => b.checked).length, boxes.length);
+  });
+
+  $('#resetCheck').addEventListener('click', () => {
+    if (!confirm('清空所有勾选？')) return;
+    localStorage.removeItem(CHECK_KEY);
+    renderChecks();
+    toast('已清空');
+  });
+
+  $('#shareBtn').addEventListener('click', async () => {
+    const text = `日本行程 2026.12.24–2027.01.03\n北海道·富士山·东京 11 天\nDAY1 香港→小樽｜DAY4 河口湖富士山｜DAY6-10 东京｜DAY11 成田返港\n（含每日安排、地图与注意事项）`;
+    try {
+      if (navigator.share) await navigator.share({ title: '日本行程 2026', text });
+      else { await navigator.clipboard.writeText(text); toast('行程摘要已复制'); }
+    } catch {}
+  });
+}
+
+/* ---------------- boot ---------------- */
+document.body.dataset.tab = 'days';
+initHero();
+initEvents();
+renderDay(state.day);
+renderTips();
+renderRoute();
+renderChecks();
+renderMap('all');
+const hash = (location.hash || '').replace('#', '');
+if (['days', 'map', 'route', 'tips', 'check'].includes(hash)) setTab(hash);
+window.addEventListener('hashchange', () => {
+  const h = (location.hash || '').replace('#', '');
+  if (['days', 'map', 'route', 'tips', 'check'].includes(h) && h !== state.tab) setTab(h);
+});
+</script>
+</body>
+</html>

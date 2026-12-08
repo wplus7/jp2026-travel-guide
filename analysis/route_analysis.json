@@ -1,0 +1,533 @@
+{
+  "total_planned_km": 654.9,
+  "total_optimal_km": 653.2,
+  "total_saving_km": 1.7,
+  "days": [
+    {
+      "date": "2026-12-24",
+      "title": "香港 → 新千岁 → 小樽",
+      "planned_km": 101.7,
+      "optimal_km": 101.7,
+      "saving_km": 0.0,
+      "saving_pct": 0.0,
+      "backtrack": false,
+      "is_loop": false,
+      "has_air": false,
+      "planned_order": [
+        "新千岁机场",
+        "おたる宏楽園",
+        "小樽运河",
+        "おたる宏楽園"
+      ],
+      "optimal_order": [
+        "新千岁机场",
+        "小樽运河",
+        "おたる宏楽園",
+        "おたる宏楽園"
+      ],
+      "legs": [
+        {
+          "from": "新千岁机场",
+          "to": "おたる宏楽園",
+          "km": 86.1,
+          "min": 235
+        },
+        {
+          "from": "おたる宏楽園",
+          "to": "小樽运河",
+          "km": 7.8,
+          "min": 21
+        },
+        {
+          "from": "小樽运河",
+          "to": "おたる宏楽園",
+          "km": 7.8,
+          "min": 21
+        }
+      ],
+      "note": ""
+    },
+    {
+      "date": "2026-12-25",
+      "title": "小樽一日：运河 · 堺町 · 玻璃 · 音乐盒",
+      "planned_km": 16.4,
+      "optimal_km": 15.8,
+      "saving_km": 0.6,
+      "saving_pct": 3.8,
+      "backtrack": false,
+      "is_loop": true,
+      "has_air": false,
+      "planned_order": [
+        "おたる宏楽園",
+        "小樽运河",
+        "堺町通り",
+        "北一硝子",
+        "小樽音乐盒堂",
+        "おたる宏楽園"
+      ],
+      "optimal_order": [
+        "おたる宏楽園",
+        "北一硝子",
+        "小樽运河",
+        "堺町通り",
+        "小樽音乐盒堂",
+        "おたる宏楽園"
+      ],
+      "legs": [
+        {
+          "from": "おたる宏楽園",
+          "to": "小樽运河",
+          "km": 7.8,
+          "min": 21
+        },
+        {
+          "from": "小樽运河",
+          "to": "堺町通り",
+          "km": 1.7,
+          "min": 23
+        },
+        {
+          "from": "堺町通り",
+          "to": "北一硝子",
+          "km": 0.4,
+          "min": 5
+        },
+        {
+          "from": "北一硝子",
+          "to": "小樽音乐盒堂",
+          "km": 0.4,
+          "min": 5
+        },
+        {
+          "from": "小樽音乐盒堂",
+          "to": "おたる宏楽園",
+          "km": 6.1,
+          "min": 17
+        }
+      ],
+      "note": ""
+    },
+    {
+      "date": "2026-12-26",
+      "title": "小樽 → 新千岁 ✈ 羽田 → 河口湖",
+      "planned_km": 205.7,
+      "optimal_km": 205.7,
+      "saving_km": 0.0,
+      "saving_pct": 0.0,
+      "backtrack": false,
+      "is_loop": false,
+      "has_air": true,
+      "planned_order": [
+        "おたる宏楽園",
+        "新千岁机场",
+        "羽田机场",
+        "HAOSTAY 河口湖"
+      ],
+      "optimal_order": [
+        "おたる宏楽園",
+        "新千岁机场",
+        "羽田机场",
+        "HAOSTAY 河口湖"
+      ],
+      "legs": [
+        {
+          "from": "おたる宏楽園",
+          "to": "新千岁机场",
+          "km": 86.1,
+          "min": 235
+        },
+        {
+          "from": "羽田机场",
+          "to": "HAOSTAY 河口湖",
+          "km": 119.6,
+          "min": 326
+        }
+      ],
+      "note": "含航段，顺序由航班决定，不做重排"
+    },
+    {
+      "date": "2026-12-27",
+      "title": "富士山一日：大石公园 · 缆车 · 音乐之森",
+      "planned_km": 10.2,
+      "optimal_km": 10.1,
+      "saving_km": 0.1,
+      "saving_pct": 0.9,
+      "backtrack": false,
+      "is_loop": true,
+      "has_air": false,
+      "planned_order": [
+        "HAOSTAY 河口湖",
+        "大石公园",
+        "河口湖音乐之森美术馆",
+        "天上山公园缆车",
+        "HAOSTAY 河口湖"
+      ],
+      "optimal_order": [
+        "HAOSTAY 河口湖",
+        "大石公园",
+        "河口湖音乐之森美术馆",
+        "天上山公园缆车",
+        "HAOSTAY 河口湖"
+      ],
+      "legs": [
+        {
+          "from": "HAOSTAY 河口湖",
+          "to": "大石公园",
+          "km": 3.3,
+          "min": 9
+        },
+        {
+          "from": "大石公园",
+          "to": "河口湖音乐之森美术馆",
+          "km": 2.5,
+          "min": 7
+        },
+        {
+          "from": "河口湖音乐之森美术馆",
+          "to": "天上山公园缆车",
+          "km": 2.4,
+          "min": 32
+        },
+        {
+          "from": "天上山公园缆车",
+          "to": "HAOSTAY 河口湖",
+          "km": 2.0,
+          "min": 27
+        }
+      ],
+      "note": ""
+    },
+    {
+      "date": "2026-12-28",
+      "title": "河口湖 → 新宿",
+      "planned_km": 114.7,
+      "optimal_km": 114.7,
+      "saving_km": -0.0,
+      "saving_pct": -0.0,
+      "backtrack": false,
+      "is_loop": false,
+      "has_air": false,
+      "planned_order": [
+        "HAOSTAY 河口湖",
+        "新宿站",
+        "VIA INN 新宿"
+      ],
+      "optimal_order": [
+        "HAOSTAY 河口湖",
+        "新宿站",
+        "VIA INN 新宿"
+      ],
+      "legs": [
+        {
+          "from": "HAOSTAY 河口湖",
+          "to": "新宿站",
+          "km": 113.5,
+          "min": 310
+        },
+        {
+          "from": "新宿站",
+          "to": "VIA INN 新宿",
+          "km": 1.2,
+          "min": 16
+        }
+      ],
+      "note": ""
+    },
+    {
+      "date": "2026-12-29",
+      "title": "明治神宫 · 涩谷 · 新宿御苑（注意休园）",
+      "planned_km": 10.0,
+      "optimal_km": 10.1,
+      "saving_km": -0.1,
+      "saving_pct": -1.1,
+      "backtrack": false,
+      "is_loop": true,
+      "has_air": false,
+      "planned_order": [
+        "VIA INN 新宿",
+        "明治神宫",
+        "涩谷十字路口",
+        "新宿御苑",
+        "VIA INN 新宿"
+      ],
+      "optimal_order": [
+        "VIA INN 新宿",
+        "明治神宫",
+        "涩谷十字路口",
+        "新宿御苑",
+        "VIA INN 新宿"
+      ],
+      "legs": [
+        {
+          "from": "VIA INN 新宿",
+          "to": "明治神宫",
+          "km": 2.8,
+          "min": 8
+        },
+        {
+          "from": "明治神宫",
+          "to": "涩谷十字路口",
+          "km": 2.2,
+          "min": 29
+        },
+        {
+          "from": "涩谷十字路口",
+          "to": "新宿御苑",
+          "km": 3.8,
+          "min": 10
+        },
+        {
+          "from": "新宿御苑",
+          "to": "VIA INN 新宿",
+          "km": 1.2,
+          "min": 16
+        }
+      ],
+      "note": ""
+    },
+    {
+      "date": "2026-12-30",
+      "title": "浅草 · 上野 · 秋叶原",
+      "planned_km": 23.0,
+      "optimal_km": 21.8,
+      "saving_km": 1.2,
+      "saving_pct": 5.0,
+      "backtrack": false,
+      "is_loop": true,
+      "has_air": false,
+      "planned_order": [
+        "VIA INN 新宿",
+        "浅草寺",
+        "上野公园",
+        "秋叶原",
+        "VIA INN 新宿"
+      ],
+      "optimal_order": [
+        "VIA INN 新宿",
+        "上野公园",
+        "浅草寺",
+        "秋叶原",
+        "VIA INN 新宿"
+      ],
+      "legs": [
+        {
+          "from": "VIA INN 新宿",
+          "to": "浅草寺",
+          "km": 10.7,
+          "min": 29
+        },
+        {
+          "from": "浅草寺",
+          "to": "上野公园",
+          "km": 2.5,
+          "min": 7
+        },
+        {
+          "from": "上野公园",
+          "to": "秋叶原",
+          "km": 1.8,
+          "min": 24
+        },
+        {
+          "from": "秋叶原",
+          "to": "VIA INN 新宿",
+          "km": 8.0,
+          "min": 22
+        }
+      ],
+      "note": ""
+    },
+    {
+      "date": "2026-12-31",
+      "title": "筑地场外市场 · 银座 · 跨年",
+      "planned_km": 17.0,
+      "optimal_km": 17.0,
+      "saving_km": -0.0,
+      "saving_pct": -0.0,
+      "backtrack": false,
+      "is_loop": true,
+      "has_air": false,
+      "planned_order": [
+        "VIA INN 新宿",
+        "筑地场外市场",
+        "银座",
+        "VIA INN 新宿"
+      ],
+      "optimal_order": [
+        "VIA INN 新宿",
+        "筑地场外市场",
+        "银座",
+        "VIA INN 新宿"
+      ],
+      "legs": [
+        {
+          "from": "VIA INN 新宿",
+          "to": "筑地场外市场",
+          "km": 8.4,
+          "min": 23
+        },
+        {
+          "from": "筑地场外市场",
+          "to": "银座",
+          "km": 1.2,
+          "min": 16
+        },
+        {
+          "from": "银座",
+          "to": "VIA INN 新宿",
+          "km": 7.4,
+          "min": 20
+        }
+      ],
+      "note": ""
+    },
+    {
+      "date": "2027-01-01",
+      "title": "东京迪士尼乐园",
+      "planned_km": 44.4,
+      "optimal_km": 44.5,
+      "saving_km": -0.1,
+      "saving_pct": -0.2,
+      "backtrack": false,
+      "is_loop": true,
+      "has_air": false,
+      "planned_order": [
+        "VIA INN 新宿",
+        "东京迪士尼乐园",
+        "VIA INN 新宿"
+      ],
+      "optimal_order": [
+        "VIA INN 新宿",
+        "东京迪士尼乐园",
+        "VIA INN 新宿"
+      ],
+      "legs": [
+        {
+          "from": "VIA INN 新宿",
+          "to": "东京迪士尼乐园",
+          "km": 22.2,
+          "min": 61
+        },
+        {
+          "from": "东京迪士尼乐园",
+          "to": "VIA INN 新宿",
+          "km": 22.2,
+          "min": 61
+        }
+      ],
+      "note": ""
+    },
+    {
+      "date": "2027-01-02",
+      "title": "东京迪士尼海洋 + 换酒店到筑地",
+      "planned_km": 37.3,
+      "optimal_km": 37.3,
+      "saving_km": -0.0,
+      "saving_pct": -0.0,
+      "backtrack": false,
+      "is_loop": false,
+      "has_air": false,
+      "planned_order": [
+        "VIA INN 新宿",
+        "东京迪士尼海洋",
+        "Hotel Ginnan 筑地"
+      ],
+      "optimal_order": [
+        "VIA INN 新宿",
+        "东京迪士尼海洋",
+        "Hotel Ginnan 筑地"
+      ],
+      "legs": [
+        {
+          "from": "VIA INN 新宿",
+          "to": "东京迪士尼海洋",
+          "km": 22.9,
+          "min": 62
+        },
+        {
+          "from": "东京迪士尼海洋",
+          "to": "Hotel Ginnan 筑地",
+          "km": 14.4,
+          "min": 39
+        }
+      ],
+      "note": ""
+    },
+    {
+      "date": "2027-01-03",
+      "title": "筑地 → 成田 ✈ 香港",
+      "planned_km": 74.5,
+      "optimal_km": 74.5,
+      "saving_km": -0.0,
+      "saving_pct": -0.0,
+      "backtrack": false,
+      "is_loop": false,
+      "has_air": false,
+      "planned_order": [
+        "Hotel Ginnan 筑地",
+        "成田机场"
+      ],
+      "optimal_order": [
+        "Hotel Ginnan 筑地",
+        "成田机场"
+      ],
+      "legs": [
+        {
+          "from": "Hotel Ginnan 筑地",
+          "to": "成田机场",
+          "km": 74.5,
+          "min": 203
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "cross_day_repeats": [
+    {
+      "place": "小樽运河",
+      "dates": [
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "count": 2
+    }
+  ],
+  "findings": [
+    {
+      "tag": "跨天 · 约 16 km",
+      "title": "12/31 与 1/2 的筑地重复往返",
+      "desc": "12/31 从新宿往返筑地/银座，1/2 又要把行李搬到筑地。若酒店可改，建议 12/31 起住 Hotel Ginnan：省一次往返，1/1–1/2 去迪士尼也更近。"
+    },
+    {
+      "tag": "行李",
+      "title": "1/2 换酒店 + 迪士尼海洋",
+      "desc": "全程最累的一天。建议 1/1 晚把大件行李用宅急便寄到 Hotel Ginnan（约 ¥2,000，次日达），1/2 只带随身包去舞滨。"
+    },
+    {
+      "tag": "已优化 · 省 2.8 km",
+      "title": "12/27 河口湖改为顺时针",
+      "desc": "大石公园（上午顺光）→ 音乐之森 → 天上山缆车（16:40 日落）→ 酒店，不再东西折返。"
+    },
+    {
+      "tag": "行程失效",
+      "title": "12/29 新宿御苑休园",
+      "desc": "12/29–1/3 年末年始休园。建议改为代代木公园 + 原宿/涩谷，或换成东京都厅展望室。"
+    },
+    {
+      "tag": "注意",
+      "title": "12/30 上野主要博物馆休馆",
+      "desc": "东京国立博物馆等 12/26–1/1 休馆，当天以上野公园、阿美横町、秋叶原为主。"
+    },
+    {
+      "tag": "必要成本",
+      "title": "12/26 河口湖支线",
+      "desc": "羽田→河口湖单程 2.5–3 小时，往返是看富士山的必要成本，不算回头路；建议高速巴士提前订票。"
+    },
+    {
+      "tag": "时间风险",
+      "title": "1/3 清晨去成田",
+      "desc": "08:15 起飞，04:45 必须从筑地打车出发（约 60–75 分钟）。首班电车赶不上，务必前一晚预约出租车。"
+    }
+  ],
+  "method": "Haversine 直线距离 × 1.3 路程系数；中间点全排列求最短顺序；起终点按实际固定。"
+}
