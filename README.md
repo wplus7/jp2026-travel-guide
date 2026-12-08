@@ -4,7 +4,7 @@
 
 ## 30 秒打开
 
-- **手机**：把 `web/index.html` 发到微信「文件传输助手」/ 邮件 / AirDrop，用手机浏览器打开。
+- **手机**：把项目根目录的 `日本行程-2026.html` 发到微信「文件传输助手」/ 邮件 / AirDrop，用手机浏览器打开。
   - iPhone Safari：分享 → 添加到主屏幕
   - Android Chrome：菜单 → 添加到主屏幕
 - **电脑预览**：双击 `web/index.html`，或
