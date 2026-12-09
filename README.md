@@ -7,6 +7,7 @@
 - **手机**：把项目根目录的 `日本行程-2026.html` 发到微信「文件传输助手」/ 邮件 / AirDrop，用手机浏览器打开。
   - iPhone Safari：分享 → 添加到主屏幕
   - Android Chrome：菜单 → 添加到主屏幕
+- **在线版**：部署到 Netlify 后使用固定网址，步骤见 `docs/部署.md`。
 - **电脑预览**：双击 `web/index.html`，或
   ```bash
   cd web && python -m http.server 8000
@@ -33,8 +34,9 @@ data/guide.json         贴士、清单、雨天备选
 scripts/geocode.py      地理编码（缓存到 data/）
 scripts/analyze_route.py 回头路分析 → analysis/
 scripts/build_site.py   注入数据 → web/index.html
-web/template.html       页面模板（改样式/交互改这里）
-web/index.html          生成物，直接发给手机
+templates/template.html 页面模板（改样式/交互改这里）
+web/index.html          生成物，Netlify 发布目录
+netlify.toml            Netlify 发布配置（publish=web，禁止搜索引擎收录）
 analysis/route_analysis.md  路线分析报告
 docs/                   需求、对话、决策记录
 ```
@@ -51,7 +53,7 @@ python scripts/build_site.py
 git add -A && git commit -m "feat: ..."
 ```
 
-版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.1.2`）。
+版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.1.3`）。
 
 ## 数据与免责
 

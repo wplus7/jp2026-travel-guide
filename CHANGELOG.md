@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.3 — 2026-12-09
+
+- 支持部署到 Netlify：新增 `netlify.toml`（发布 `web/`、`noindex` 头、防 MIME 嗅探），新增 `web/robots.txt` 禁止收录。
+- 模板移出发布目录：`web/template.html` → `templates/template.html`，避免模板被公开访问。
+- 页面 `<head>` 增加 `noindex,nofollow`。
+- 新增 `docs/部署.md`：GitHub 私有仓库 + Netlify 上线与自动部署步骤。
+
 ## v0.1.2 — 2026-12-08
 
 - 核对东京国立博物馆年末安排：**12/26–12/31 休馆，2027/1/1 12:00–20:00 开馆**（原写“12/26–1/1 休馆”不准确）。同步修正 12/30 上野当天提示、路线分析结论与东京推荐。

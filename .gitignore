@@ -4,3 +4,4 @@ analysis/cdp-profile/
 analysis/cr-*/
 web/_check.js
 web/_vw.html
+.netlify/

@@ -1,0 +1,11 @@
+[build]
+  publish = "web"
+  # index.html 已在本地生成并提交，Netlify 不需要再构建
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
+    Cache-Control = "public, max-age=0, must-revalidate"

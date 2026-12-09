@@ -11,7 +11,7 @@ import sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
-TEMPLATE = BASE / "web" / "template.html"
+TEMPLATE = BASE / "templates" / "template.html"
 OUT = BASE / "web" / "index.html"
 FRIENDLY = BASE / "日本行程-2026.html"
 
