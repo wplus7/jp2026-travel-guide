@@ -2939,6 +2939,9 @@ function activePatches() {
     .sort((a, b) => (Number(a.rev) || 0) - (Number(b.rev) || 0) || (a.createdAt || 0) - (b.createdAt || 0));
 }
 function overlayHead() {
+  // revision 模式下服务端 head 是唯一权威；本地 patch 的 rev 只是旧模式
+  // 的显示序号，不能拿来做 CAS，否则旧 patch 会让 expected_revision 偏大。
+  if (REVISIONS_ON) return Number(OVERLAY.serverHead) || 0;
   return Math.max(Number(OVERLAY.serverHead) || 0,
     ...OVERLAY.patches.map(p => Number(p.rev) || 0));
 }
@@ -3096,7 +3099,8 @@ async function migrateLocalPatchesToRevisions() {
   const pending = OVERLAY.patches.filter(p => !p.serverRevision && !p.localOnly && !p.undoneAt);
   if (!pending.length) return;
   pending.sort((a, b) => (Number(a.rev) || 0) - (Number(b.rev) || 0));
-  for (const p of pending) {
+  for (let i = 0; i < pending.length; i++) {
+    const p = pending[i];
     try {
       const res = await rpc('trip_commit', {
         p_code: MONEY.roomCode,
@@ -3104,13 +3108,18 @@ async function migrateLocalPatchesToRevisions() {
         p_proposal: patchProposal(p),
         p_member: memberId()
       });
-      OVERLAY.serverHead = Number(res.head) || overlayHead();
+      OVERLAY.serverHead = Math.max(Number(res.head) || 0, Number(res.revision) || 0);
       p.serverRevision = Number(res.revision) || p.rev;
       p.rev = p.serverRevision;
       saveOverlay();
     } catch (e) {
-      p.localOnly = true;
-      saveOverlay();
+      // 冲突时后续 patch 可能依赖前一条，不能单独提交；整批留本机，
+      // 避免服务端出现“引用了不存在活动”的半套调整。
+      if (String(e.message || e).includes('版本冲突')) {
+        for (const q of pending.slice(i)) q.localOnly = true;
+        saveOverlay();
+      }
+      // 网络 / 服务临时错误不改标记，下次同步继续重试。
       throw e;
     }
   }

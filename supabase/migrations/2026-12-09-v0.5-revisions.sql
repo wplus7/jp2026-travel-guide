@@ -126,12 +126,16 @@ begin
     from public.trip_revisions
    where room_id = v_room_id and proposal_id = v_pid;
   if found then
+    -- 重试可能发生在后续 revision 之后；head 必须返回当前值，
+    -- 否则客户端会拿旧 head 做下一次 CAS。
+    select coalesce(head_revision, 0) into v_head
+      from public.trip_heads where room_id = v_room_id;
     return jsonb_build_object(
       'duplicate', true,
       'revision', v_existing.revision,
       'parent_revision', v_existing.parent_revision,
       'proposal_id', v_existing.proposal_id,
-      'head', v_existing.revision
+      'head', greatest(coalesce(v_head, 0), v_existing.revision)
     );
   end if;
 
@@ -165,7 +169,7 @@ begin
      case when jsonb_typeof(v_proposal->'booking_impacts') = 'array' then v_proposal->'booking_impacts' else '[]'::jsonb end,
      case when jsonb_typeof(v_proposal->'evidence') = 'array' then v_proposal->'evidence' else '[]'::jsonb end,
      case when jsonb_typeof(v_proposal->'unverified') = 'array' then v_proposal->'unverified' else '[]'::jsonb end,
-     case when coalesce(v_proposal->>'estimated_extra_cost_jpy', '') ~ '^-?[0-9]{1,10}$'
+     case when coalesce(v_proposal->>'estimated_extra_cost_jpy', '') ~ '^-?[0-9]{1,9}$'
           then (v_proposal->>'estimated_extra_cost_jpy')::integer else null end,
      left(coalesce(v_proposal->>'base_version', ''), 100),
      p_expected_revision,

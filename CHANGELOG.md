@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.5.1 — 2026-12-09
+
+修正 revision 模式开启后旧本地 patch 迁移的 CAS 基准。
+
+### 修正
+- `overlayHead()` 在 `revisions: true` 时只返回服务端 `serverHead`，不再把旧本地 patch 的 `rev` 混进 `expected_revision`。此前若本机已有 v0.4 patch，第一次迁移可能立即误报版本冲突。
+- 旧 patch 迁移遇到冲突时，把当前及后续 patch 一并标记为「仅本机」，避免后续 patch 依赖前一条却单独提交；网络 / 服务临时错误不再把 patch 永久标记为仅本机，下次同步继续重试。
+- `trip_commit` 幂等重试返回当前 `head`，不再返回首次提交时的旧值；`estimated_extra_cost_jpy` 收紧到 9 位，避免整数溢出。
+
+### 测试
+- 账本 31/31、交互 21/21、双浏览器 mock 同步 14/14、管家真浏览器 44/44。
+
 ## v0.5.0 — 2026-12-09
 
 全局重规划与双人协作：三层架构、patch v2、revision CAS、订单状态与范围感知。
