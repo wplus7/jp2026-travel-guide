@@ -14,6 +14,8 @@
 
 ### 后续兼容修正
 - Edge Function 不再强比对请求 `apikey` 与运行时 `SUPABASE_ANON_KEY`：新版 `sb_publishable_...` key 与旧 anon JWT 可能不同，强比对会误报 401。函数仍以房间码为能力凭证，并保留每房间配额。
+- 服务端 key 解析兼容新版 `SUPABASE_SECRET_KEYS`（JSON，`sb_secret_...`）与旧 `SUPABASE_SERVICE_ROLE_KEY`；PostgREST 只发 `apikey` 头，避免把非 JWT 的 `sb_secret_...` 放进 `Authorization: Bearer` 导致 401。
+- 数据库查询失败时返回上游 `status` 并写函数日志，便于区分 key 权限（401/403）与表缺失（404）。
 - `docs/同步设置.md` 补充 DeepSeek Key 创建、Dashboard / CLI 两种部署方式、函数验证与常见错误。
 
 ## v0.5.0 — 2026-12-09

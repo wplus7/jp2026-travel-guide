@@ -22,7 +22,19 @@ const CORS = {
 };
 
 const SB_URL = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
-const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+
+// Supabase 新项目可能只注入 sb_secret_...（非 JWT）。优先读
+// SUPABASE_SECRET_KEYS（JSON），再回退旧的 SUPABASE_SERVICE_ROLE_KEY。
+function pickServiceKey(): string {
+  const raw = Deno.env.get('SUPABASE_SECRET_KEYS') || '';
+  try {
+    const obj = JSON.parse(raw);
+    const first = obj?.default || Object.values(obj || {})[0];
+    if (typeof first === 'string' && first) return first;
+  } catch { /* 旧项目没有这个 JSON，走下面的 legacy key */ }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+}
+const SERVICE = pickServiceKey();
 const DEEPSEEK_KEY = Deno.env.get('DEEPSEEK_API_KEY') || '';
 const MODEL = Deno.env.get('DEEPSEEK_MODEL') || 'deepseek-chat';
 const DAILY_LIMIT = Math.max(1, Number(Deno.env.get('AGENT_DAILY_LIMIT')) || 60);
@@ -35,9 +47,10 @@ function json(body: unknown, status = 200) {
 }
 
 function svcHeaders(extra: Record<string, string> = {}) {
+  // sb_secret_... 不是 JWT，不能放进 Authorization: Bearer；
+  // PostgREST 只认 apikey 头即可，legacy service_role 也一样。
   return {
     apikey: SERVICE,
-    Authorization: 'Bearer ' + SERVICE,
     'Content-Type': 'application/json',
     ...extra
   };
@@ -290,7 +303,11 @@ Deno.serve(async (req: Request) => {
     `${SB_URL}/rest/v1/trip_rooms?code=eq.${encodeURIComponent(code)}&select=id`,
     {headers: svcHeaders()}
   );
-  if (!roomRes.ok) return json({error: '数据库查询失败'}, 502);
+  if (!roomRes.ok) {
+    const detail = await roomRes.text().catch(() => '');
+    console.error('trip_rooms query failed', roomRes.status, detail.slice(0, 300));
+    return json({error: '数据库查询失败', status: roomRes.status}, 502);
+  }
   const rooms = await roomRes.json();
   if (!Array.isArray(rooms) || !rooms[0]?.id) return json({error: '房间码不存在'}, 404);
   const roomId = rooms[0].id;
