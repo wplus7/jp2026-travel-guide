@@ -2158,8 +2158,11 @@ function syncBoxHtml() {
   }
   const m = meta();
   const q = pendingCount();
+  const revLine = REVISIONS_ON
+    ? `<br>行程版本：服务器 rev ${Number(OVERLAY.serverHead) || 0} · 本机 ${activePatches().length} 条调整`
+    : '';
   return `<b>房间码</b><div class="sync-code" id="roomCode">${esc(formatCode(MONEY.roomCode))}</div>
-    <div>状态：${esc(syncStatusText())}${q ? ` · 待同步 ${q} 笔` : ''}<br>最近同步：${m.lastSync ? new Date(m.lastSync).toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}) : '—'}</div>
+    <div>状态：${esc(syncStatusText())}${q ? ` · 待同步 ${q} 笔` : ''}<br>最近同步：${m.lastSync ? new Date(m.lastSync).toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}) : '—'}${revLine}</div>
     ${m.error ? `<div class="form-error" style="margin:6px 0 0">${esc(m.error)}</div>` : ''}
     <div class="sync-actions">
       <button class="btn" data-sync-now>立即同步</button>
@@ -2436,8 +2439,18 @@ async function syncNow() {
     saveMeta({lastSync: Date.now(), error: revisionError, clockOffset: CLOCK_OFFSET});
     syncFailures = revisionError ? syncFailures + 1 : 0;
   } catch (e) {
+    let msg = String(e.message || e);
+    // 账本 RPC 失败时仍然尝试拉取行程 revision，避免账本问题把行程同步一起拖死。
+    if (REVISIONS_ON) {
+      try {
+        await migrateLocalPatchesToRevisions();
+        await pullRevisions();
+      } catch (e2) {
+        msg += ' / 行程同步：' + String(e2.message || e2);
+      }
+    }
     syncFailures++;
-    saveMeta({lastSync: meta().lastSync || 0, error: String(e.message || e), clockOffset: CLOCK_OFFSET});
+    saveMeta({lastSync: meta().lastSync || 0, error: msg, clockOffset: CLOCK_OFFSET});
   } finally {
     syncing = false;
     renderSyncPill();
