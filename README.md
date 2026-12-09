@@ -1,6 +1,6 @@
 # 日本行程 2026 · 北海道—富士山—东京
 
-王嘉琪 2026/12/24 – 2027/01/03 的 11 天行程。手机优先、离线可用的单文件网页，含每日安排、地图示意、回头路分析、注意事项和出发清单。
+王嘉琪 2026/12/24 – 2027/01/03 的 11 天行程。手机优先、离线可用的单文件网页，含每日安排、地图示意、回头路分析、注意事项、出发清单、两人花销账本（可选的云端同步），以及能临时改行程、带记忆的 AI 行程管家（V3.5 Copilot）。
 
 ## 30 秒打开
 
@@ -19,11 +19,21 @@
 
 | 标签 | 内容 |
 |---|---|
-| 行程 | 11 天逐日时间线、交通、酒店、当天提示；可打卡、写备注 |
-| 地图 | 全程路线 + 每日局部图，按真实经纬度投影；附 Google Maps 导航 |
-| 路线 | 每日计划路程 vs 最短路径、顺路度、7 条人工调整建议 |
+| 行程 | 11 天逐日时间线、交通、酒店、当天提示；可打卡、写备注、左右滑动换日；底部「行程管家」可临时调整并撤销 |
+| 路线 | 地图 / 分析两个分段：全程与每日 SVG 地图、Google Maps 导航；计划路程 vs 最短路径、顺路度、7 条调整建议 |
+| 花销 | 两人账本：总览、明细、结算；8 个分类、4 种币种、分摊、转账、预算、导入导出 |
 | 贴士 | 天气穿衣、交通、支付免税、年末年始、迪士尼、温泉、紧急电话等 10 类 |
 | 清单 | 33 项出发清单，勾选自动保存 |
+
+### AI 行程管家（v0.4.0）
+
+- **对话**：选择「累了 / 冷 / 下雨 / 不想排队 / 想喝酒 / 想吃甜品」，或在输入框自由描述；方案先显示 diff，确认后才写入，可随时撤销。
+- **搜索**：一次搜全部 11 天行程、预订、贴士和记忆；点结果直接跳到对应日期。
+- **本地规则模式**：不配置任何后端也能用，覆盖 6 类高频临时调整。
+- **规划台**：把当前行程、预订、待确认和记忆打包成上下文，复制到 DeepSeek 等外部 AI，再把返回的 JSON 粘回来校验、预览、应用；网页里不需要放 API Key。
+- **DeepSeek 模式**：部署 `supabase/functions/agent` 并在 `data/sync.json` 设 `"agent": true` 后启用；Key 只存在 Supabase Secrets。
+- **记忆**：偏好 / 事实 / 硬约束，可启用、停用、删除；随房间同步给另一台手机。
+- **安全边界**：航班、入住、退房、门票、高速巴士等 `locked` 项禁止修改；不存在的 ID、非法时间、超过 12 个操作都会被拒绝。AI 不能直接执行，必须经用户确认。
 
 ## 目录
 
@@ -31,6 +41,7 @@
 data/itinerary.json     行程主数据（唯一事实来源）
 data/places.json        27 个地点经纬度（OSM Nominatim，2 个人工估算）
 data/guide.json         贴士、清单、雨天备选
+data/sync.json          可选：Supabase URL + anon key（留空则本地模式）
 scripts/geocode.py      地理编码（缓存到 data/）
 scripts/analyze_route.py 回头路分析 → analysis/
 scripts/build_site.py   注入数据 → web/index.html
@@ -38,9 +49,16 @@ templates/template.html 页面模板（改样式/交互改这里）
 web/index.html          生成物，Netlify 发布目录
 web/_headers            Netlify 响应头（禁止收录）
 netlify.toml            Netlify 发布配置（publish=web）
+supabase/schema.sql     同步用表、RPC、权限、agent_runs（SQL Editor 运行）
+supabase/functions/agent/index.ts  DeepSeek 代理 Edge Function（Key 只在服务端）
+scripts/prepare_agent_data.py     把 V3 数据升级为 V3.5 底座（住宿 / ID / bookings）
 scripts/package.py      打包源码 zip 与 website zip → ../交付/
+scripts/test_money.js   账本纯函数单测
+scripts/test_ui.js      hash / 记账 / 删除撤销 / 结算 / 离线回归
+scripts/test_sync.js    双 Chrome profile + mock Supabase 的同步联调（含记忆 / 调整）
+scripts/test_copilot.js CDP 真浏览器：AI 对话、patch 校验、应用撤销、规划台、记忆
 analysis/route_analysis.md  路线分析报告
-docs/                   需求、对话、决策记录
+docs/                   需求、对话、决策、同步设置、部署
 ```
 
 ## 迭代流程
@@ -50,12 +68,19 @@ docs/                   需求、对话、决策记录
 # 2. 重新计算与生成
 python scripts/analyze_route.py
 python scripts/build_site.py
-# 3. 记录 + 提交
+# 3. 测试（改账本逻辑时）
+node scripts/test_money.js
+node scripts/test_ui.js
+node scripts/test_sync.js    # 需要本机 Chrome 和 8765 预览服务；只连本地 mock，不连真实 Supabase
+node scripts/test_copilot.js # 需要同一个 8765 预览服务；真浏览器跑 AI / patch / 记忆
+# 4. 记录 + 提交
 #    更新 CHANGELOG.md、docs/需求记录.md、docs/对话记录.md
 git add -A && git commit -m "feat: ..."
 ```
 
-版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.1.4`）。
+版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.4.0`）。
+
+账本数据存在手机浏览器 `localStorage`（`jp2026.money.v1`）；行程调整在 `jp2026.overlay.v1`，记忆在 `jp2026.memories.v1`，AI 对话在 `jp2026.agent.chat.v1`。未配置同步也能完整使用；配置方法与故障排查见 `docs/同步设置.md`。换手机或清缓存前，先在「花销 → 设置 → 导出 JSON」备份。
 
 ## 数据与免责
 
@@ -70,3 +95,4 @@ git add -A && git commit -m "feat: ..."
 - 12/26 羽田→河口湖、12/28 河口湖→新宿巴士是否已订
 - 迪士尼 1/1、1/2 指定日期票
 - 1/3 04:45 出租车
+- 云端同步代码已完成，本机用两个 Chrome profile + mock RPC 跑通 12 项联调（建房、加入、双向记账、删除墓碑、离线补传、错误房间码）；尚未在你的 Supabase 项目上做两台真机联调，配置后按 `docs/同步设置.md` 的验收清单走一遍

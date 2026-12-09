@@ -1,7 +1,13 @@
 __pycache__/
 *.pyc
-analysis/cdp-profile/
+analysis/cdp-*/
 analysis/cr-*/
+analysis/shots/
+analysis/build.log
+analysis/itinerary-backup-*.json
 web/_check.js
 web/_vw.html
 .netlify/
+netlify-drop/
+netlify-site.zip
+*.zip

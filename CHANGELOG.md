@@ -1,5 +1,60 @@
 # Changelog
 
+## v0.4.0 — 2026-12-09
+
+V3.5 Copilot 底座：手账 V2 视觉、运行时行程调整、AI 管家、记忆与双人同步。
+
+### 新增
+- 视觉按 `日本旅行手账-v2.0.html` 重做：深青渐变 Hero、白底统计卡、粉彩日头、快速入口与「出发前优先确认」卡；390px 下 4 个统计卡与 5 个标签不裁切。
+- 运行时行程 overlay：静态行程 + 可撤销 patch，不再需要旅行中重新构建 HTML。支持 `insert / retime / replace / remove`，每条调整都有变更预览、确认、应用与撤销。
+- 确定性校验器：拒绝锁定项（航班 / 入住 / 退房 / 门票 / 高速巴士）、不存在的 ID、非法时间、空 ops、超过 12 个操作；合并时最多 12 条。
+- 行程管家弹层：对话 / 搜索 / 规划台 / 记忆四个页签；状态快捷词（累了 / 冷 / 下雨 / 不想排队 / 想喝酒 / 想吃甜品）；本地规则模式无需联网即可给出可撤销方案。
+- 搜索：一次搜全部行程项、日期、预订、贴士和记忆，点击结果跳到对应日期。
+- 规划台：复制结构化 AI 上下文到 DeepSeek 等外部聊天，粘回 JSON 校验并应用；网页不需要保存 API Key。
+- 记忆 v1：结构化偏好 / 事实 / 硬约束，支持新增、停用、删除、清空；进入 AI 上下文，并随房间同步。
+- Supabase：`trip_records.kind` 扩展 `memory` / `itinerary_patch`；新增 `agent_runs` 审计表；记忆与行程调整走既有 LWW / `server_seq` 同步。
+- `supabase/functions/agent/index.ts`：DeepSeek 代理 Edge Function，含房间码校验、每房间 24h 配额、28 秒超时、CORS、严格 JSON 输出与基础 patch 清洗。
+- 数据底座：住宿改为 VIA INN 12/28–12/31、Hotel Ginnan 12/31–1/3；12/31–1/2 改住筑地并重排迪士尼日；12/27 下午按时间排序；71 个行程项加稳定 ID 与 `flex/locked/optional`；新增 10 条 bookings 与 5 条待确认。
+- 测试：`scripts/test_copilot.js`（28 项，CDP 真浏览器）；`scripts/test_sync.js` 扩展到 14 项，覆盖记忆与行程调整双端同步。
+
+### 说明
+- 未配置 Supabase 时，AI 使用本地规则模式；配置 `data/sync.json` 的 `"agent": true` 并部署 Edge Function 后才走 DeepSeek。
+- Edge Function、真实 DeepSeek 调用与真实 Supabase SQL 尚未在真机 / 真实项目验证；mock 同步与浏览器交互已通过。
+- 记忆目前按“偏好 / 事实 / 硬约束”检索，不做向量数据库；向量召回留到 V4。
+
+## v0.3.0 — 2026-12-09
+
+云端同步（可选，默认仍为本地账本）。
+
+### 新增
+- Supabase RPC-only 双人同步：12 位房间码创建 / 加入，支持两人称呼、汇率、预算与账目同步。
+- `supabase/schema.sql`：表、索引、RLS、`trip_create` / `trip_sync` 函数、权限收紧与 schema cache 刷新。
+- `scripts/build_site.py` 读取可选的 `data/sync.json` 并注入页面；未配置时自动回退本地模式，构建日志不输出密钥。
+- 同步队列、失败退避（15/30/60 秒）、12 秒轮询、`server_seq` 游标、服务端时钟校正与 LWW 冲突处理。
+- `docs/同步设置.md`：注册 Supabase、跑 SQL、填配置、建房 / 加房、故障排查与隐私说明。
+- `scripts/test_sync.js`：两个独立 Chrome profile + 本地 mock RPC，覆盖建房、加入、双向记账、删除墓碑、离线补传与错误房间码（12 项）。
+
+### 说明
+- 未配置同步时，「花销 → 设置」显示本地模式，所有功能照常可用。
+- 同步功能需用户自己的 Supabase 项目；两台手机实测前请先按文档完成配置。
+- 客户端联调已通过，但 SQL 在真实 Supabase/PostgREST 上的行为仍需首次配置后确认。
+
+## v0.2.0 — 2026-12-09
+
+Meetio 风格改版 + 双人花销账本（本地优先）。
+
+### 新增
+- 全新视觉系统：奶油纸底、饱和色块、几何粗体、22–32px 圆角、贴纸标签、偏移阴影、内联 SVG 图标；无外部字体 / 库。
+- 五标签悬浮导航：行程 / 路线 / 花销 / 贴士 / 清单；地图与分析合并进「路线」分段控件。
+- 深色模式（自动 / 浅 / 深），390×844 手机优先布局。
+- 花销账本：总览、明细、结算三视图；8 个分类；JPY/HKD/USD/CNY；冻结汇率；平分 / 全付 / 自定义分摊；转账结算；预算进度；JSON / CSV / 文字导出；导入与清空。
+- 记一笔 / 编辑 / 设置 / 同步 / 冲突确认弹层；底部弹层焦点陷阱、Esc 关闭、锁滚动。
+- 日卡左右滑动切换日期；花销行左滑删除，5 秒撤销。
+- `scripts/test_money.js`（31 项纯函数测试）、`scripts/shot.js`（CDP 截图与溢出 / console 检查）、`scripts/test_ui.js`（交互回归）。
+
+### 修正
+- 记账保存后未把新记录加入 `MONEY.expenses`，导致界面提示成功但数据不落盘；已修复并加入回归测试。
+
 ## v0.1.4 — 2026-12-09
 
 - 按用户要求停止在工作电脑上进行 GitHub / Netlify 上传：移除本地 `origin`、撤销 GitHub CLI 授权并卸载 CLI；远端私有仓库需用户手动删除（`delete_repo` 权限不足）。

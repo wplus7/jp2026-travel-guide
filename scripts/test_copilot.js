@@ -1,0 +1,175 @@
+// 开发用：CDP 无头浏览器测试 v0.4.0 行程管家（overlay / patch / memory）。
+// 前置：在 web/ 目录运行 `python -m http.server 8765`。
+// 用法：node scripts/test_copilot.js
+const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const BASE = 'http://127.0.0.1:8765/index.html';
+const OUT = path.join(__dirname, '..', 'analysis', 'shots');
+const PORT = 9225;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+let pass = 0, fail = 0;
+function check(name, ok, extra = '') {
+  if (ok) { pass++; console.log('  ok  ' + name); }
+  else { fail++; console.log('  FAIL ' + name + (extra ? ' — ' + extra : '')); }
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const chrome = spawn(CHROME, [
+    '--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars',
+    `--remote-debugging-port=${PORT}`,
+    `--user-data-dir=${path.join(__dirname, '..', 'analysis', 'cdp-copilot')}`,
+    'about:blank'
+  ], { stdio: 'ignore' });
+
+  let wsUrl = null;
+  for (let i = 0; i < 40; i++) {
+    try {
+      const tabs = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
+      wsUrl = tabs[0]?.webSocketDebuggerUrl;
+      if (wsUrl) break;
+    } catch {}
+    await wait(300);
+  }
+  if (!wsUrl) { chrome.kill(); throw new Error('CDP not ready'); }
+
+  const ws = new WebSocket(wsUrl);
+  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+  let id = 0;
+  const pending = new Map();
+  const problems = [];
+  ws.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); return; }
+    if (m.method === 'Runtime.exceptionThrown') {
+      problems.push('exception: ' + (m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text));
+    }
+    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') {
+      problems.push('console.error: ' + m.params.args.map(a => a.value ?? a.description ?? '').join(' ').slice(0, 300));
+    }
+  };
+  const send = (method, params = {}) => new Promise(res => {
+    const i = ++id; pending.set(i, res); ws.send(JSON.stringify({ id: i, method, params }));
+  });
+  const evaluate = async expression => {
+    const r = await send('Runtime.evaluate', {expression, awaitPromise: true, returnByValue: true});
+    if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.text || 'eval error');
+    return r.result?.result?.value;
+  };
+  const shot = async name => {
+    const r = await send('Page.captureScreenshot', {format: 'png', fromSurface: true});
+    fs.writeFileSync(path.join(OUT, name + '.png'), Buffer.from(r.result.data, 'base64'));
+    console.log('  shot ' + name + '.png');
+  };
+
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 390, height: 844, deviceScaleFactor: 2, mobile: true,
+    screenOrientation: {type: 'portraitPrimary', angle: 0}
+  });
+  await send('Page.navigate', {url: BASE + '#days'});
+  await wait(900);
+  await evaluate(`['jp2026.overlay.v1','jp2026.memories.v1','jp2026.agent.chat.v1'].forEach(k=>localStorage.removeItem(k))`);
+  await send('Page.reload');
+  await wait(900);
+
+  console.log('\n[1] 基础加载与视觉');
+  check('Copilot 函数已加载', await evaluate(`typeof openCopilot==='function' && typeof validatePatch==='function'`));
+  check('AI 悬浮按钮存在', await evaluate(`!!document.querySelector('#aiFab')`));
+  check('出发前确认卡显示 5 项', await evaluate(`document.querySelector('#pendingCount').textContent.trim()==='5 项'`));
+  check('首日页无横向溢出', await evaluate(`document.documentElement.scrollWidth<=innerWidth+1`));
+  await shot('v040-days');
+
+  console.log('\n[2] 本地对话 → 方案预览 → 应用 → 撤销');
+  await evaluate(`document.querySelector('#aiFab').click()`);
+  await wait(600);
+  check('管家弹层打开', await evaluate(`document.querySelector('#sheet').classList.contains('agent') && document.querySelector('#sheet').classList.contains('open')`));
+  check('四个页签', await evaluate(`document.querySelectorAll('[data-agent-view]').length===4`));
+  await shot('v040-agent-chat');
+  await evaluate(`document.querySelectorAll('[data-state-chip]')[0].click()`);
+  await wait(900);
+  check('生成 1 条新增预览', await evaluate(`document.querySelectorAll('.pd-row.add').length===1`));
+  check('预览含回酒店休息', await evaluate(`document.querySelector('.patch-preview')?.textContent.includes('回酒店休息')`));
+  await shot('v040-agent-preview');
+  await evaluate(`document.querySelector('[data-preview-apply]').click()`);
+  await wait(500);
+  check('overlay 已保存 1 个 patch', await evaluate(`JSON.parse(localStorage.getItem('jp2026.overlay.v1')).patches.length===1`));
+  check('时间线出现休息项', await evaluate(`document.querySelector('#dayView').textContent.includes('回酒店休息 60–90 分钟')`));
+  await evaluate(`document.querySelector('#sheetClose').click()`);
+  await wait(500);
+  check('当天出现已调整横幅', await evaluate(`!!document.querySelector('.day-patch')`));
+  await shot('v040-days-patched');
+  await evaluate(`document.querySelector('[data-undo-patch]').click()`);
+  await wait(400);
+  check('撤销后休息项消失', await evaluate(`!document.querySelector('#dayView').textContent.includes('回酒店休息 60–90 分钟')`));
+  check('撤销状态已写入', await evaluate(`!!JSON.parse(localStorage.getItem('jp2026.overlay.v1')).patches[0].undoneAt`));
+
+  console.log('\n[3] 校验器拒绝锁定项 / 编造 ID');
+  const locked = await evaluate(`JSON.stringify(validatePatch({ops:[{op:'remove',date:'2026-12-24',id:'d01-04'}]}))`);
+  check('锁定项被拒绝', !JSON.parse(locked).ok && JSON.parse(locked).errors.join('').includes('锁定'), locked.slice(0, 160));
+  const ghost = await evaluate(`JSON.stringify(validatePatch({ops:[{op:'remove',date:'2026-12-24',id:'d99-99'}]}))`);
+  check('不存在的 ID 被拒绝', !JSON.parse(ghost).ok);
+  const badJson = await evaluate(`JSON.stringify(validatePatch({ops:[{op:'insert',date:'2026-12-24',item:{time:'25:00',title:'x'}}]}))`);
+  check('非法时间被拒绝', !JSON.parse(badJson).ok);
+
+  console.log('\n[4] 规划台：示例 → 预览 → 应用');
+  await evaluate(`openCopilot('studio')`);
+  await wait(500);
+  await evaluate(`document.querySelector('[data-load-example]').click()`);
+  await evaluate(`document.querySelector('[data-studio-validate]').click()`);
+  await wait(500);
+  check('规划台预览出现', await evaluate(`!!document.querySelector('.patch-preview')`));
+  await shot('v040-agent-studio');
+  await evaluate(`document.querySelector('[data-preview-apply]').click()`);
+  await wait(400);
+  check('规划台方案已应用', await evaluate(`JSON.parse(localStorage.getItem('jp2026.overlay.v1')).patches.filter(p=>!p.undoneAt).length===1`));
+  check('时间线出现自由休息', await evaluate(`document.querySelector('#dayView').textContent.includes('自由休息 45 分钟')`));
+
+  console.log('\n[5] 搜索行程');
+  await evaluate(`openCopilot('search')`);
+  await wait(500);
+  await evaluate(`document.querySelector('#searchInput').value='迪士尼';document.querySelector('[data-search-go]').click()`);
+  await wait(400);
+  const hits = await evaluate(`document.querySelectorAll('[data-search-jump]').length`);
+  check('搜索迪士尼有结果', hits > 0, String(hits));
+  await shot('v040-agent-search');
+  await evaluate(`(()=>{const r=[...document.querySelectorAll('[data-search-jump]')].find(x=>x.querySelector('.sa'));if(r)r.click();})()`);
+  await wait(500);
+  check('点击结果跳到对应日期', await evaluate(`document.body.dataset.tab==='days' && state.day>=8`), String(await evaluate(`state.day`)));
+
+  console.log('\n[6] 记忆');
+  await evaluate(`openCopilot('memory')`);
+  await wait(500);
+  await evaluate(`document.querySelector('#memInput').value='每天最多 2 个景点';document.querySelector('[data-mem-add]').click()`);
+  await wait(300);
+  check('记忆已写入', await evaluate(`JSON.parse(localStorage.getItem('jp2026.memories.v1')).length===1`));
+  check('记忆进入上下文', await evaluate(`JSON.stringify(enabledMemories()).includes('每天最多 2 个景点')`));
+  await shot('v040-agent-memory');
+  await evaluate(`document.querySelector('[data-mem-toggle]').click()`);
+  await wait(200);
+  check('记忆可停用', await evaluate(`enabledMemories().length===0`));
+
+  console.log('\n[7] 刷新后持久化');
+  await send('Page.reload');
+  await wait(900);
+  check('刷新后仍应用了规划台方案', await evaluate(`document.querySelector('#dayView').textContent.includes('自由休息 45 分钟')`));
+  check('刷新后记忆仍在', await evaluate(`JSON.parse(localStorage.getItem('jp2026.memories.v1')).length===1`));
+  check('刷新后对话仍在', await evaluate(`JSON.parse(localStorage.getItem('jp2026.agent.chat.v1')).length>=2`));
+
+  const overflow = await evaluate(`document.documentElement.scrollWidth>innerWidth+1`);
+  check('无横向溢出', !overflow);
+
+  console.log('\n结果：' + pass + ' / ' + (pass + fail) + ' 通过');
+  if (problems.length) {
+    console.log('\n运行时问题：');
+    [...new Set(problems)].forEach(p => console.log('  - ' + p));
+  }
+  if (fail || problems.length) process.exitCode = 1;
+  ws.close();
+  chrome.kill();
+})().catch(e => { console.error(e); process.exit(1); });

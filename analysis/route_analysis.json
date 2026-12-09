@@ -1,7 +1,7 @@
 {
-  "total_planned_km": 654.9,
-  "total_optimal_km": 653.2,
-  "total_saving_km": 1.7,
+  "total_planned_km": 623.3,
+  "total_optimal_km": 619.9,
+  "total_saving_km": 3.4,
   "days": [
     {
       "date": "2026-12-24",
@@ -340,24 +340,24 @@
     {
       "date": "2026-12-31",
       "title": "筑地场外市场 · 银座 · 跨年",
-      "planned_km": 17.0,
-      "optimal_km": 17.0,
-      "saving_km": -0.0,
-      "saving_pct": -0.0,
-      "backtrack": false,
-      "is_loop": true,
+      "planned_km": 10.7,
+      "optimal_km": 9.0,
+      "saving_km": 1.7,
+      "saving_pct": 15.7,
+      "backtrack": true,
+      "is_loop": false,
       "has_air": false,
       "planned_order": [
         "VIA INN 新宿",
         "筑地场外市场",
         "银座",
-        "VIA INN 新宿"
+        "Hotel Ginnan 筑地"
       ],
       "optimal_order": [
         "VIA INN 新宿",
-        "筑地场外市场",
         "银座",
-        "VIA INN 新宿"
+        "筑地场外市场",
+        "Hotel Ginnan 筑地"
       ],
       "legs": [
         {
@@ -374,9 +374,9 @@
         },
         {
           "from": "银座",
-          "to": "VIA INN 新宿",
-          "km": 7.4,
-          "min": 20
+          "to": "Hotel Ginnan 筑地",
+          "km": 1.1,
+          "min": 15
         }
       ],
       "note": ""
@@ -384,65 +384,65 @@
     {
       "date": "2027-01-01",
       "title": "东京迪士尼乐园",
-      "planned_km": 44.4,
-      "optimal_km": 44.5,
-      "saving_km": -0.1,
-      "saving_pct": -0.2,
+      "planned_km": 27.6,
+      "optimal_km": 27.6,
+      "saving_km": -0.0,
+      "saving_pct": -0.0,
       "backtrack": false,
       "is_loop": true,
       "has_air": false,
       "planned_order": [
-        "VIA INN 新宿",
+        "Hotel Ginnan 筑地",
         "东京迪士尼乐园",
-        "VIA INN 新宿"
+        "Hotel Ginnan 筑地"
       ],
       "optimal_order": [
-        "VIA INN 新宿",
+        "Hotel Ginnan 筑地",
         "东京迪士尼乐园",
-        "VIA INN 新宿"
+        "Hotel Ginnan 筑地"
       ],
       "legs": [
         {
-          "from": "VIA INN 新宿",
+          "from": "Hotel Ginnan 筑地",
           "to": "东京迪士尼乐园",
-          "km": 22.2,
-          "min": 61
+          "km": 13.8,
+          "min": 38
         },
         {
           "from": "东京迪士尼乐园",
-          "to": "VIA INN 新宿",
-          "km": 22.2,
-          "min": 61
+          "to": "Hotel Ginnan 筑地",
+          "km": 13.8,
+          "min": 38
         }
       ],
       "note": ""
     },
     {
       "date": "2027-01-02",
-      "title": "东京迪士尼海洋 + 换酒店到筑地",
-      "planned_km": 37.3,
-      "optimal_km": 37.3,
-      "saving_km": -0.0,
-      "saving_pct": -0.0,
+      "title": "东京迪士尼海洋 · 梦幻泉乡",
+      "planned_km": 28.8,
+      "optimal_km": 28.9,
+      "saving_km": -0.1,
+      "saving_pct": -0.2,
       "backtrack": false,
-      "is_loop": false,
+      "is_loop": true,
       "has_air": false,
       "planned_order": [
-        "VIA INN 新宿",
+        "Hotel Ginnan 筑地",
         "东京迪士尼海洋",
         "Hotel Ginnan 筑地"
       ],
       "optimal_order": [
-        "VIA INN 新宿",
+        "Hotel Ginnan 筑地",
         "东京迪士尼海洋",
         "Hotel Ginnan 筑地"
       ],
       "legs": [
         {
-          "from": "VIA INN 新宿",
+          "from": "Hotel Ginnan 筑地",
           "to": "东京迪士尼海洋",
-          "km": 22.9,
-          "min": 62
+          "km": 14.4,
+          "min": 39
         },
         {
           "from": "东京迪士尼海洋",

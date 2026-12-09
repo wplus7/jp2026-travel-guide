@@ -5,9 +5,31 @@
     "traveler": "王嘉琪",
     "start": "2026-12-24",
     "end": "2027-01-03",
-    "version": "0.1.4",
+    "version": "0.4.0",
     "source": "TravelItinerary.pdf (签证行程单)",
-    "updated": "2026-12-08"
+    "updated": "2026-12-09",
+    "pending": [
+      {
+        "text": "JL502 新千岁→羽田的实际起降时间",
+        "status": "待确认"
+      },
+      {
+        "text": "UO857 成田航站楼（T2/T3）",
+        "status": "待确认"
+      },
+      {
+        "text": "1/1、1/2 迪士尼指定日期票",
+        "status": "待确认"
+      },
+      {
+        "text": "12/28 河口湖→新宿巴士时间与预约",
+        "status": "待确认"
+      },
+      {
+        "text": "1/3 04:45 筑地→成田出租车",
+        "status": "待确认"
+      }
+    ]
   },
   "flights": [
     {
@@ -63,17 +85,17 @@
       "name": "VIA INN 新宿",
       "addr": "5-11-16 Shinjuku, Shinjuku-ku, Tokyo",
       "checkin": "2026-12-28",
-      "checkout": "2027-01-02",
-      "nights": 5,
+      "checkout": "2026-12-31",
+      "nights": 3,
       "phone": "03-3226-5489"
     },
     {
       "id": "hotel_ginnan",
       "name": "Hotel Ginnan ホテル銀杏",
       "addr": "2-15-4 Tsukiji, Chuo-ku, Tokyo",
-      "checkin": "2027-01-02",
+      "checkin": "2026-12-31",
       "checkout": "2027-01-03",
-      "nights": 1,
+      "nights": 3,
       "phone": "—"
     }
   ],
@@ -95,45 +117,65 @@
           "time": "上午",
           "title": "香港国际机场出发",
           "desc": "HB2882 直飞新千岁。建议提前 2.5 小时到机场；冬季航班可能除冰延误。",
-          "icon": "plane"
+          "icon": "plane",
+          "id": "d01-01",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "13:00",
           "title": "抵达新千岁机场 CTS",
           "desc": "入境 + 取行李约 40 分钟。到达层 JR 站直接买票。",
-          "icon": "plane"
+          "icon": "plane",
+          "id": "d01-02",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "14:00",
           "title": "JR 快速 Airport 号 → 小樽築港",
           "desc": "约 60–70 分钟，¥1,910 左右。在小樽築港站下车，比小樽站离酒店更近。雪季可能晚点。",
           "transit": "JR 快速エアポート",
-          "icon": "train"
+          "icon": "train",
+          "id": "d01-03",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "15:15",
           "title": "出租车 → 朝里川温泉",
           "desc": "小樽築港站打车约 12–15 分钟，¥2,000 左右。酒店在朝里川温泉，不在运河边。",
           "transit": "出租车",
-          "icon": "taxi"
+          "icon": "taxi",
+          "id": "d01-04",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "15:45",
           "title": "入住 おたる宏楽園",
           "desc": "温泉旅馆，放行李、换浴衣，先泡一次汤。房间若含晚餐，确认用餐时间。",
-          "icon": "hotel"
+          "icon": "hotel",
+          "id": "d01-05",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "18:30",
           "title": "晚餐：旅馆会席料理",
           "desc": "北海道海鲜 + 和牛会席，建议订「一泊二食」套餐，省去雪夜找餐厅。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d01-06",
+          "flex": "flexible"
         },
         {
           "time": "20:00",
           "title": "（可选）小樽运河夜景",
           "desc": "打车约 15 分钟、¥2,500 左右；雪夜路滑，若累了就留在旅馆泡汤。",
-          "icon": "camera"
+          "icon": "camera",
+          "id": "d01-07",
+          "flex": "optional",
+          "optional": true
         }
       ],
       "tips": [
@@ -162,62 +204,85 @@
           "time": "08:00",
           "title": "旅馆早餐 / 退房前寄存行李",
           "desc": "确认晚上回旅馆的送迎或打车方式；行李可先放旅馆。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d02-01",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "09:00",
           "title": "送迎车 / 出租车 → 小樽站",
           "desc": "约 15 分钟。若旅馆有免费送迎，提前一晚预约。",
           "transit": "酒店送迎",
-          "icon": "bus"
+          "icon": "bus",
+          "id": "d02-02",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "09:30",
           "title": "三角市场 海鲜早餐",
           "desc": "小樽站旁，海鲜丼/蟹汤。市场窄小拥挤，早去不用排队。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d02-03",
+          "flex": "flexible"
         },
         {
           "time": "10:30",
           "title": "小樽运河 + 仓库群",
           "desc": "白天看石造仓库，可逛运河旁的手作小店。从三角市场步行约 10 分钟。",
-          "icon": "camera"
+          "icon": "camera",
+          "id": "d02-04",
+          "flex": "flexible"
         },
         {
           "time": "11:30",
           "title": "堺町通り 逛街 + 午餐",
           "desc": "小樽最热闹的老街，甜点店密集。午餐推荐若鸡时代（炸鸡）或海鲜食堂。",
-          "icon": "shop"
+          "icon": "shop",
+          "id": "d02-05",
+          "flex": "flexible"
         },
         {
           "time": "13:00",
           "title": "北一硝子 三号馆",
           "desc": "仓库改造的玻璃工艺品店，煤油灯咖啡馆值得进去坐 20 分钟。",
-          "icon": "shop"
+          "icon": "shop",
+          "id": "d02-06",
+          "flex": "flexible"
         },
         {
           "time": "14:30",
           "title": "小樽音乐盒堂 本馆",
           "desc": "门口蒸汽钟每 15 分钟鸣响；二楼可 DIY 音乐盒（约 30–45 分钟）。",
-          "icon": "shop"
+          "icon": "shop",
+          "id": "d02-07",
+          "flex": "flexible"
         },
         {
           "time": "16:00",
           "title": "LeTAO 本店 / 甜品休息",
           "desc": "双层芝士蛋糕 + 热红茶，二楼窗边可看街景。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d02-08",
+          "flex": "flexible"
         },
         {
           "time": "17:30",
           "title": "（可选）天狗山夜景",
           "desc": "缆车 4 分钟上山，俯瞰小樽港夜景。冬季末班约 20:00，风大注意保暖。",
-          "icon": "camera"
+          "icon": "camera",
+          "id": "d02-09",
+          "flex": "optional",
+          "optional": true
         },
         {
           "time": "19:00",
           "title": "晚餐 + 打车回旅馆泡汤",
           "desc": "推荐小樽啤酒仓库或运河旁居酒屋；回朝里川温泉打车约 15 分钟。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d02-10",
+          "flex": "flexible"
         }
       ],
       "tips": [
@@ -244,52 +309,73 @@
           "time": "07:00",
           "title": "早餐、退房",
           "desc": "把小樽买的液体/玻璃制品妥善打包进行李。",
-          "icon": "hotel"
+          "icon": "hotel",
+          "id": "d03-01",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "07:50",
           "title": "出租车 → 小樽築港站",
           "desc": "约 15 分钟。若旅馆有送迎，提前预约更稳妥。",
           "transit": "出租车",
-          "icon": "taxi"
+          "icon": "taxi",
+          "id": "d03-02",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "08:15",
           "title": "JR 小樽築港 → 新千岁机场",
           "desc": "约 55–65 分钟。国内线航站楼与国际线相连，步行 5 分钟。",
           "transit": "JR 快速エアポート",
-          "icon": "train"
+          "icon": "train",
+          "id": "d03-03",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "10:00",
           "title": "JL502 新千岁 → 羽田",
           "desc": "行程单未注明起飞时间，请以机票为准；国内线提前 45 分钟到登机口。",
-          "icon": "plane"
+          "icon": "plane",
+          "id": "d03-04",
+          "flex": "flexible"
         },
         {
           "time": "12:30",
           "title": "羽田机场 → 河口湖",
           "desc": "首选高速巴士（羽田→河口湖站，约 2.5–3 小时，需提前预约）；备选 JR 至大月转富士急行。",
           "transit": "机场高速巴士",
-          "icon": "bus"
+          "icon": "bus",
+          "id": "d03-05",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "16:00",
           "title": "河口湖站 → 酒店",
           "desc": "打车约 10 分钟（¥1,500 左右）或酒店接驳。",
-          "icon": "taxi"
+          "icon": "taxi",
+          "id": "d03-06",
+          "flex": "flexible"
         },
         {
           "time": "17:00",
           "title": "入住 HAOSTAY 河口湖美術館前",
           "desc": "放行李后可去湖边看日落，富士山在西南方向。",
-          "icon": "hotel"
+          "icon": "hotel",
+          "id": "d03-07",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "18:30",
           "title": "晚餐：ほうとう（馎饦）",
           "desc": "山梨乡土料理，味噌南瓜宽面，冬天暖身。推荐「小作」「不動」。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d03-08",
+          "flex": "flexible"
         }
       ],
       "tips": [
@@ -316,50 +402,66 @@
           "time": "08:00",
           "title": "酒店早餐",
           "desc": "确认当天富士山能见度，可看酒店窗景或富士山 live camera。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d04-01",
+          "flex": "flexible"
         },
         {
           "time": "09:00",
           "title": "河口湖周游巴士 → 大石公园",
           "desc": "红线巴士约 30 分钟。冬季扫帚草已收割，但富士山+湖面倒影最经典。",
           "transit": "河口湖周游巴士 红线",
-          "icon": "bus"
+          "icon": "bus",
+          "id": "d04-02",
+          "flex": "flexible"
         },
         {
           "time": "10:30",
           "title": "湖畔散步 / 河口湖大桥",
           "desc": "沿湖北岸走一段，风小的时候湖面如镜。",
-          "icon": "camera"
+          "icon": "camera",
+          "id": "d04-03",
+          "flex": "flexible"
         },
         {
           "time": "12:00",
           "title": "午餐：湖畔ほうとう",
           "desc": "大石公园附近选择少，可回河口湖站周边吃。",
-          "icon": "food"
-        },
-        {
-          "time": "15:30",
-          "title": "天上山公园 缆车",
-          "desc": "3 分钟到山顶，正面看富士山与河口湖。15:30 上山正好赶上 16:40 日落，排队约 30–60 分钟。",
-          "icon": "camera"
+          "icon": "food",
+          "id": "d04-04",
+          "flex": "flexible"
         },
         {
           "time": "13:30",
           "title": "河口湖音乐盒之森美术馆",
           "desc": "欧式庭园 + 自动演奏乐器。逛 1.5 小时后去缆车，顺路不用折返。",
-          "icon": "camera"
+          "icon": "camera",
+          "id": "d04-05",
+          "flex": "flexible"
+        },
+        {
+          "time": "15:30",
+          "title": "天上山公园 缆车",
+          "desc": "3 分钟到山顶，正面看富士山与河口湖。15:30 上山正好赶上 16:40 日落，排队约 30–60 分钟。",
+          "icon": "camera",
+          "id": "d04-06",
+          "flex": "flexible"
         },
         {
           "time": "17:30",
           "title": "回酒店泡温泉 / 休息",
           "desc": "HAOSTAY 有富士山景浴场，日落前后视野最佳。",
-          "icon": "onsen"
+          "icon": "onsen",
+          "id": "d04-07",
+          "flex": "flexible"
         },
         {
           "time": "19:00",
           "title": "晚餐",
           "desc": "酒店周边餐厅少，可在河口湖站前解决或便利店补给。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d04-08",
+          "flex": "flexible"
         }
       ],
       "tips": [
@@ -384,44 +486,61 @@
           "time": "08:30",
           "title": "早餐、退房",
           "desc": "行李可让酒店暂存，或直接带上巴士。",
-          "icon": "hotel"
+          "icon": "hotel",
+          "id": "d05-01",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "10:00",
           "title": "高速巴士 河口湖 → 新宿",
           "desc": "富士急行巴士，约 1 小时 45 分钟，直达新宿高速巴士总站（Busta）。",
           "transit": "富士急行巴士",
-          "icon": "bus"
+          "icon": "bus",
+          "id": "d05-02",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "12:00",
           "title": "抵达新宿 / 寄存行李",
           "desc": "酒店 15:00 才能入住，可先寄存。Busta 到 VIA INN 步行约 8 分钟。",
-          "icon": "hotel"
+          "icon": "hotel",
+          "id": "d05-03",
+          "flex": "flexible"
         },
         {
           "time": "12:30",
           "title": "午餐：新宿思い出横丁 / 拉面",
           "desc": "思い出横丁烧鸟氛围好；或一兰、Afuri 柚子盐拉面。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d05-04",
+          "flex": "flexible"
         },
         {
           "time": "14:00",
           "title": "新宿逛街",
           "desc": "伊势丹、LUMINE、歌舞伎町；都厅展望室免费（南展望室开放至 17:30 左右）。",
-          "icon": "shop"
+          "icon": "shop",
+          "id": "d05-05",
+          "flex": "flexible"
         },
         {
           "time": "17:00",
           "title": "入住 VIA INN 新宿",
           "desc": "地址：新宿区新宿 5-11-16，离新宿三丁目站最近。",
-          "icon": "hotel"
+          "icon": "hotel",
+          "id": "d05-06",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "18:30",
           "title": "晚餐 + 早点休息",
           "desc": "接下来 5 晚都住这里，可把大件行李整理好。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d05-07",
+          "flex": "flexible"
         }
       ],
       "tips": [
@@ -448,31 +567,41 @@
           "time": "09:00",
           "title": "明治神宫",
           "desc": "都内最神圣的森林，参道很长。12 月底仍有余叶，清晨人少。",
-          "icon": "temple"
+          "icon": "temple",
+          "id": "d06-01",
+          "flex": "flexible"
         },
         {
           "time": "11:00",
           "title": "原宿 竹下通 / 表参道",
           "desc": "可丽饼、古着、表参道建筑巡礼。午餐在表参道或涩谷。",
-          "icon": "shop"
+          "icon": "shop",
+          "id": "d06-02",
+          "flex": "flexible"
         },
         {
           "time": "13:30",
           "title": "涩谷十字路口 + Shibuya Sky",
           "desc": "Shibuya Sky 需提前订日落时段（16:00 左右），冬季日落约 16:40。",
-          "icon": "camera"
+          "icon": "camera",
+          "id": "d06-03",
+          "flex": "flexible"
         },
         {
           "time": "16:30",
           "title": "新宿御苑（原计划）",
           "desc": "⚠️ 12/29–1/3 年末年始休园，且周一休园。此点建议改为代代木公园或直接回新宿。",
-          "icon": "warning"
+          "icon": "warning",
+          "id": "d06-04",
+          "flex": "flexible"
         },
         {
           "time": "18:00",
           "title": "新宿晚餐",
           "desc": "推荐思出横丁、烧肉或百货地下美食。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d06-05",
+          "flex": "flexible"
         }
       ],
       "tips": [
@@ -499,31 +628,41 @@
           "time": "09:00",
           "title": "浅草寺 + 仲见世",
           "desc": "雷门、五重塔、仲见世小吃。9 点前到可拍到空街。",
-          "icon": "temple"
+          "icon": "temple",
+          "id": "d07-01",
+          "flex": "flexible"
         },
         {
           "time": "11:30",
           "title": "浅草午餐",
           "desc": "天妇罗（大黑家）、鳗鱼饭、或今半寿喜烧。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d07-02",
+          "flex": "flexible"
         },
         {
           "time": "13:00",
           "title": "上野公园 + 阿美横町",
           "desc": "⚠️ 东京国立博物馆 12/26–12/31 休馆（2027/1/1 12:00 起开馆）；其他馆年末安排各异，公园本身可逛。阿美横适合买零食伴手礼。",
-          "icon": "warning"
+          "icon": "warning",
+          "id": "d07-03",
+          "flex": "flexible"
         },
         {
           "time": "15:30",
           "title": "秋叶原电器街",
           "desc": "友都八喜、扭蛋会馆、动漫周边。大件电器可退税，注意电压。",
-          "icon": "shop"
+          "icon": "shop",
+          "id": "d07-04",
+          "flex": "flexible"
         },
         {
           "time": "18:00",
           "title": "晚餐：秋叶原 or 回新宿",
           "desc": "秋叶原居酒屋多；也可回新宿吃。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d07-05",
+          "flex": "flexible"
         }
       ],
       "tips": [
@@ -537,55 +676,78 @@
       "weekday": "周四",
       "city": "东京",
       "title": "筑地场外市场 · 银座 · 跨年",
-      "hotel": "via_inn",
+      "hotel": "hotel_ginnan",
       "route": [
         "via_inn",
         "tsukiji",
         "ginza",
-        "via_inn"
+        "hotel_ginnan"
       ],
       "items": [
+        {
+          "time": "07:30",
+          "title": "新宿退房 → 筑地酒店寄存",
+          "desc": "先到 Hotel Ginnan 寄存行李，再逛市场。新宿→筑地约 20–25 分钟。",
+          "icon": "train",
+          "transit": "地铁",
+          "id": "d08-01",
+          "flex": "fixed",
+          "locked": true
+        },
         {
           "time": "08:00",
           "title": "筑地场外市场",
           "desc": "年末最后一天，市场极其拥挤，8 点前到。玉子烧、海胆、金枪鱼丼。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d08-02",
+          "flex": "flexible"
         },
         {
           "time": "10:30",
           "title": "银座",
           "desc": "百货 1/1 休息，12/31 多营业至 18:00。银座三越、GINZA SIX。",
-          "icon": "shop"
+          "icon": "shop",
+          "id": "d08-03",
+          "flex": "flexible"
         },
         {
           "time": "13:00",
           "title": "午餐：银座寿司 / 天妇罗",
           "desc": "年末名店需预约；也可去百货餐厅层。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d08-04",
+          "flex": "flexible"
         },
         {
           "time": "15:00",
-          "title": "回新宿休息",
-          "desc": "跨年夜店铺多提前关门，先回酒店放东西。",
-          "icon": "hotel"
+          "title": "入住 Hotel Ginnan",
+          "desc": "地址：中央区筑地 2-15-4。确认明早 04:45 出租车及凌晨退房方式。",
+          "icon": "hotel",
+          "id": "d08-05",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "19:00",
           "title": "跨年晚餐（务必预约）",
           "desc": "12/31 很多餐厅歇业，提前订好。",
-          "icon": "food"
+          "icon": "food",
+          "id": "d08-06",
+          "flex": "flexible"
         },
         {
           "time": "22:30",
           "title": "跨年：增上寺 / 明治神宫初诣",
           "desc": "增上寺可看东京塔；明治神宫 0 点后初诣人潮极大，做好排队准备。",
-          "icon": "temple"
+          "icon": "temple",
+          "id": "d08-07",
+          "flex": "flexible"
         }
       ],
       "tips": [
+        "12/31 从新宿换到筑地，先把行李寄到 Hotel Ginnan，别拖着箱子逛市场",
         "筑地场外市场 12/31 营业但 1/1–1/3 多数店铺休息",
-        "银座百货 1/1 全馆休息，购物别安排在这天之后",
-        "跨年夜地铁部分线路通宵运行，但极拥挤"
+        "跨年夜地铁部分线路通宵运行，但极拥挤；回筑地比回新宿近"
       ]
     },
     {
@@ -593,98 +755,121 @@
       "weekday": "周五",
       "city": "东京",
       "title": "东京迪士尼乐园",
-      "hotel": "via_inn",
+      "hotel": "hotel_ginnan",
       "route": [
-        "via_inn",
+        "hotel_ginnan",
         "disneyland",
-        "via_inn"
+        "hotel_ginnan"
       ],
       "items": [
         {
-          "time": "07:00",
-          "title": "出发 新宿 → 舞滨",
-          "desc": "JR 中央线→东京→京叶线，约 35–40 分钟，¥420 左右。",
-          "transit": "JR",
-          "icon": "train"
+          "time": "06:45",
+          "title": "筑地 → 八丁堀 → 舞滨",
+          "desc": "日比谷线换 JR 京叶线，预留 45–60 分钟。",
+          "icon": "train",
+          "transit": "地铁 + JR",
+          "id": "d09-01",
+          "flex": "flexible"
         },
         {
-          "time": "08:00",
-          "title": "舞滨站 → 迪士尼乐园",
-          "desc": "迪士尼度假区线 2 站，或步行 15 分钟。",
-          "icon": "train"
+          "time": "07:45",
+          "title": "抵达乐园排队",
+          "desc": "按官方开园时间安排；1/1 是全年最挤的日子之一。",
+          "icon": "ticket",
+          "id": "d09-02",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "08:30",
           "title": "入园（需指定日期票）",
-          "desc": "1/1 是全年最挤的日子之一，开园前 30 分钟到。先抢 DPA / 40 周年优先入场。",
-          "icon": "ticket"
+          "desc": "开园前 30 分钟到。先抢 DPA / 40 周年优先入场。",
+          "icon": "ticket",
+          "id": "d09-03",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "全天",
           "title": "乐园游玩",
           "desc": "建议顺序：美女与野兽 → 飞溅山 → 太空山 → 巡游。午餐错峰 14:00。",
-          "icon": "camera"
+          "icon": "camera",
+          "id": "d09-04",
+          "flex": "flexible"
         },
         {
           "time": "20:30",
           "title": "夜间巡游 / 烟花后离园",
           "desc": "离园高峰在闭园前 30 分钟，可提前或延后 20 分钟走。",
-          "icon": "camera"
+          "icon": "camera",
+          "id": "d09-05",
+          "flex": "flexible"
         }
       ],
       "tips": [
         "东京迪士尼已全面实行日期指定票，务必提前在官网购买",
         "1/1–1/3 入园人数全年最高，热门项目排队 120 分钟+",
-        "园内可带水壶，便当需在指定区域吃"
+        "从筑地出发比从新宿少换一次线，但仍建议 06:45 前出门"
       ]
     },
     {
       "date": "2027-01-02",
       "weekday": "周六",
       "city": "东京",
-      "title": "东京迪士尼海洋 + 换酒店到筑地",
+      "title": "东京迪士尼海洋 · 梦幻泉乡",
       "hotel": "hotel_ginnan",
       "route": [
-        "via_inn",
+        "hotel_ginnan",
         "disneysea",
         "hotel_ginnan"
       ],
       "items": [
         {
-          "time": "07:00",
-          "title": "退房，行李处理",
-          "desc": "⚠️ 今天要从新宿换到筑地。建议：① 前一晚把行李寄到 Hotel Ginnan（宅急便）；② 或早上先到筑地酒店寄存再折返。",
-          "icon": "warning"
+          "time": "06:30",
+          "title": "筑地 → 舞滨",
+          "desc": "八丁堀换 JR 京叶线，再乘度假区线。",
+          "icon": "train",
+          "transit": "地铁 + JR",
+          "id": "d10-01",
+          "flex": "flexible"
         },
         {
-          "time": "08:00",
-          "title": "新宿 → 舞滨",
-          "desc": "带行李的话，舞滨站有投币柜（大件 ¥700–800），但高峰常满。",
-          "transit": "JR",
-          "icon": "train"
+          "time": "07:30",
+          "title": "抵达海洋排队",
+          "desc": "按官方开园时间入园。",
+          "icon": "ticket",
+          "id": "d10-02",
+          "flex": "fixed",
+          "locked": true
         },
         {
-          "time": "09:00",
-          "title": "东京迪士尼海洋",
-          "desc": "1/2 同样极挤。优先：翱翔：梦幻奇航 → 玩具总动员 → 地心探险。",
-          "icon": "ticket"
+          "time": "开园后",
+          "title": "梦幻泉乡",
+          "desc": "优先冰雪奇缘、乐佩公主；查看 DPA 及排队时间。",
+          "icon": "ticket",
+          "id": "d10-03",
+          "flex": "flexible"
         },
         {
-          "time": "20:00",
-          "title": "离园 → 筑地 Hotel Ginnan",
-          "desc": "舞滨→筑地：JR 京叶线→八丁堀→日比谷线，约 25 分钟。",
+          "time": "下午",
+          "title": "翱翔、地心探险、港湾",
+          "desc": "按实际开放与等待时间灵活调整。",
+          "icon": "camera",
+          "id": "d10-04",
+          "flex": "flexible"
+        },
+        {
+          "time": "19:30",
+          "title": "离园返回筑地",
+          "desc": "整理行李，确认凌晨送机。",
+          "icon": "train",
           "transit": "JR + 地铁",
-          "icon": "train"
-        },
-        {
-          "time": "21:00",
-          "title": "入住 Hotel Ginnan",
-          "desc": "地址：中央区筑地 2-15-4。确认次日清晨打车。",
-          "icon": "hotel"
+          "id": "d10-05",
+          "flex": "flexible"
         }
       ],
       "tips": [
-        "换酒店 + 迪士尼整天，是全程最累的一天，行李尽量用宅急便",
+        "今晚住筑地，回酒店比回新宿近；离园后别再安排逛街",
         "迪士尼海洋 1/2 人流极高，开园即入园",
         "今晚务必预约明早 04:45 的出租车去成田"
       ]
@@ -704,26 +889,37 @@
           "time": "04:30",
           "title": "起床、退房",
           "desc": "前一晚收拾好，前台可能无人，确认钥匙归还方式。",
-          "icon": "warning"
+          "icon": "warning",
+          "id": "d11-01",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "04:45",
           "title": "出租车 筑地 → 成田机场",
           "desc": "约 60–75 分钟，¥25,000–30,000。清晨不堵车。",
           "transit": "出租车",
-          "icon": "taxi"
+          "icon": "taxi",
+          "id": "d11-02",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "06:00",
           "title": "抵达成田机场",
           "desc": "UO857 08:15 起飞，国际航班建议提前 2 小时。",
-          "icon": "plane"
+          "icon": "plane",
+          "id": "d11-03",
+          "flex": "fixed",
+          "locked": true
         },
         {
           "time": "08:15",
           "title": "UO857 成田 → 香港",
           "desc": "结束行程。",
-          "icon": "plane"
+          "icon": "plane",
+          "id": "d11-04",
+          "flex": "flexible"
         }
       ],
       "tips": [
@@ -731,6 +927,110 @@
         "成田 T? 请核对机票航站楼，UO 多在 T2",
         "退税商品需随身或托运前办理"
       ]
+    }
+  ],
+  "bookings": [
+    {
+      "id": "flight-hb2882",
+      "type": "flight",
+      "title": "HB2882 香港 → 新千岁",
+      "date": "2026-12-24",
+      "start": "—",
+      "end": "13:00",
+      "status": "confirmed",
+      "locked": true,
+      "source": "行程单"
+    },
+    {
+      "id": "flight-jl502",
+      "type": "flight",
+      "title": "JL502 新千岁 → 羽田",
+      "date": "2026-12-26",
+      "start": "待确认",
+      "end": "待确认",
+      "status": "pending",
+      "locked": true,
+      "source": "行程单未写时间"
+    },
+    {
+      "id": "flight-uo857",
+      "type": "flight",
+      "title": "UO857 成田 → 香港",
+      "date": "2027-01-03",
+      "start": "08:15",
+      "end": "—",
+      "status": "confirmed",
+      "locked": true,
+      "source": "行程单"
+    },
+    {
+      "id": "hotel-otaru",
+      "type": "hotel",
+      "title": "Otaru Korakuen おたる宏楽園",
+      "date": "2026-12-24",
+      "endDate": "2026-12-26",
+      "status": "confirmed",
+      "locked": true,
+      "source": "酒店确认单"
+    },
+    {
+      "id": "hotel-haostay",
+      "type": "hotel",
+      "title": "HAOSTAY 河口湖美術館前",
+      "date": "2026-12-26",
+      "endDate": "2026-12-28",
+      "status": "confirmed",
+      "locked": true,
+      "source": "酒店确认单"
+    },
+    {
+      "id": "hotel-via-inn",
+      "type": "hotel",
+      "title": "VIA INN 新宿",
+      "date": "2026-12-28",
+      "endDate": "2026-12-31",
+      "status": "confirmed",
+      "locked": true,
+      "source": "酒店确认单"
+    },
+    {
+      "id": "hotel-ginnan",
+      "type": "hotel",
+      "title": "Hotel Ginnan ホテル銀杏",
+      "date": "2026-12-31",
+      "endDate": "2027-01-03",
+      "status": "planned",
+      "locked": true,
+      "source": "待确认改住筑地"
+    },
+    {
+      "id": "bus-kawaguchiko",
+      "type": "bus",
+      "title": "河口湖 → 新宿高速巴士",
+      "date": "2026-12-28",
+      "start": "10:00",
+      "end": "12:00",
+      "status": "pending",
+      "locked": true,
+      "source": "待确认预约"
+    },
+    {
+      "id": "disney-land",
+      "type": "ticket",
+      "title": "东京迪士尼乐园 1/1",
+      "date": "2027-01-01",
+      "status": "pending",
+      "locked": true,
+      "source": "待确认指定日期票"
+    },
+    {
+      "id": "disney-sea",
+      "type": "ticket",
+      "title": "东京迪士尼海洋 1/2",
+      "date": "2027-01-02",
+      "status": "pending",
+      "locked": true,
+      "source": "待确认指定日期票"
     }
   ]
 }

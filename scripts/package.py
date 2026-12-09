@@ -16,12 +16,15 @@ OUT = BASE.parent / "交付"
 SRC_ZIP = OUT / "JP2026-旅行攻略-源码.zip"
 WEB_ZIP = OUT / "JP2026-旅行攻略-website.zip"
 
-EXCLUDE_DIRS = {".git", "__pycache__", ".netlify", "cdp-profile", "shots"}
-EXCLUDE_FILES = {"_check.js", "_vw.html"}
+EXCLUDE_DIRS = {".git", "__pycache__", ".netlify", "shots", "netlify-drop"}
+EXCLUDE_PREFIXES = ("cdp-",)
+EXCLUDE_FILES = {"_vw.html", "build.log", "_sync-test.html"}
 
 
 def skip(rel: pathlib.PurePath) -> bool:
-    if any(part in EXCLUDE_DIRS for part in rel.parts):
+    if any(part in EXCLUDE_DIRS or part.startswith(EXCLUDE_PREFIXES) for part in rel.parts):
+        return True
+    if rel.name.startswith("_check") and rel.suffix == ".js":
         return True
     return rel.name in EXCLUDE_FILES or rel.suffix.lower() in {".pyc", ".png", ".jpg", ".jpeg"}
 
