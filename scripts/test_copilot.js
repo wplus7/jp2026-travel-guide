@@ -141,6 +141,12 @@ function check(name, ok, extra = '') {
   await evaluate(`(()=>{const r=[...document.querySelectorAll('[data-search-jump]')].find(x=>x.querySelector('.sa'));if(r)r.click();})()`);
   await wait(500);
   check('点击结果跳到对应日期', await evaluate(`document.body.dataset.tab==='days' && state.day>=8`), String(await evaluate(`state.day`)));
+  await evaluate(`openCopilot('chat')`);
+  await wait(400);
+  check('管家默认调整当前日期', await evaluate(`+document.querySelector('#agentDayPick').value===state.day`));
+  await evaluate(`(()=>{const s=document.querySelector('#agentDayPick');s.value='2';s.dispatchEvent(new Event('change'));})()`);
+  await wait(300);
+  check('可手动切换调整日期', await evaluate(`AGENT_TARGET_DAY===2 && state.day===2`));
 
   console.log('\n[6] 记忆');
   await evaluate(`openCopilot('memory')`);

@@ -661,6 +661,11 @@ body.sheet-open .ai-fab{display:none}
 .ai-mode{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);margin:2px 0 8px;font-weight:600}
 .ai-mode .pill{border:1px solid var(--line);border-radius:999px;padding:2px 7px;font-size:9px;font-weight:800;letter-spacing:.04em}
 .ai-mode .pill.on{background:var(--mint-soft);color:var(--mint-text);border-color:transparent}
+.ai-day-pick{display:inline-flex;align-items:center;gap:4px}
+.ai-day-pick select{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+  padding:2px 6px;font-family:inherit;font-size:10px;font-weight:700;max-width:150px;
+}
 .ai-empty{padding:18px 6px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
 .ai-empty b{color:var(--ink)}
 
@@ -3184,13 +3189,21 @@ function renderChatView() {
   const d = agentDayObj();
   const online = !!agentEndpoint();
   $('#agentBody').innerHTML = `
-    <div class="ai-mode"><span class="pill ${online ? 'on' : ''}">${online ? '云端 DeepSeek' : '本地规则'}</span><span>记忆 ${enabledMemories().length} 条</span><span>·</span><span>${esc(md(d.date))} ${esc(d.city)}</span><span>·</span><span>第 ${AGENT_TARGET_DAY + 1} 天</span></div>
+    <div class="ai-mode"><span class="pill ${online ? 'on' : ''}">${online ? '云端 DeepSeek' : '本地规则'}</span><span>记忆 ${enabledMemories().length} 条</span><span class="ai-day-pick">调整<select id="agentDayPick">${DAYS.map((x, i) => `<option value="${i}" ${i === AGENT_TARGET_DAY ? 'selected' : ''}>${esc(md(x.date))} ${esc(x.city)}</option>`).join('')}</select></span></div>
     <div class="ai-state-chips">${AGENT_CHIPS.map(c => `<button data-state-chip="${esc(c.text)}">${esc(c.label)}</button>`).join('')}</div>
     <div class="agent-log" id="agentLog">${chatHTML()}</div>
     ${patchPreviewHTML()}`;
   $('#sheetFoot').innerHTML = `<div class="ai-compose"><textarea id="aiInput" rows="1" placeholder="${AGENT_BUSY ? '正在看行程…' : '想怎么调整今天？'}" ${AGENT_BUSY ? 'disabled' : ''}></textarea><button id="aiSend" aria-label="发送" ${AGENT_BUSY ? 'disabled' : ''}>↑</button></div>`;
   const send = $('#aiSend');
   if (send) send.onclick = () => { const el = $('#aiInput'); if (el) sendAgent(el.value); };
+  const dayPick = $('#agentDayPick');
+  if (dayPick) dayPick.onchange = () => {
+    AGENT_TARGET_DAY = +dayPick.value;
+    state.day = AGENT_TARGET_DAY;
+    if (state.tab === 'days') renderDay(state.day);
+    AGENT_PREVIEW = null;
+    renderAgentView();
+  };
   requestAnimationFrame(() => {
     const log = $('#agentLog');
     if (log) log.scrollIntoView({block:'end'});
@@ -3305,6 +3318,7 @@ function openCopilot(view, opts = {}) {
   AGENT_VIEW = view || 'chat';
   AGENT_PREVIEW = null;
   if (opts.day != null) AGENT_TARGET_DAY = Math.max(0, Math.min(DAYS.length - 1, +opts.day));
+  else if (state.tab === 'days') AGENT_TARGET_DAY = state.day;
   if (state.tab === 'days') { state.day = AGENT_TARGET_DAY; renderDay(state.day); }
   openSheet({
     title:'行程管家', className:'agent', noFocus:true,
