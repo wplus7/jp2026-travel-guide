@@ -11,3 +11,5 @@ web/_vw.html
 netlify-drop/
 netlify-site.zip
 *.zip
+analysis/_*.js
+analysis/route_analysis.json.tmp

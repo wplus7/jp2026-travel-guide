@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.5.0 — 2026-12-09
+
+全局重规划与双人协作：三层架构、patch v2、revision CAS、订单状态与范围感知。
+
+### 新增
+- **三层架构**：只读 Base（`data/itinerary.json` + 构建哈希）、共享 Revision（Supabase `trip_revisions`）、运行时 Live（`effectiveDays()` / `effectiveBookings()`）。页面不再把调整写回基线。
+- **稳定 ID**：71 个行程项迁移为 `act_<uuid>`，旧 `d01-01` 保留为 `legacyId`；新增 `data/id_mapping.json` 与可重复执行的 `scripts/migrate_stable_ids.py`。旧 overlay / 旧 patch 自动映射。
+- **Patch v2**：新增 `move_activity`、`update_transport`、`set_activity_status`、`update_booking_status`，支持跨日调整；元数据包含 `proposal_id / rev / parent_revision / base_version / expected_revision / scope / target / reason / inverse / booking_impacts / evidence / unverified / estimated_extra_cost_jpy`。
+- **原子校验**：单日最多 12 个操作、整案最多 60 个；锁定项拒绝修改，已完成项只能改状态；任一操作失败整案不生效。
+- **范围感知**：管家头部可选择当天 / 日期区间 / 剩余全程 / 全程；上下文只发送所选范围，切换时取消过期请求与预览。
+- **Revision CAS**：新增 `supabase/migrations/2026-12-09-v0.5-revisions.sql`，`trip_commit` 用行锁比较 `expected_revision`，冲突返回 `REVISION_CONFLICT`；`proposal_id` 幂等；`trip_undo` 写撤销 revision 而非删除历史；`trip_revisions` 拉取完整历史。
+- **订单状态**：贴士页新增订单列表，支持已确认 / 待确认 / 报告延误 / 已核实延误 / 已取消 / 替代待定 / 替代已确认 / 已完成 / 候选；订单时间仍锁定。
+- **应急流程**：贴士页新增航班取消、JR/巴士停运、住宿异常、证件医疗、临时改行程的处理步骤与官方入口。
+- **记忆范围**：`shared / private`、`confirmed / inferred`、`owner`、`expiresAt`；私人记忆不进入房间同步，过期记忆不进 AI 上下文。
+- **Edge Function v0.5**：接受范围 / 目标 / expected_revision / base_version / request_id；生成前比对服务器 head，版本过期直接 409；8 种操作白名单二次清洗，单日 12 / 整案 60 双端执行。
+- **兼容与离线**：未启用 revisions 时继续走 v0.4 的 `itinerary_patch`；启用后首次同步会把本机旧 patch 依次提交，冲突项标记为仅本机。离线仍可看行程、记账、打卡、备注。
+
+### 测试
+- 账本 31/31、交互 21/21、双浏览器 mock 同步 14/14、管家真浏览器 44/44。
+- 新增断言：稳定 ID、旧 ID 映射、多日原子失败、单日 13 op 拒绝、过期 revision 拒绝、跨日移动与撤销、订单状态覆盖与 diff、范围上下文、私人记忆不同步。
+
+### 文档
+- 新增 `docs/v0.5落地说明.md`：架构、已实现、测试、需要用户提供的 7 项、明确未做。
+- 更新 `docs/同步设置.md`、`docs/部署.md`、`README.md`、`docs/需求记录.md`、`docs/对话记录.md`、`docs/决策记录.md`。
+
+### 说明
+- `revisions` 需先运行增量 SQL；`agent` 需部署 Edge Function 并配置 `DEEPSEEK_API_KEY`。两者都未开启时页面保持 v0.4 行为。
+- 真实 Supabase revision 同步与两台真机尚未验证；没有接入航司 / JR / 小红书实时接口。
+
 ## v0.4.3 — 2026-12-09
 
 修正行程管家「调整哪一天」的定位。

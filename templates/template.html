@@ -354,6 +354,16 @@ details.cat li::marker{color:var(--violet-text)}
 .emerg{background:var(--coral-bg);color:var(--coral-fg);border:0}
 .emerg b{font-family:var(--font-display);font-size:24px;letter-spacing:.01em;font-weight:800}
 .emerg p{font-size:11.5px;opacity:.78;margin:4px 0}
+.emerg-plan{margin-top:12px}
+.emerg-plan summary{cursor:pointer;font-family:var(--font-display);font-size:14px;font-weight:800;list-style:none}
+.emerg-plan summary::-webkit-details-marker{display:none}
+.emerg-plan summary::after{content:'›';float:right;transition:transform .2s}
+.emerg-plan[open] summary::after{transform:rotate(90deg)}
+.emerg-plan ol{margin:10px 0 0;padding-left:18px;font-size:12px;line-height:1.65;color:var(--muted)}
+.emerg-plan li{margin:6px 0}
+.emerg-plan li b{color:var(--ink);font-weight:750}
+.emerg-links{font-size:11px;line-height:1.8;color:var(--muted);margin:10px 0 0}
+.emerg-links a{color:var(--cobalt-text);font-weight:700;text-decoration:none}
 
 /* checklist */
 .progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0 4px}
@@ -658,7 +668,7 @@ body.sheet-open .ai-fab{display:none}
   font-size:18px;cursor:pointer;display:grid;place-items:center;
 }
 .ai-compose button:disabled{opacity:.35}
-.ai-mode{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);margin:2px 0 8px;font-weight:600}
+.ai-mode{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:10px;color:var(--muted);margin:2px 0 8px;font-weight:600}
 .ai-mode .pill{border:1px solid var(--line);border-radius:999px;padding:2px 7px;font-size:9px;font-weight:800;letter-spacing:.04em}
 .ai-mode .pill.on{background:var(--mint-soft);color:var(--mint-text);border-color:transparent}
 .ai-day-pick{display:inline-flex;align-items:center;gap:4px}
@@ -666,6 +676,9 @@ body.sheet-open .ai-fab{display:none}
   border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
   padding:2px 6px;font-family:inherit;font-size:10px;font-weight:700;max-width:150px;
 }
+.ai-scope{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ai-scope select{max-width:112px}
+.ai-scope[hidden],.ai-day-pick[hidden]{display:none}
 .ai-empty{padding:18px 6px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
 .ai-empty b{color:var(--ink)}
 
@@ -680,9 +693,14 @@ body.sheet-open .ai-fab{display:none}
 .pd-row.add .tag{background:var(--mint-soft);color:var(--mint-text)}
 .pd-row.del .tag{background:var(--coral-soft);color:var(--coral-text)}
 .pd-row.chg .tag{background:var(--sky-soft);color:var(--sky-text)}
+.pd-row.move .tag{background:var(--violet-soft);color:var(--violet-text)}
+.pd-row.booking .tag{background:var(--amber-soft);color:var(--amber-text)}
 .pd-row .txt{min-width:0}
 .pd-row .txt s{opacity:.55}
+.pd-date{font-size:9.5px;font-weight:800;color:var(--muted);padding:7px 11px 3px;background:var(--card);letter-spacing:.04em}
 .pd-warn{margin:8px 0 0;font-size:11px;color:var(--coral-text);font-weight:650}
+.pd-warn.info{color:var(--muted);font-weight:600}
+.pd-meta{font-size:10px;color:var(--muted);margin:6px 0 0;line-height:1.5}
 .patch-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .patch-actions .btn{padding:12px 6px}
 .patch-actions .btn.primary{background:var(--ink);color:var(--paper)}
@@ -723,6 +741,15 @@ body.sheet-open .ai-fab{display:none}
 .search-row .st{flex:1;min-width:0;font-size:12.5px;line-height:1.5}
 .search-row .st small{display:block;color:var(--muted);font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .search-row .sa{color:var(--muted);font-size:11px;align-self:center}
+.booking-row{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px dashed var(--line)}
+.booking-row:last-child{border-bottom:0}
+.booking-row .bi{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--amber-soft);font-size:14px}
+.booking-row .bt{flex:1;min-width:0;font-size:12px;line-height:1.5}
+.booking-row .bt b{display:block;font-size:12.5px}
+.booking-row .bt small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.booking-row .bs{flex:0 0 auto;border-radius:999px;padding:2px 7px;font-size:9px;font-weight:800;background:var(--mint-soft);color:var(--mint-text)}
+.booking-row .bs.warn{background:var(--coral-soft);color:var(--coral-text)}
+.booking-row .bs.pending{background:var(--amber-soft);color:var(--amber-text)}
 
 @media (max-width:359px){
   .hero h1{font-size:31px}
@@ -870,8 +897,27 @@ body.sheet-open .ai-fab{display:none}
     </div>
     <div class="weather" id="weather"></div>
     <div id="tipsList"></div>
+    <div class="sec-h"><h2>订单状态</h2><span class="en">Bookings</span></div>
+    <div class="card" id="bookingList"></div>
     <div class="sec-h"><h2>雨天 / 备选方案</h2><span class="en">Plan B</span></div>
     <div class="card rainy" id="rainy"></div>
+    <details class="card emerg-plan">
+      <summary>应急流程 · 航班 / 列车 / 住宿</summary>
+      <ol>
+        <li><b>航班延误或取消</b>：先看航司 App / 官网确认新时间，保留登机牌和延误证明；联系保险报案；需要改签时优先同公司同日航班。北海道冬季若新千岁→羽田受阻，先保证回东京，再决定是否放弃河口湖支线。</li>
+        <li><b>JR / 巴士停运</b>：查 JR 北海道、JR 东日本官网；高速巴士停运时改 JR，雪天不要把两段交通排到没有余量。已预约的巴士先联系运营商，不要自行放弃座位。</li>
+        <li><b>住宿或订单异常</b>：保存确认单截图，直接联系酒店 / 平台；不可退订单不要自行取消。订单时间改动走人工确认，页面里只改状态（延误 / 替代待定 / 已确认）。</li>
+        <li><b>证件、医疗、走失</b>：报警 110、火警急救 119；联系中国驻日本大使馆 03-3403-3065、外交部领保 +86-10-12308；保险救援电话提前存离线。</li>
+        <li><b>临时改行程</b>：用行程管家生成 patch，先看 diff 再应用；航班、入住、退房、门票等锁定项不会被改，只允许更新订单状态。</li>
+      </ol>
+      <p class="emerg-links">官方入口：
+        <a href="https://www.jal.co.jp/" target="_blank" rel="noopener">JAL</a> ·
+        <a href="https://www.jrhokkaido.co.jp/" target="_blank" rel="noopener">JR 北海道</a> ·
+        <a href="https://www.jreast.co.jp/" target="_blank" rel="noopener">JR 东日本</a> ·
+        <a href="https://bus.fujikyu.co.jp/" target="_blank" rel="noopener">富士急巴士</a> ·
+        <a href="https://www.tokyodisneyresort.jp/" target="_blank" rel="noopener">东京迪士尼</a>
+      </p>
+    </details>
     <div class="card emerg">
       <b>110 / 119</b>
       <p>报警 / 火警急救 · 日本观光厅热线 050-3816-2787（中英文 24h）</p>
@@ -937,6 +983,24 @@ const DATA = __DATA_JSON__;
 const SYNC = __SYNC_JSON__;
 const ITIN = DATA.itinerary, PLACES = DATA.places, ANA = DATA.analysis, GUIDE = DATA.guide;
 const DAYS = ITIN.days, HOTELS = Object.fromEntries(ITIN.hotels.map(h => [h.id, h]));
+const BASE_VERSION = String(ITIN.meta.base_version || ITIN.meta.version || 'base');
+/* 稳定 ID：运行时一律用 uid；legacyId（d01-01）只用于迁移旧 overlay / 旧 patch。 */
+const LEGACY_ID_MAP = new Map();
+for (const d of DAYS) {
+  for (const it of d.items) {
+    const legacy = String(it.legacyId || it.id || '');
+    const uid = String(it.uid || it.id || '');
+    if (legacy) { LEGACY_ID_MAP.set(legacy, uid); LEGACY_ID_MAP.set(uid, uid); }
+    it.legacyId = legacy;
+    it.id = uid;
+    if (!it.uid) it.uid = uid;
+  }
+}
+for (const b of ITIN.bookings || []) {
+  b.booking_id = String(b.booking_id || b.id || '');
+  b.id = b.booking_id;
+}
+function stableId(id) { return LEGACY_ID_MAP.get(String(id || '')) || String(id || ''); }
 const ICONS = {plane:'✈️',train:'🚄',bus:'🚌',taxi:'🚕',hotel:'🏨',camera:'📷',food:'🍜',shop:'🛍️',temple:'⛩️',ticket:'🎫',onsen:'♨️',warning:'⚠️'};
 const AIRPORTS = new Set(['hkg','cts','hnd','nrt']);
 const $ = (s, r = document) => r.querySelector(s);
@@ -1237,8 +1301,24 @@ function renderStrip() {
   }).join('');
 }
 function doneSet(date) {
-  try { return new Set(JSON.parse(localStorage.getItem('jp2026.done.' + date) || '[]')); }
-  catch (e) { return new Set(); }
+  let arr;
+  try { arr = JSON.parse(localStorage.getItem('jp2026.done.' + date) || '[]'); }
+  catch (e) { arr = []; }
+  if (!Array.isArray(arr)) return new Set();
+  const day = DAYS.find(d => d.date === date);
+  const out = new Set();
+  let changed = false;
+  for (const k of arr) {
+    if (day && /^\d+$/.test(String(k))) {
+      const it = day.items[+k];
+      out.add(it ? it.id : String(k)); changed = true;
+    } else if (day && String(k).startsWith(date + ':')) {
+      const it = day.items[+String(k).split(':')[1]];
+      out.add(it ? it.id : String(k)); changed = true;
+    } else out.add(String(k));
+  }
+  if (changed) saveDone(date, out);
+  return out;
 }
 function saveDone(date, set) {
   try { localStorage.setItem('jp2026.done.' + date, JSON.stringify([...set])); } catch (e) {}
@@ -1265,8 +1345,9 @@ function renderDay(i) {
   const gmap = mapsUrl(d);
 
   const items = d.items.map((it, j) => {
-    const key = `${d.date}:${j}`;
-    return `<div class="tl-item ${done.has(key) ? 'done' : ''}" data-key="${key}" data-item-id="${esc(it.id || '')}">
+    const key = it.id || `${d.date}:${j}`;
+    const isDone = done.has(key) || it.status === 'done';
+    return `<div class="tl-item ${isDone ? 'done' : ''}" data-key="${key}" data-item-id="${esc(it.id || '')}">
       <div class="tl-icon">${ICONS[it.icon] || '•'}</div>
       <div class="tl-body">
         <div class="tl-top">
@@ -1493,9 +1574,32 @@ function renderRoute() {
 }
 
 /* ---------------- tips ---------------- */
+const BOOKING_STATUS_TEXT = {
+  confirmed:'已确认', pending:'待确认', reported_delay:'报告延误', verified_delay:'已核实延误',
+  cancelled:'已取消', replacement_pending:'替代待定', replacement_confirmed:'替代已确认',
+  completed:'已完成', candidate:'候选'
+};
+function renderBookings() {
+  const el = $('#bookingList');
+  if (!el) return;
+  const list = effectiveBookings();
+  el.innerHTML = list.length ? list.map(b => {
+    const st = BOOKING_STATUS_TEXT[b.status] || b.status || '未知';
+    const cls = /cancel|delay|replacement_pending/.test(b.status) ? 'warn' :
+      /pending|candidate/.test(b.status) ? 'pending' : '';
+    const icon = b.type === 'flight' ? '✈' : b.type === 'hotel' ? '🏨' :
+      b.type === 'bus' ? '🚌' : b.type === 'ticket' ? '🎫' : '•';
+    return `<div class="booking-row">
+      <span class="bi">${icon}</span>
+      <div class="bt"><b>${esc(b.title)}</b><small>${esc([md(b.date), b.start && b.start !== '—' ? b.start : '', b.end && b.end !== '—' ? '→ ' + b.end : '', b.statusSource || ''].filter(Boolean).join(' · '))}${b.statusNote ? ' · ' + esc(b.statusNote) : ''}</small></div>
+      <span class="bs ${cls}">${esc(st)}</span>
+    </div>`;
+  }).join('') : '<div class="mem-empty">还没有订单记录。</div>';
+}
 function renderTips() {
   $('#weather').innerHTML = GUIDE.weather.map(w =>
     `<div><div class="c">${esc(w.city)}</div><div class="t">${esc(w.temp)}</div><div class="n">${esc(w.note)}</div></div>`).join('');
+  renderBookings();
   $('#tipsList').innerHTML = GUIDE.tips.map((t, i) =>
     `<details class="cat" ${i < 2 ? 'open' : ''}>
       <summary><span class="ci">${t.icon}</span>${esc(t.cat)}<span class="chev">›</span></summary>
@@ -1545,6 +1649,7 @@ function settingsRecord() {
   };
 }
 function queueRecord(rec) {
+  if (!rec) return;
   if (!MONEY.roomCode) { renderSyncPill(); return; }
   saveQueue([...loadQueue(), rec]);
   renderSyncPill();
@@ -2224,6 +2329,10 @@ function prettySyncError(status, txt) {
   if (s.includes('ROOM_NOT_FOUND')) return '房间码不存在';
   if (s.includes('BAD_CODE')) return '房间码格式不对';
   if (s.includes('BAD_RECORD')) return '记录格式被服务器拒绝';
+  if (s.includes('REVISION_CONFLICT')) return '行程版本冲突：对方刚改过，请重新生成方案';
+  if (s.includes('REVISION_NOT_FOUND')) return '这条调整在服务器上不存在，可能已被撤销';
+  if (s.includes('TOO_MANY_OPS')) return '一次调整的操作数超过服务器上限';
+  if (s.includes('BAD_PROPOSAL')) return '方案格式被服务器拒绝';
   if (status === 401 || status === 403) return '同步配置无效，请检查 anon key';
   if (status === 404) return '数据库未初始化，请先运行 supabase/schema.sql';
   if (status === 429) return '同步太频繁，请稍后再试';
@@ -2236,6 +2345,9 @@ function applyRecords(rows) {
   for (const row of rows || []) {
     if (!row || !row.rec_id) continue;
     if (row.kind === 'memory' || row.kind === 'itinerary_patch') {
+      // 开启 revisions 后，行程调整以 trip_revisions 为唯一事实来源，
+      // 旧 itinerary_patch 记录只用于 v0.4 兼容模式，避免双重应用。
+      if (row.kind === 'itinerary_patch' && REVISIONS_ON) continue;
       const p = row.payload || {};
       const u = Number(row.updated_at) || 0;
       const rawId = String(p.id || row.rec_id.replace(/^(mem|patch):/, ''));
@@ -2312,8 +2424,17 @@ async function syncNow() {
     saveQueue(q.filter(r => !seen.has(r.rec_id)));
     safeSet(CURSOR_KEY, Number(res.cursor) || 0);
     saveMoney();
-    saveMeta({lastSync: Date.now(), error: '', clockOffset: CLOCK_OFFSET});
-    syncFailures = 0;
+    let revisionError = '';
+    if (REVISIONS_ON) {
+      try {
+        await migrateLocalPatchesToRevisions();
+        await pullRevisions();
+      } catch (e) {
+        revisionError = String(e.message || e);
+      }
+    }
+    saveMeta({lastSync: Date.now(), error: revisionError, clockOffset: CLOCK_OFFSET});
+    syncFailures = revisionError ? syncFailures + 1 : 0;
   } catch (e) {
     syncFailures++;
     saveMeta({lastSync: meta().lastSync || 0, error: String(e.message || e), clockOffset: CLOCK_OFFSET});
@@ -2354,7 +2475,7 @@ function renderSyncPill() {
 async function doCreateRoom(identity) {
   saveMember(identity);
   const recs = [settingsRecord(), ...MONEY.expenses.map(expenseRecord),
-    ...MEMORIES.map(memoryRecord), ...OVERLAY.patches.map(patchRecord)];
+    ...MEMORIES.map(memoryRecord).filter(Boolean), ...OVERLAY.patches.map(patchRecord)];
   for (let attempt = 0; attempt < 3; attempt++) {
     const code = genCode();
     try {
@@ -2400,7 +2521,7 @@ async function doJoinRoom(code, identity, mergeLocal) {
     applyRecords(rows.filter(r => r.kind === 'memory' || r.kind === 'itinerary_patch'));
     const remoteMemIds = new Set(rows.filter(r => r.kind === 'memory' && !r.deleted)
       .map(r => String((r.payload && r.payload.id) || r.rec_id.replace(/^mem:/, ''))));
-    for (const m of MEMORIES) if (!remoteMemIds.has(m.id)) toQueue.push(memoryRecord(m));
+    for (const m of MEMORIES) if (!remoteMemIds.has(m.id)) { const r = memoryRecord(m); if (r) toQueue.push(r); }
     const remotePatchIds = new Set(rows.filter(r => r.kind === 'itinerary_patch')
       .map(r => String((r.payload && r.payload.id) || r.rec_id.replace(/^patch:/, ''))));
     for (const p of OVERLAY.patches) if (!remotePatchIds.has(p.id)) toQueue.push(patchRecord(p));
@@ -2718,11 +2839,16 @@ function initEvents() {
 }
 
 /* ================= v0.4.0 Copilot: overlay / memory / agent ================= */
-const OVERLAY_KEY = 'jp2026.overlay.v1';
+const OVERLAY_KEY = 'jp2026.overlay.v2';
+const OVERLAY_V1_KEY = 'jp2026.overlay.v1';
 const MEMORY_KEY = 'jp2026.memories.v1';
 const CHAT_KEY = 'jp2026.agent.chat.v1';
-const OVERLAY_SCHEMA = 1;
+// revisions 需先运行 supabase/migrations/2026-12-09-v0.5-revisions.sql；
+// 未开启时仍走 v0.4 的 itinerary_patch 记录同步。
+const REVISIONS_ON = !!(SYNC_ON && SYNC.revisions === true);
+const OVERLAY_SCHEMA = 2;
 const MAX_PATCH_OPS = 12;
+const MAX_PATCH_OPS_TOTAL = 60;
 const BASE_DAYS = JSON.parse(JSON.stringify(ITIN.days));
 let OVERLAY = null;
 let MEMORIES = [];
@@ -2732,6 +2858,10 @@ let AGENT_BUSY = false;
 let AGENT_PREVIEW = null;
 let STUDIO_TEXT = '';
 let AGENT_TARGET_DAY = 0;
+let AGENT_SCOPE = 'day';
+let AGENT_RANGE_START = 0;
+let AGENT_RANGE_END = 0;
+let AGENT_REQUEST_SEQ = 0;
 let AGENT_QUERY = '';
 
 const AGENT_CHIPS = [
@@ -2743,38 +2873,82 @@ const AGENT_CHIPS = [
   {label:'想吃甜品', text:'下午想吃甜品、坐一会儿。'}
 ];
 const OP_ICONS = new Set(Object.keys(ICONS));
+const PATCH_SCOPES = new Set(['item','day','range','remaining','full']);
+const BOOKING_STATUSES = new Set(['confirmed','reported_delay','verified_delay','cancelled',
+  'replacement_pending','replacement_confirmed','pending','completed']);
 
-function defaultOverlay() { return {schema: OVERLAY_SCHEMA, patches: []}; }
+function migrateOpIds(op) {
+  const out = Object.assign({}, op);
+  for (const k of ['id','activity_id','after']) if (out[k]) out[k] = stableId(out[k]);
+  if (out.item && typeof out.item === 'object') {
+    out.item = Object.assign({}, out.item);
+    if (out.item.id) out.item.id = stableId(out.item.id);
+    if (out.item.uid) out.item.uid = stableId(out.item.uid);
+  }
+  return out;
+}
+function defaultOverlay() { return {schema: OVERLAY_SCHEMA, baseVersion: BASE_VERSION, head: 0, serverHead: 0, patches: []}; }
 function loadOverlay() {
-  const o = safeGet(OVERLAY_KEY, null);
-  if (!o || !Array.isArray(o.patches)) return defaultOverlay();
-  return {schema: OVERLAY_SCHEMA, patches: o.patches.filter(p => p && Array.isArray(p.ops))};
+  const v2 = safeGet(OVERLAY_KEY, null);
+  if (v2 && Array.isArray(v2.patches)) {
+    const patches = v2.patches.filter(p => p && (Array.isArray(p.ops) || Array.isArray(p.operations)))
+      .map((p, i) => normalizePatchRecord({...p, rev: Number(p.rev) || i + 1}));
+    return {schema: OVERLAY_SCHEMA, baseVersion: v2.baseVersion || BASE_VERSION,
+      serverHead: Number(v2.serverHead) || 0,
+      head: Math.max(0, ...patches.map(p => Number(p.rev) || 0)), patches};
+  }
+  const v1 = safeGet(OVERLAY_V1_KEY, null);
+  if (v1 && Array.isArray(v1.patches)) {
+    const patches = v1.patches.filter(p => p && Array.isArray(p.ops))
+      .map((p, i) => normalizePatchRecord({...p, rev: i + 1, scope:'day', schema_version:1,
+        baseVersion: ITIN.meta.version || '0.4.x'}));
+    const migrated = {schema: OVERLAY_SCHEMA, baseVersion: BASE_VERSION,
+      head: patches.length, serverHead: 0, patches, migratedFrom: 1, migratedAt: Date.now()};
+    safeSet(OVERLAY_V1_KEY + '.bak', v1);
+    safeSet(OVERLAY_KEY, migrated);
+    return migrated;
+  }
+  return defaultOverlay();
 }
 function loadMemories() {
   const a = safeGet(MEMORY_KEY, []);
   if (!Array.isArray(a)) return [];
-  return a.filter(m => m && m.text).map(m => ({
-    id: m.id || uid(),
-    text: String(m.text).slice(0, 200),
-    type: ['preference','fact','constraint'].includes(m.type) ? m.type : 'preference',
-    source: m.source === 'ai' ? 'ai' : 'user',
-    enabled: m.enabled !== false,
-    createdAt: m.createdAt || Date.now()
-  }));
+  return a.filter(m => m && m.text).map(normalizeMemory);
 }
 function loadChat() {
   const c = safeGet(CHAT_KEY, []);
-  return Array.isArray(c) ? c.slice(-40) : [];
+  if (!Array.isArray(c)) return [];
+  return c.slice(-40).map(m => {
+    if (!m || !m.patch) return m;
+    const ops = (m.patch.ops || m.patch.operations || []).map(migrateOpIds);
+    return {...m, patch: {...m.patch, ops, schema_version: 2}};
+  });
 }
 OVERLAY = loadOverlay();
 MEMORIES = loadMemories();
 CHAT = loadChat();
 
-function saveOverlay() { safeSet(OVERLAY_KEY, OVERLAY); }
+function saveOverlay() {
+  OVERLAY.head = Math.max(Number(OVERLAY.head) || 0, ...OVERLAY.patches.map(p => Number(p.rev) || 0));
+  safeSet(OVERLAY_KEY, OVERLAY);
+}
 function saveMemories() { safeSet(MEMORY_KEY, MEMORIES); }
 function saveChat() { safeSet(CHAT_KEY, CHAT.slice(-40)); }
-function activePatches() { return OVERLAY.patches.filter(p => !p.undoneAt); }
-function enabledMemories() { return MEMORIES.filter(m => m.enabled); }
+function activePatches() {
+  return OVERLAY.patches.filter(p => !p.undoneAt)
+    .sort((a, b) => (Number(a.rev) || 0) - (Number(b.rev) || 0) || (a.createdAt || 0) - (b.createdAt || 0));
+}
+function overlayHead() {
+  return Math.max(Number(OVERLAY.serverHead) || 0,
+    ...OVERLAY.patches.map(p => Number(p.rev) || 0));
+}
+function nextRevision() { return overlayHead() + 1; }
+function enabledMemories() {
+  const me = memberId();
+  const now = Date.now();
+  return MEMORIES.filter(m => m.enabled && !(m.expiresAt && m.expiresAt < now)
+    && (m.scope !== 'private' || !m.owner || m.owner === me));
+}
 function agentDayObj() { return DAYS[AGENT_TARGET_DAY] || DAYS[0]; }
 function normalizeMemory(m) {
   const raw = m && typeof m === 'object' ? m : {};
@@ -2783,40 +2957,163 @@ function normalizeMemory(m) {
     text: String(raw.text || '').slice(0, 200),
     type: ['preference','fact','constraint'].includes(raw.type) ? raw.type : 'preference',
     source: raw.source === 'ai' ? 'ai' : 'user',
+    status: raw.status === 'inferred' ? 'inferred' : 'confirmed',
+    scope: raw.scope === 'private' ? 'private' : 'shared',
+    owner: raw.scope === 'private' ? String(raw.owner || '') : '',
     enabled: raw.enabled !== false,
+    expiresAt: Number(raw.expiresAt) || null,
     createdAt: Number(raw.createdAt) || Date.now(),
     updatedAt: Number(raw.updatedAt) || Number(raw.createdAt) || Date.now()
   };
 }
 function normalizePatchRecord(p, updatedAt) {
+  const rawOps = Array.isArray(p.ops) ? p.ops : (Array.isArray(p.operations) ? p.operations : []);
+  const target = p.target && typeof p.target === 'object' ? {
+    date: String(p.target.date || ''),
+    start_date: String(p.target.start_date || ''),
+    end_date: String(p.target.end_date || ''),
+    activity_id: p.target.activity_id ? stableId(p.target.activity_id) : ''
+  } : {};
   return {
-    id: String(p.id || uid()),
+    id: String(p.id || p.proposal_id || uid()),
+    proposalId: String(p.proposal_id || p.proposalId || p.id || uid()),
+    rev: Number(p.rev || p.revision) || 0,
+    parentRev: Number(p.parent_revision || p.parentRev) || 0,
+    schemaVersion: 2,
+    baseVersion: String(p.base_version || p.baseVersion || ''),
+    expectedRevision: p.expected_revision != null ? Number(p.expected_revision) : null,
     createdAt: Number(p.createdAt) || Number(updatedAt) || Date.now(),
     updatedAt: Number(updatedAt) || Number(p.updatedAt) || Number(p.createdAt) || Date.now(),
     source: ['ai','user','studio'].includes(p.source) ? p.source : 'ai',
+    scope: PATCH_SCOPES.has(p.scope) ? p.scope : 'day',
+    target,
+    reason: String(p.reason || '').slice(0, 300),
     title: String(p.title || '行程调整').slice(0, 60),
     summary: String(p.summary || '').slice(0, 300),
-    ops: Array.isArray(p.ops) ? p.ops.filter(o => o && typeof o === 'object').slice(0, MAX_PATCH_OPS) : [],
-    undoneAt: Number(p.undoneAt) || null
+    ops: rawOps.filter(o => o && typeof o === 'object').slice(0, MAX_PATCH_OPS_TOTAL).map(migrateOpIds),
+    inverse: (Array.isArray(p.inverse) ? p.inverse : []).filter(o => o && typeof o === 'object').map(migrateOpIds),
+    bookingImpacts: Array.isArray(p.booking_impacts) ? p.booking_impacts.slice(0, 20) : [],
+    evidence: Array.isArray(p.evidence) ? p.evidence.slice(0, 20) : [],
+    unverified: Array.isArray(p.unverified) ? p.unverified.slice(0, 20).map(String) : [],
+    estimatedExtraCostJpy: p.estimated_extra_cost_jpy == null ? null : Number(p.estimated_extra_cost_jpy),
+    undoneAt: Number(p.undoneAt) || null,
+    undoRev: Number(p.undoRev || p.undo_rev) || null,
+    serverRevision: Number(p.serverRevision || p.server_revision) || 0,
+    migratedFromV1: !!p.migratedFromV1
   };
 }
 function memoryRecord(m) {
   const mem = normalizeMemory(m);
+  if (mem.scope === 'private' && !m.deleted) return null; // 私人记忆不进入房间；删除时仍发墓碑
   return {
     rec_id: 'mem:' + mem.id, kind: 'memory',
-    payload: {id:mem.id, text:mem.text, type:mem.type, source:mem.source,
-      enabled:mem.enabled, createdAt:mem.createdAt, updatedAt:mem.updatedAt},
+    payload: {id:mem.id, text:mem.text, type:mem.type, source:mem.source, status:mem.status,
+      scope:mem.scope, enabled:mem.enabled, expiresAt:mem.expiresAt,
+      createdAt:mem.createdAt, updatedAt:mem.updatedAt},
     deleted: !!m.deleted, updated_at: mem.updatedAt, updated_by: memberId()
   };
 }
 function patchRecord(p) {
   return {
     rec_id: 'patch:' + p.id, kind: 'itinerary_patch',
-    payload: {id:p.id, createdAt:p.createdAt, title:p.title, summary:p.summary,
-      ops:p.ops, undoneAt:p.undoneAt || null, source:p.source || 'ai',
-      updatedAt:p.updatedAt || Date.now()},
+    payload: {id:p.id, proposal_id:p.proposalId, rev:p.rev, parent_revision:p.parentRev,
+      schema_version:2, base_version:p.baseVersion || BASE_VERSION,
+      expected_revision:p.expectedRevision, scope:p.scope, target:p.target,
+      reason:p.reason, createdAt:p.createdAt, title:p.title, summary:p.summary,
+      ops:p.ops, inverse:p.inverse || [], booking_impacts:p.bookingImpacts || [],
+      evidence:p.evidence || [], unverified:p.unverified || [],
+      estimated_extra_cost_jpy:p.estimatedExtraCostJpy,
+      undoneAt:p.undoneAt || null, undo_rev:p.undoRev || null, source:p.source || 'ai',
+      server_revision:p.serverRevision || 0, updatedAt:p.updatedAt || Date.now()},
     deleted: false, updated_at: p.updatedAt || Date.now(), updated_by: memberId()
   };
+}
+function patchProposal(p) {
+  return {
+    proposal_id: p.proposalId,
+    title: p.title, summary: p.summary, reason: p.reason, scope: p.scope, target: p.target,
+    operations: p.ops, inverse: p.inverse || [],
+    booking_impacts: p.bookingImpacts || [], evidence: p.evidence || [],
+    unverified: p.unverified || [],
+    estimated_extra_cost_jpy: p.estimatedExtraCostJpy,
+    base_version: p.baseVersion || BASE_VERSION,
+    expected_revision: p.expectedRevision
+  };
+}
+function patchFromRevision(r) {
+  if (!r || Number(r.revision) <= 0 || r.kind === 'undo') return null;
+  const created = Date.parse(r.created_at) || Date.now();
+  return normalizePatchRecord({
+    id: String(r.proposal_id || ('rev_' + r.revision)),
+    proposal_id: String(r.proposal_id || ('rev_' + r.revision)),
+    rev: Number(r.revision),
+    parent_revision: Number(r.parent_revision) || 0,
+    schema_version: 2,
+    base_version: r.base_version || '',
+    expected_revision: r.expected_revision == null ? null : Number(r.expected_revision),
+    createdAt: created,
+    updatedAt: created,
+    source: 'user',
+    scope: r.scope, target: r.target, reason: r.reason,
+    title: r.title, summary: r.summary,
+    operations: r.operations, inverse: r.inverse,
+    booking_impacts: r.booking_impacts, evidence: r.evidence,
+    unverified: r.unverified,
+    estimated_extra_cost_jpy: r.estimated_extra_cost_jpy,
+    undoneAt: r.undone_at ? (Date.parse(r.undone_at) || Date.now()) : null,
+    undo_rev: r.undo_revision,
+    serverRevision: Number(r.revision)
+  });
+}
+/* 服务端 revision 是唯一事实来源；只保留明确标记 localOnly 的本机草稿。 */
+function applyServerRevisions(rows, head) {
+  const remote = (rows || []).map(patchFromRevision).filter(Boolean);
+  const localOnly = OVERLAY.patches.filter(p => p.localOnly && !p.serverRevision);
+  const merged = [...remote, ...localOnly]
+    .sort((a, b) => (Number(a.rev) || 0) - (Number(b.rev) || 0));
+  const nextHead = Math.max(Number(head) || 0,
+    ...(rows || []).map(r => Number(r.revision) || 0));
+  const sig = p => `${p.id}:${p.rev}:${p.undoneAt || 0}:${JSON.stringify(p.ops)}`;
+  const same = nextHead === (Number(OVERLAY.serverHead) || 0) &&
+    JSON.stringify(merged.map(sig)) === JSON.stringify(OVERLAY.patches.map(sig));
+  OVERLAY.patches = merged;
+  OVERLAY.serverHead = nextHead;
+  saveOverlay();
+  if (same) return;
+  rebuildDays();
+  if (state.tab === 'days') renderDay(state.day);
+  if (sheetIsOpen() && $('#agentTabs') && AGENT_VIEW === 'chat') renderAgentView();
+}
+async function pullRevisions() {
+  if (!REVISIONS_ON || !MONEY.roomCode || !navigator.onLine) return null;
+  const res = await rpc('trip_revisions', {p_code: MONEY.roomCode, p_since: 0});
+  applyServerRevisions(res.revisions || [], res.head);
+  return res;
+}
+/* 首次开启 revisions 时，把本机旧 patch 依次提交；冲突则标记为仅本机。 */
+async function migrateLocalPatchesToRevisions() {
+  if (!REVISIONS_ON || !MONEY.roomCode || !navigator.onLine) return;
+  const pending = OVERLAY.patches.filter(p => !p.serverRevision && !p.localOnly && !p.undoneAt);
+  if (!pending.length) return;
+  pending.sort((a, b) => (Number(a.rev) || 0) - (Number(b.rev) || 0));
+  for (const p of pending) {
+    try {
+      const res = await rpc('trip_commit', {
+        p_code: MONEY.roomCode,
+        p_expected_revision: overlayHead(),
+        p_proposal: patchProposal(p),
+        p_member: memberId()
+      });
+      OVERLAY.serverHead = Number(res.head) || overlayHead();
+      p.serverRevision = Number(res.revision) || p.rev;
+      p.rev = p.serverRevision;
+      saveOverlay();
+    } catch (e) {
+      p.localOnly = true;
+      saveOverlay();
+      throw e;
+    }
+  }
 }
 function refreshCopilotAfterSync(memoryChanged, patchChanged) {
   if (memoryChanged) {
@@ -2837,176 +3134,413 @@ function normTime(t) {
   if (/^(上午|中午|下午|傍晚|晚上|全天|开园后|闭园前|待确认|—)$/.test(s)) return s;
   return '';
 }
-function normalizeItem(raw) {
+function isoTime(s) {
+  const m = /T(\d{2}):(\d{2})/.exec(String(s || ''));
+  return m ? `${m[1]}:${m[2]}` : '';
+}
+function isoDate(s) {
+  const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(s || ''));
+  return m ? m[1] : '';
+}
+function opDate(op) {
+  return String(op.date || op.from_date || isoDate(op.start) || '');
+}
+function normalizeItem(raw, forInsert = false) {
   const o = raw && typeof raw === 'object' ? raw : {};
   const item = {
-    id: String(o.id || ''),
-    time: normTime(o.time),
+    id: stableId(o.id || o.uid || ''),
+    time: normTime(o.time) || isoTime(o.start),
     title: String(o.title || '').trim().slice(0, 80),
     desc: String(o.desc || '').trim().slice(0, 400),
     icon: OP_ICONS.has(o.icon) ? o.icon : 'camera',
     flex: ['fixed','flexible','optional'].includes(o.flex) ? o.flex : 'flexible'
   };
+  if (o.uid) item.uid = stableId(o.uid);
+  if (o.legacyId) item.legacyId = String(o.legacyId);
   if (o.transit) item.transit = String(o.transit).trim().slice(0, 40);
+  if (o.status && ['done','skipped','planned'].includes(o.status)) item.status = o.status;
+  if (!forInsert && o.locked) item.locked = true;
+  if (!forInsert && o.optional) item.optional = true;
+  if (!item.id) item.id = 'act_' + uid();
+  item.uid = item.uid || item.id;
   return item;
 }
+function itemIndex(days, date) {
+  return (days.find(d => d.date === date) || {items:[]}).items;
+}
+function findItemLocation(days, id) {
+  for (const d of days) {
+    const i = d.items.findIndex(x => x.id === id);
+    if (i >= 0) return {day:d, idx:i, item:d.items[i]};
+  }
+  return null;
+}
+function isItemDone(date, id) {
+  return doneSet(date).has(id) || doneSet(date).has(`${date}:${id}`);
+}
+function insertByTime(day, item) {
+  const t = /^\d{1,2}:\d{2}$/.test(item.time || '') ? item.time : '';
+  if (!t) { day.items.push(item); return; }
+  const mins = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
+  const target = mins(t);
+  let idx = day.items.length;
+  for (let i = 0; i < day.items.length; i++) {
+    const m = mins(day.items[i].time);
+    if (m != null && m > target) { idx = i; break; }
+  }
+  day.items.splice(idx, 0, item);
+}
+/* 纯函数：在 days 的深拷贝上应用一个 patch；有任何错误则返回原数据，保证整案原子。 */
 function applyPatchToDays(days, patch) {
-  const errors = [];
-  const ops = Array.isArray(patch && patch.ops) ? patch.ops : [];
+  const working = JSON.parse(JSON.stringify(days));
+  const errors = [], warnings = [];
+  const ops = Array.isArray(patch && patch.ops) ? patch.ops :
+    (Array.isArray(patch && patch.operations) ? patch.operations : []);
+  const seenIds = new Set();
+  for (const d of working) for (const it of d.items) seenIds.add(it.id);
+
   for (const op of ops) {
-    const day = days.find(d => d.date === op.date);
-    if (!day) { errors.push(`找不到日期 ${op.date}`); continue; }
-    if (op.op === 'insert') {
-      const item = normalizeItem(op.item);
-      if (!item.title || !item.time) { errors.push('新增项目缺少时间或标题'); continue; }
-      if (!item.id) item.id = 'x-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
-      let idx = day.items.length;
-      if (op.after) {
-        const ai = day.items.findIndex(x => x.id === op.after);
-        if (ai >= 0) idx = ai + 1;
+    if (!op || typeof op !== 'object') { errors.push('操作不是对象'); continue; }
+    const kind = String(op.op || '');
+    if (kind === 'update_booking_status') {
+      if (!(ITIN.bookings || []).some(b => b.booking_id === String(op.booking_id || op.id))) {
+        errors.push(`找不到订单 ${op.booking_id || op.id || '（空）'}`);
+      } else if (!BOOKING_STATUSES.has(String(op.status || ''))) {
+        errors.push(`订单状态不支持：${op.status || '（空）'}`);
       }
-      day.items.splice(idx, 0, item);
       continue;
     }
-    const idx = day.items.findIndex(x => x.id === op.id);
-    if (idx < 0) { errors.push(`找不到行程项 ${op.id}`); continue; }
+    const date = opDate(op);
+    if (kind === 'move_activity') {
+      const fromDate = String(op.from_date || date);
+      const toDate = String(op.to_date || '');
+      if (!working.some(d => d.date === toDate)) { errors.push(`目标日期 ${toDate || '（空）'} 不在行程内`); continue; }
+      const found = findItemLocation(working, stableId(op.activity_id || op.id));
+      if (!found) { errors.push(`找不到行程项 ${op.activity_id || op.id}`); continue; }
+      if (fromDate && found.day.date !== fromDate) { errors.push(`行程项不在 ${fromDate}`); continue; }
+      if (found.item.locked) { errors.push(`「${found.item.title}」是锁定安排，不能移动`); continue; }
+      if (isItemDone(found.day.date, found.item.id)) { errors.push(`「${found.item.title}」已完成，先取消打卡再移动`); continue; }
+      const target = working.find(d => d.date === toDate);
+      found.day.items.splice(found.idx, 1);
+      const moved = Object.assign({}, found.item);
+      const t = isoTime(op.start) || normTime(op.time);
+      if (t) moved.time = t;
+      insertByTime(target, moved);
+      warnings.push(`「${moved.title}」从 ${found.day.date} 移到 ${toDate}`);
+      continue;
+    }
+    const day = working.find(d => d.date === date);
+    if (!day) { errors.push(`找不到日期 ${date || '（空）'}`); continue; }
+    if (kind === 'insert') {
+      const item = normalizeItem(op.item, true);
+      item.locked = false;
+      if (!item.title || !item.time) { errors.push('新增项目缺少时间或标题'); continue; }
+      if (seenIds.has(item.id)) { errors.push(`新增项目 id 已存在：${item.id}`); continue; }
+      if (op.after) {
+        if (!day.items.some(x => x.id === stableId(op.after))) { errors.push(`新增项目的 after 不存在：${op.after}`); continue; }
+        const ai = day.items.findIndex(x => x.id === stableId(op.after));
+        day.items.splice(ai + 1, 0, item);
+      } else {
+        insertByTime(day, item);
+      }
+      seenIds.add(item.id);
+      continue;
+    }
+    const idx = day.items.findIndex(x => x.id === stableId(op.id || op.activity_id));
+    if (idx < 0) { errors.push(`找不到行程项 ${op.id || op.activity_id}`); continue; }
     const cur = day.items[idx];
+    if (kind === 'set_activity_status') {
+      const status = String(op.status || '');
+      if (!['done','skipped','planned'].includes(status)) { errors.push(`活动状态不支持：${status || '（空）'}`); continue; }
+      cur.status = status;
+      continue;
+    }
     if (cur.locked) { errors.push(`「${cur.title}」是锁定安排，不能修改`); continue; }
-    if (op.op === 'remove') {
+    if (isItemDone(date, cur.id) && kind !== 'set_activity_status') {
+      errors.push(`「${cur.title}」已完成，先取消打卡再修改`); continue;
+    }
+    if (kind === 'remove') {
       if (day.items.length <= 1) { errors.push('不能删到一天没有行程'); continue; }
       day.items.splice(idx, 1);
-    } else if (op.op === 'retime') {
-      const t = normTime(op.time);
+    } else if (kind === 'retime') {
+      const t = normTime(op.time) || isoTime(op.start);
       if (!t) { errors.push('时间格式不对'); continue; }
       cur.time = t;
-    } else if (op.op === 'replace') {
+    } else if (kind === 'update_transport') {
+      if (op.transit != null) cur.transit = String(op.transit).trim().slice(0, 40);
+      const t = normTime(op.time) || isoTime(op.start);
+      if (t) cur.time = t;
+      if (op.note) cur.desc = (String(cur.desc || '') + ' ' + String(op.note)).trim().slice(0, 400);
+    } else if (kind === 'replace') {
       const merged = normalizeItem(Object.assign({}, cur, op.item || {}));
       if (!merged.title || !merged.time) { errors.push('替换后缺少时间或标题'); continue; }
-      day.items[idx] = Object.assign({}, cur, merged, {id: cur.id, locked: false, flex: cur.flex});
+      day.items[idx] = Object.assign({}, cur, merged, {
+        id: cur.id, uid: cur.uid || cur.id, legacyId: cur.legacyId,
+        locked: false, flex: cur.flex, status: cur.status
+      });
     } else {
-      errors.push(`不支持的操作 ${op.op}`);
+      errors.push(`不支持的操作 ${kind || '（空）'}`);
     }
   }
-  return {errors};
+  if (errors.length) return {days, errors, warnings};
+  // 同一时间重复只提示，不阻止；旅行中手动调整经常允许并行候选。
+  for (const d of working) {
+    const byTime = new Map();
+    for (const it of d.items) {
+      if (!/^\d{1,2}:\d{2}$/.test(it.time || '')) continue;
+      if (byTime.has(it.time)) warnings.push(`${d.date} ${it.time} 有两个安排：${byTime.get(it.time)} / ${it.title}`);
+      else byTime.set(it.time, it.title);
+    }
+  }
+  return {days: working, errors: [], warnings};
 }
 function effectiveDays() {
-  const days = JSON.parse(JSON.stringify(BASE_DAYS));
-  for (const p of activePatches()) applyPatchToDays(days, p);
+  let days = JSON.parse(JSON.stringify(BASE_DAYS));
+  for (const p of activePatches()) {
+    const r = applyPatchToDays(days, p);
+    if (!r.errors.length) days = r.days;
+  }
   return days;
 }
 function rebuildDays() {
   const eff = effectiveDays();
   DAYS.splice(0, DAYS.length, ...eff);
 }
-function validatePatch(raw) {
-  const errors = [];
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    return {ok: false, errors: ['方案必须是一个 JSON 对象。'], patch: null};
+function effectiveBookings() {
+  const out = JSON.parse(JSON.stringify(ITIN.bookings || []));
+  for (const p of activePatches()) {
+    for (const op of p.ops || []) {
+      if (op.op !== 'update_booking_status') continue;
+      const b = out.find(x => x.booking_id === String(op.booking_id || op.id));
+      if (!b) continue;
+      b.status = String(op.status || b.status);
+      b.statusSource = ['reported','verified','user','official'].includes(op.source) ? op.source : (op.source || 'user');
+      b.statusNote = String(op.note || '').slice(0, 200);
+      b.statusUpdatedAt = Number(op.observed_at) || Date.now();
+    }
   }
-  const ops = Array.isArray(raw.ops) ? raw.ops : [];
-  if (!ops.length) errors.push('ops 不能为空。');
-  if (ops.length > MAX_PATCH_OPS) errors.push(`一次最多 ${MAX_PATCH_OPS} 个操作，请拆成多次。`);
-  const cleanOps = [];
-  ops.forEach((op, i) => {
-    const n = i + 1;
-    if (!op || typeof op !== 'object') { errors.push(`第 ${n} 个操作不是对象。`); return; }
-    const date = String(op.date || '');
-    const day = DAYS.find(d => d.date === date);
-    if (!day) { errors.push(`第 ${n} 个操作的日期 ${date || '（空）'} 不在行程内。`); return; }
-    const kind = String(op.op || '');
-    if (!['retime','replace','remove','insert'].includes(kind)) {
-      errors.push(`第 ${n} 个操作类型不支持：${kind || '（空）'}`); return;
-    }
-    if (kind === 'insert') {
-      const item = normalizeItem(op.item);
-      if (!item.title || !item.time) { errors.push(`第 ${n} 个新增项目缺少 time 或 title。`); return; }
-      if (op.after && !day.items.some(x => x.id === op.after)) {
-        errors.push(`第 ${n} 个新增项目的 after 不存在。`); return;
-      }
-      cleanOps.push({op:'insert', date, after: op.after ? String(op.after) : '', item});
-      return;
-    }
-    const item = day.items.find(x => x.id === op.id);
-    if (!item) { errors.push(`第 ${n} 个操作找不到行程项 ${op.id}。`); return; }
-    if (item.locked) {
-      errors.push(`第 ${n} 项「${item.title}」是航班/入住/门票等锁定安排，不能改。`); return;
-    }
-    if (kind === 'retime') {
-      const t = normTime(op.time);
-      if (!t) { errors.push(`第 ${n} 个操作时间无效。`); return; }
-      cleanOps.push({op:'retime', date, id:item.id, time:t});
-    } else if (kind === 'replace') {
-      const merged = normalizeItem(Object.assign({}, item, op.item || {}));
-      if (!merged.title || !merged.time) { errors.push(`第 ${n} 个替换缺少 time 或 title。`); return; }
-      cleanOps.push({op:'replace', date, id:item.id, item:{
-        time: merged.time, title: merged.title, desc: merged.desc, icon: merged.icon,
-        transit: merged.transit || ''
-      }});
-    } else {
-      cleanOps.push({op:'remove', date, id:item.id});
-    }
-  });
+  return out;
+}
+function patchScopeFromOps(ops) {
+  const dates = [...new Set(ops.map(opDate).filter(Boolean))];
+  if (!dates.length) return {scope:'day', target:{}};
+  if (dates.length === 1) return {scope:'day', target:{date:dates[0]}};
+  if (dates.length >= DAYS.length) return {scope:'full', target:{start_date:dates[0], end_date:dates[dates.length - 1]}};
+  return {scope:'range', target:{start_date:dates[0], end_date:dates[dates.length - 1]}};
+}
+function validatePatch(raw) {
+  const errors = [], warnings = [];
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return {ok: false, errors: ['方案必须是一个 JSON 对象。'], warnings, patch: null};
+  }
+  const rawOps = Array.isArray(raw.ops) ? raw.ops : (Array.isArray(raw.operations) ? raw.operations : []);
+  if (!rawOps.length) errors.push('方案没有 operations。');
+  if (rawOps.length > MAX_PATCH_OPS_TOTAL) errors.push(`一次最多 ${MAX_PATCH_OPS_TOTAL} 个操作。`);
+  if (raw.schema_version != null && Number(raw.schema_version) > 2) errors.push('方案版本过新，请升级页面。');
+  const cleanOps = rawOps.filter(o => o && typeof o === 'object').map(migrateOpIds);
+  const perDay = {};
+  for (const op of cleanOps) {
+    const ds = [opDate(op), String(op.to_date || '')].filter(Boolean);
+    for (const d of new Set(ds)) perDay[d] = (perDay[d] || 0) + 1;
+  }
+  for (const [d, n] of Object.entries(perDay)) if (n > MAX_PATCH_OPS) {
+    errors.push(`${d} 有 ${n} 个操作，单日最多 ${MAX_PATCH_OPS} 个。`);
+  }
+  const expected = raw.expected_revision != null ? Number(raw.expected_revision) :
+    (raw.expectedRevision != null ? Number(raw.expectedRevision) : null);
+  if (expected != null && expected !== overlayHead()) {
+    errors.push(`版本已变化（当前 rev ${overlayHead()}，方案基于 rev ${expected}），请重新生成。`);
+  }
+  const baseVersion = String(raw.base_version || raw.baseVersion || '');
+  if (baseVersion && baseVersion !== BASE_VERSION) {
+    warnings.push(`方案基于旧基线 ${baseVersion}，当前为 ${BASE_VERSION}；已按稳定 ID 尽量匹配。`);
+  }
+  const r = applyPatchToDays(DAYS, {ops: cleanOps});
+  errors.push(...r.errors);
+  warnings.push(...r.warnings);
+  const inferred = patchScopeFromOps(cleanOps);
+  const target = Object.assign({}, inferred.target, raw.target && typeof raw.target === 'object' ? raw.target : {});
+  if (target.activity_id) target.activity_id = stableId(target.activity_id);
+  const scope = PATCH_SCOPES.has(raw.scope) ? raw.scope : inferred.scope;
   return {
     ok: !errors.length,
     errors,
-    patch: {title: String(raw.title || '行程调整').trim().slice(0, 60),
-      summary: String(raw.summary || '').trim().slice(0, 300), ops: cleanOps}
+    warnings,
+    patch: {
+      schema_version: 2,
+      title: String(raw.title || '行程调整').trim().slice(0, 60),
+      summary: String(raw.summary || '').trim().slice(0, 300),
+      reason: String(raw.reason || '').trim().slice(0, 300),
+      scope, target,
+      ops: cleanOps,
+      booking_impacts: Array.isArray(raw.booking_impacts) ? raw.booking_impacts.slice(0, 20) : [],
+      evidence: Array.isArray(raw.evidence) ? raw.evidence.slice(0, 20) : [],
+      unverified: Array.isArray(raw.unverified) ? raw.unverified.slice(0, 20).map(String) : [],
+      estimated_extra_cost_jpy: raw.estimated_extra_cost_jpy == null ? null : Number(raw.estimated_extra_cost_jpy),
+      base_version: baseVersion || BASE_VERSION,
+      expected_revision: expected == null ? overlayHead() : expected
+    }
   };
+}
+function indexDays(days) {
+  const m = new Map();
+  for (const d of days) for (const it of d.items) m.set(it.id, {date:d.date, item:it});
+  return m;
 }
 function diffPatch(patch) {
   const before = JSON.parse(JSON.stringify(DAYS));
-  const after = JSON.parse(JSON.stringify(DAYS));
-  const r = applyPatchToDays(after, patch);
+  const r = applyPatchToDays(before, patch);
+  const after = r.days;
   const rows = [];
-  const dates = [...new Set((patch.ops || []).map(o => o.date))];
-  for (const date of dates) {
-    const b = (before.find(d => d.date === date) || {items:[]}).items;
-    const a = (after.find(d => d.date === date) || {items:[]}).items;
-    const bm = new Map(b.map(x => [x.id, x]));
-    const am = new Map(a.map(x => [x.id, x]));
-    for (const x of b) if (!am.has(x.id)) rows.push({type:'del', text:`${x.time} ${x.title}`});
-    for (const x of a) if (!bm.has(x.id)) rows.push({type:'add', text:`${x.time} ${x.title}`});
-    for (const x of a) {
-      const y = bm.get(x.id);
-      if (y && (y.time !== x.time || y.title !== x.title || y.desc !== x.desc)) {
-        rows.push({type:'chg', text:`${x.title}：${y.time} → ${x.time}`});
+  if (!r.errors.length) {
+    const bi = indexDays(before), ai = indexDays(after);
+    for (const [id, b] of bi) {
+      const a = ai.get(id);
+      if (!a) rows.push({type:'del', date:b.date, text:`${b.item.time} ${b.item.title}`});
+      else if (a.date !== b.date) rows.push({type:'move', date:b.date, toDate:a.date, text:`${b.item.title}：${md(b.date)} → ${md(a.date)}`});
+      else if (b.item.time !== a.item.time || b.item.title !== a.item.title ||
+               b.item.desc !== a.item.desc || b.item.transit !== a.item.transit ||
+               b.item.status !== a.item.status) {
+        rows.push({type:'chg', date:a.date, text:`${a.item.title}：${b.item.time} → ${a.item.time}`});
       }
     }
+    for (const [id, a] of ai) if (!bi.has(id)) rows.push({type:'add', date:a.date, text:`${a.item.time} ${a.item.title}`});
+    rows.sort((x, y) => String(x.date).localeCompare(String(y.date)) || String(x.text).localeCompare(String(y.text)));
+    for (const op of (patch.ops || [])) {
+      if (op.op !== 'update_booking_status') continue;
+      const b = (ITIN.bookings || []).find(x => x.booking_id === String(op.booking_id || op.id));
+      if (b) rows.push({type:'booking', date:b.date, text:`${b.title}：${b.status} → ${op.status}`});
+    }
   }
-  return {rows, errors:r.errors};
+  return {rows, errors:r.errors, warnings:r.warnings};
 }
-function commitCopilotPatch(patch, source) {
+function inverseOpsFor(patch) {
+  const before = JSON.parse(JSON.stringify(DAYS));
+  const r = applyPatchToDays(before, patch);
+  if (r.errors.length) return [];
+  const after = r.days;
+  const bi = indexDays(before), ai = indexDays(after);
+  const ops = [];
+  for (const [id, b] of bi) {
+    const a = ai.get(id);
+    if (!a) {
+      const day = before.find(d => d.date === b.date);
+      const idx = day ? day.items.findIndex(x => x.id === id) : -1;
+      ops.push({op:'insert', date:b.date, after: idx > 0 ? day.items[idx - 1].id : '',
+        item: Object.assign({}, b.item)});
+    } else if (a.date !== b.date) {
+      ops.push({op:'move_activity', activity_id:id, from_date:a.date, to_date:b.date, time:b.item.time});
+    } else if (JSON.stringify(a.item) !== JSON.stringify(b.item)) {
+      ops.push({op:'replace', date:b.date, id, item: Object.assign({}, b.item)});
+    }
+  }
+  for (const [id, a] of ai) if (!bi.has(id)) ops.push({op:'remove', date:a.date, id});
+  for (const op of (patch.ops || [])) {
+    if (op.op !== 'update_booking_status') continue;
+    const b = (ITIN.bookings || []).find(x => x.booking_id === String(op.booking_id || op.id));
+    if (b) ops.push({op:'update_booking_status', booking_id:b.booking_id, status:b.status, source:'user', note:'撤销'});
+  }
+  return ops;
+}
+async function commitCopilotPatch(patch, source) {
   const v = validatePatch(patch);
   if (!v.ok) { toast(v.errors[0] || '方案无效'); return false; }
   if (!v.patch.ops.length) { toast('方案没有可执行的操作'); return false; }
-  const p = {
-    id: uid(), createdAt: Date.now(), updatedAt: Date.now(), source: source || 'user',
-    title: v.patch.title, summary: v.patch.summary, ops: v.patch.ops
-  };
+  const now = Date.now();
+  const p = normalizePatchRecord({
+    ...v.patch,
+    id: uid(), proposal_id: (patch && patch.proposal_id) || uid(),
+    rev: nextRevision(), parent_revision: overlayHead(),
+    base_version: BASE_VERSION, expected_revision: v.patch.expected_revision,
+    createdAt: now, updatedAt: now, source: source || 'user',
+    inverse: inverseOpsFor(v.patch)
+  });
+
+  if (REVISIONS_ON) {
+    if (!MONEY.roomCode) { toast('先在「花销 → 设置」创建或加入房间'); return false; }
+    if (!navigator.onLine) { toast('离线中：结构调整需要联网确认，方案仍保留在对话里'); return false; }
+    try {
+      const res = await rpc('trip_commit', {
+        p_code: MONEY.roomCode,
+        p_expected_revision: overlayHead(),
+        p_proposal: patchProposal(p),
+        p_member: memberId()
+      });
+      p.rev = Number(res.revision) || p.rev;
+      p.serverRevision = p.rev;
+      p.parentRev = Number(res.parent_revision) || p.parentRev;
+      p.id = String(res.proposal_id || p.id);
+      OVERLAY.serverHead = Math.max(Number(res.head) || 0, p.rev);
+      OVERLAY.patches.push(p);
+      saveOverlay();
+      rebuildDays();
+      if (state.tab === 'days') renderDay(state.day);
+      toast(`已提交 rev ${p.rev}：` + p.title, '撤销', () => undoCopilotPatch(p.id), 7000);
+      return true;
+    } catch (e) {
+      if (String(e.message || e).includes('版本冲突')) {
+        try { await pullRevisions(); } catch (err) {}
+      }
+      toast(String(e.message || e));
+      return false;
+    }
+  }
+
   OVERLAY.patches.push(p);
   saveOverlay();
-  if (MONEY.roomCode) queueRecord(patchRecord(p));
+  if (MONEY.roomCode) { const rec = patchRecord(p); if (rec) queueRecord(rec); }
   rebuildDays();
   if (state.tab === 'days') renderDay(state.day);
-  toast('已应用：' + p.title, '撤销', () => undoCopilotPatch(p.id), 7000);
+  toast(`已应用 rev ${p.rev}：` + p.title, '撤销', () => undoCopilotPatch(p.id), 7000);
   return true;
 }
-function undoCopilotPatch(id) {
+function patchTouches(p, date) {
+  return (p.ops || []).some(o => opDate(o) === date || o.to_date === date);
+}
+async function undoCopilotPatch(id) {
   const p = OVERLAY.patches.find(x => x.id === id);
   if (!p || p.undoneAt) return;
+  const later = activePatches().filter(x => (Number(x.rev) || 0) > (Number(p.rev) || 0) &&
+    (x.ops || []).some(o => (p.ops || []).some(q =>
+      (opDate(o) && opDate(o) === opDate(q)) ||
+      (o.id && o.id === q.id) || (o.activity_id && o.activity_id === q.activity_id))));
+  if (later.length) { toast(`后面还有 ${later.length} 次调整，请先撤销更晚的`); return; }
+
+  if (REVISIONS_ON && p.serverRevision) {
+    if (!navigator.onLine) { toast('离线中：撤销需要联网确认'); return; }
+    try {
+      await rpc('trip_undo', {
+        p_code: MONEY.roomCode,
+        p_revision: p.serverRevision,
+        p_expected_revision: overlayHead(),
+        p_member: memberId()
+      });
+      await pullRevisions();
+      toast('已撤销：' + (p.title || '这次调整'));
+      return;
+    } catch (e) {
+      if (String(e.message || e).includes('版本冲突')) {
+        try { await pullRevisions(); } catch (err) {}
+      }
+      toast(String(e.message || e));
+      return;
+    }
+  }
+
   p.undoneAt = Date.now();
+  p.undoRev = nextRevision();
   p.updatedAt = Date.now();
   saveOverlay();
-  if (MONEY.roomCode) queueRecord(patchRecord(p));
+  if (MONEY.roomCode) { const rec = patchRecord(p); if (rec) queueRecord(rec); }
   rebuildDays();
   if (state.tab === 'days') renderDay(state.day);
-  toast('已撤销这次调整');
+  toast('已撤销：' + (p.title || '这次调整'));
 }
 function patchBanner(date) {
-  const ps = activePatches().filter(p => (p.ops || []).some(o => o.date === date));
+  const ps = activePatches().filter(p => patchTouches(p, date));
   if (!ps.length) return '';
   const last = ps[ps.length - 1];
-  return `<div class="day-patch"><span class="dpi">✦</span><span>已调整 ${ps.length} 次 · ${esc(last.title || '行程微调')}</span><button data-undo-patch="${esc(last.id)}">撤销</button></div>`;
+  return `<div class="day-patch"><span class="dpi">✦</span><span>rev ${last.rev} · 已调整 ${ps.length} 次 · ${esc(last.title || '行程微调')}</span><button data-undo-patch="${esc(last.id)}">撤销</button></div>`;
 }
 function agentEndpoint() {
   if (!SYNC_ON) return '';
@@ -3014,9 +3548,58 @@ function agentEndpoint() {
   if (SYNC.agent === true) return String(SYNC.url).replace(/\/+$/, '') + '/functions/v1/agent';
   return '';
 }
-function agentContext() {
-  const d = agentDayObj();
+function clampDay(i) { return Math.max(0, Math.min(DAYS.length - 1, Number(i) || 0)); }
+function scopeDayIndices() {
+  if (AGENT_SCOPE === 'day' || AGENT_SCOPE === 'item') return [clampDay(AGENT_TARGET_DAY)];
+  if (AGENT_SCOPE === 'range') {
+    const a = Math.min(clampDay(AGENT_RANGE_START), clampDay(AGENT_RANGE_END));
+    const b = Math.max(clampDay(AGENT_RANGE_START), clampDay(AGENT_RANGE_END));
+    return Array.from({length: b - a + 1}, (_, i) => a + i);
+  }
+  if (AGENT_SCOPE === 'remaining') {
+    const a = clampDay(AGENT_TARGET_DAY);
+    return Array.from({length: DAYS.length - a}, (_, i) => a + i);
+  }
+  return DAYS.map((_, i) => i);
+}
+function agentTarget() {
+  const idx = scopeDayIndices();
+  if (AGENT_SCOPE === 'day') return {date: DAYS[idx[0]].date};
   return {
+    start_date: DAYS[idx[0]].date,
+    end_date: DAYS[idx[idx.length - 1]].date
+  };
+}
+function agentScopeLabel() {
+  const t = agentTarget();
+  return AGENT_SCOPE === 'day' ? md(t.date) : `${md(t.start_date)} – ${md(t.end_date)}`;
+}
+function agentContext(requestId) {
+  const idx = scopeDayIndices();
+  const d = DAYS[clampDay(AGENT_TARGET_DAY)];
+  const days = idx.map(i => {
+    const x = DAYS[i];
+    return {
+      date:x.date, title:x.title, city:x.city, weekday:x.weekday, hotel:x.hotel || '',
+      items: x.items.map(it => ({id:it.id, time:it.time, title:it.title, desc:it.desc,
+        transit:it.transit || '', status:it.status || '', locked:!!it.locked, flex:it.flex || 'flexible'}))
+    };
+  });
+  const completed = [];
+  for (const x of days) {
+    const done = doneSet(x.date);
+    x.items.forEach((it, i) => {
+      if (done.has(it.id) || done.has(`${x.date}:${i}`) || it.status === 'done') {
+        completed.push({date:x.date, activity_id:it.id, title:it.title});
+      }
+    });
+  }
+  return {
+    base_version: BASE_VERSION,
+    expected_revision: overlayHead(),
+    request_id: requestId || '',
+    scope: AGENT_SCOPE,
+    target: agentTarget(),
     trip: {
       start: ITIN.meta.start, end: ITIN.meta.end, days: DAYS.length,
       hotels: ITIN.hotels.map(h => ({id:h.id, name:h.name, checkin:h.checkin, checkout:h.checkout}))
@@ -3024,13 +3607,15 @@ function agentContext() {
     today: {
       date:d.date, title:d.title, city:d.city, hotel:d.hotel || '',
       items: d.items.map(it => ({id:it.id, time:it.time, title:it.title, desc:it.desc,
-        locked:!!it.locked, flex:it.flex || 'flexible'}))
+        transit:it.transit || '', status:it.status || '', locked:!!it.locked, flex:it.flex || 'flexible'}))
     },
-    upcoming: DAYS.slice(state.day + 1, state.day + 3).map(x => ({date:x.date, title:x.title, city:x.city})),
-    bookings: (ITIN.bookings || []).map(b => ({title:b.title, date:b.date, start:b.start, end:b.end,
-      status:b.status, locked:b.locked})),
+    days,
+    completed,
+    bookings: effectiveBookings().map(b => ({booking_id:b.booking_id, title:b.title, type:b.type,
+      date:b.date, endDate:b.endDate || '', start:b.start, end:b.end, status:b.status,
+      statusSource:b.statusSource || b.source || '', locked:b.locked})),
     pending: (ITIN.meta.pending || []).map(p => p.text),
-    appliedPatches: activePatches().slice(-5).map(p => ({title:p.title, at:p.createdAt}))
+    appliedPatches: activePatches().slice(-8).map(p => ({rev:p.rev, title:p.title, scope:p.scope, at:p.createdAt}))
   };
 }
 function pickAfterId(day, time) {
@@ -3086,13 +3671,16 @@ function localAgentReply(text) {
     ]};
   }
   if (!patch) {
-    return {text:`我现在是本地规则模式，能处理「累了 / 冷 / 下雨 / 不想排队 / 想喝酒 / 想吃甜品」这几类调整。\n\n配好 Supabase Edge Function 和 DeepSeek Key 后就能自由对话；也可以进「规划台」，复制上下文到 DeepSeek 生成方案，再粘回来应用。`};
+    return {text:`我现在是本地规则模式，能处理「累了 / 冷 / 下雨 / 不想排队 / 想喝酒 / 想吃甜品」这几类调整。\n\n配好 Supabase Edge Function 和 DeepSeek Key 后就能自由对话，并支持跨日 / 剩余全程重规划；也可以进「规划台」，复制上下文到 DeepSeek 生成方案，再粘回来应用。`};
   }
-  return {text:`给你一版「${patch.title}」，只影响 ${md(d.date)}。确认后才写入，随时可撤销。`, patch};
+  const scopeNote = AGENT_SCOPE === 'day' ? `只影响 ${md(d.date)}` : `本地规则先只调整 ${md(d.date)}；跨日请用云端或规划台`;
+  patch.scope = 'day';
+  patch.target = {date:d.date};
+  return {text:`给你一版「${patch.title}」，${scopeNote}。确认后才写入，随时可撤销。`, patch};
 }
-async function callAgentAPI(text) {
+async function callAgentAPI(text, requestId) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 25000);
+  const timer = setTimeout(() => ctrl.abort(), 28000);
   try {
     const res = await fetch(agentEndpoint(), {
       method:'POST', signal:ctrl.signal,
@@ -3100,9 +3688,14 @@ async function callAgentAPI(text) {
       body: JSON.stringify({
         roomCode: MONEY.roomCode || '',
         member: memberId(),
+        request_id: requestId,
         message: text,
-        context: agentContext(),
-        memories: enabledMemories().map(m => ({text:m.text, type:m.type})),
+        scope: AGENT_SCOPE,
+        target: agentTarget(),
+        expected_revision: overlayHead(),
+        base_version: BASE_VERSION,
+        context: agentContext(requestId),
+        memories: enabledMemories().map(m => ({text:m.text, type:m.type, scope:m.scope})),
         history: CHAT.slice(-8).map(m => ({role:m.role, text:String(m.text).slice(0, 500)}))
       })
     });
@@ -3110,12 +3703,15 @@ async function callAgentAPI(text) {
     const data = await res.json();
     if (data.error) throw new Error(data.error);
     if (!data.reply) throw new Error('空回复');
-    return {text:String(data.reply).slice(0, 2000), patch:data.patch || null};
+    return {text:String(data.reply).slice(0, 2000), patch:data.patch || data.proposal || null};
   } finally { clearTimeout(timer); }
 }
 async function sendAgent(text) {
   text = String(text || '').trim();
   if (!text || AGENT_BUSY) return;
+  const reqNo = ++AGENT_REQUEST_SEQ;
+  const reqId = 'req_' + Date.now().toString(36) + '_' + reqNo.toString(36);
+  const sendScope = AGENT_SCOPE, sendTarget = agentTarget(), sendBaseRev = overlayHead();
   AGENT_BUSY = true;
   AGENT_PREVIEW = null;
   CHAT.push({role:'user', text, at:Date.now()});
@@ -3124,7 +3720,7 @@ async function sendAgent(text) {
   let reply;
   try {
     if (agentEndpoint()) {
-      try { reply = await callAgentAPI(text); }
+      try { reply = await callAgentAPI(text, reqId); }
       catch (e) {
         reply = localAgentReply(text);
         reply.text = `云端助手暂时不可用（${e.name === 'AbortError' ? '超时' : e.message}），先用本地规则给你一版：\n\n` + reply.text;
@@ -3133,22 +3729,31 @@ async function sendAgent(text) {
       await new Promise(r => setTimeout(r, 320));
       reply = localAgentReply(text);
     }
+    if (reqNo !== AGENT_REQUEST_SEQ) return; // 已切换范围/日期，丢弃过期结果
     if (reply.patch) {
-      const v = validatePatch(reply.patch);
+      const merged = Object.assign({
+        scope: sendScope, target: sendTarget, expected_revision: sendBaseRev,
+        base_version: BASE_VERSION, proposal_id: reqId, request_id: reqId
+      }, reply.patch);
+      const v = validatePatch(merged);
       if (!v.ok) {
         reply.text += '\n\n（这版方案没有通过校验：' + v.errors.slice(0, 2).join('；') + '）';
         reply.patch = null;
       } else {
         reply.patch = v.patch;
+        reply.warnings = v.warnings || [];
       }
     }
   } finally { AGENT_BUSY = false; }
-  CHAT.push({role:'assistant', text:reply.text, patch:reply.patch || null, at:Date.now()});
+  if (reqNo !== AGENT_REQUEST_SEQ) return;
+  CHAT.push({role:'assistant', text:reply.text, patch:reply.patch || null,
+    warnings:reply.warnings || [], at:Date.now()});
   saveChat();
   if (reply.patch) {
     const diff = diffPatch(reply.patch);
     AGENT_PREVIEW = {patch:reply.patch, diff,
-      error:diff.errors.length ? diff.errors.slice(0, 2).join('；') : ''};
+      error:diff.errors.length ? diff.errors.slice(0, 2).join('；') : '',
+      warnings:(reply.warnings || []).concat(diff.warnings || [])};
   }
   renderAgentView();
 }
@@ -3161,49 +3766,108 @@ function chatHTML() {
     return `<div class="ai-msg"><div class="avatar">✦</div><div class="bubble">${esc(m.text)}${m.patch ? `<div style="margin-top:8px"><button class="btn primary" data-preview-msg="${i}" style="padding:8px 11px;font-size:11px">查看调整方案</button></div>` : ''}</div></div>`;
   }).join('');
 }
+function patchScopeText(p) {
+  if (!p) return '';
+  if (p.scope === 'day' && p.target && p.target.date) return md(p.target.date);
+  if (p.target && p.target.start_date) return `${md(p.target.start_date)} – ${md(p.target.end_date || p.target.start_date)}`;
+  return p.scope === 'full' ? '全程' : p.scope === 'remaining' ? '剩余行程' : '当前范围';
+}
 function patchPreviewHTML() {
   if (!AGENT_PREVIEW) return '';
   const p = AGENT_PREVIEW.patch;
   const diff = AGENT_PREVIEW.diff || {rows:[], errors:[]};
   const rows = diff.rows || [];
+  const groups = new Map();
+  rows.forEach(r => {
+    const k = r.date || '';
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(r);
+  });
+  const label = t => t === 'add' ? '新增' : t === 'del' ? '删除' : t === 'move' ? '改天' : t === 'booking' ? '订单' : '调整';
+  const body = rows.length ? [...groups.entries()].map(([date, rs]) =>
+    `${date ? `<div class="pd-date">${esc(md(date))}</div>` : ''}${rs.map(r =>
+      `<div class="pd-row ${esc(r.type)}"><span class="tag">${label(r.type)}</span><span class="txt">${esc(r.text)}</span></div>`
+    ).join('')}`).join('') : '<div class="pd-row"><span class="txt">这个方案没有产生实际变化。</span></div>';
+  const warnings = (AGENT_PREVIEW.warnings || []);
   return `<div class="patch-preview card" style="margin:12px 0;padding:15px">
     <div class="patch-title">${esc(p.title || '行程调整')}</div>
     <p class="patch-summary">${esc(p.summary || '确认后只影响当前行程，可随时撤销。')}</p>
-    <div class="pd-list">${rows.length ? rows.map(r => `<div class="pd-row ${r.type}"><span class="tag">${r.type === 'add' ? '新增' : r.type === 'del' ? '删除' : '调整'}</span><span class="txt">${esc(r.text)}</span></div>`).join('') : '<div class="pd-row"><span class="txt">这个方案没有产生实际变化。</span></div>'}</div>
+    <p class="pd-meta">范围：${esc(patchScopeText(p))} · 当前 rev ${overlayHead()}${p.expected_revision != null ? ' · 基于 rev ' + esc(p.expected_revision) : ''}${p.estimated_extra_cost_jpy != null ? ' · 预计新增 ¥' + Number(p.estimated_extra_cost_jpy).toLocaleString() : ''}</p>
+    <div class="pd-list">${body}</div>
+    ${(p.unverified || []).length ? `<p class="pd-warn info">待核实：${esc(p.unverified.join('、'))}</p>` : ''}
+    ${warnings.length ? `<p class="pd-warn info">${esc(warnings.slice(0, 4).join('；'))}</p>` : ''}
     ${AGENT_PREVIEW.error ? `<p class="pd-warn">${esc(AGENT_PREVIEW.error)}</p>` : ''}
-    <div class="patch-actions"><button class="btn" data-preview-cancel>取消</button><button class="btn primary" data-preview-apply ${rows.length ? '' : 'disabled'}>应用调整</button></div>
+    <div class="patch-actions"><button class="btn" data-preview-cancel>取消</button><button class="btn primary" data-preview-apply ${rows.length && !AGENT_PREVIEW.error ? '' : 'disabled'}>应用调整</button></div>
   </div>`;
 }
 function setAgentPreview(patch, errText) {
   const v = validatePatch(patch);
   if (!v.ok) {
-    AGENT_PREVIEW = {patch: (v.patch && v.patch.ops.length ? v.patch : {title:'无效方案', ops:[]}),
-      diff:{rows:[], errors:v.errors}, error:errText || v.errors.slice(0, 3).join('；')};
+    AGENT_PREVIEW = {patch: (v.patch && v.patch.ops.length ? v.patch : {title:'无效方案', ops:[], scope:'day', target:{}}),
+      diff:{rows:[], errors:v.errors, warnings:v.warnings || []},
+      error:errText || v.errors.slice(0, 3).join('；'), warnings:v.warnings || []};
   } else {
     const diff = diffPatch(v.patch);
-    AGENT_PREVIEW = {patch:v.patch, diff, error:diff.errors.length ? diff.errors.slice(0, 2).join('；') : ''};
+    AGENT_PREVIEW = {patch:v.patch, diff,
+      error:diff.errors.length ? diff.errors.slice(0, 2).join('；') : '',
+      warnings:(v.warnings || []).concat(diff.warnings || [])};
   }
   renderAgentView();
+}
+function cancelAgentPreview() {
+  AGENT_REQUEST_SEQ++;
+  AGENT_PREVIEW = null;
 }
 function renderChatView() {
   const d = agentDayObj();
   const online = !!agentEndpoint();
+  const dayOpts = sel => DAYS.map((x, i) =>
+    `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(md(x.date))} ${esc(x.city)}</option>`).join('');
+  const showDay = AGENT_SCOPE === 'day' || AGENT_SCOPE === 'remaining';
+  const showRange = AGENT_SCOPE === 'range';
+  const scopeLabel = AGENT_SCOPE === 'full' ? '全程 11 天'
+    : AGENT_SCOPE === 'remaining' ? `${md(DAYS[clampDay(AGENT_TARGET_DAY)].date)} 起` : '';
   $('#agentBody').innerHTML = `
-    <div class="ai-mode"><span class="pill ${online ? 'on' : ''}">${online ? '云端 DeepSeek' : '本地规则'}</span><span>记忆 ${enabledMemories().length} 条</span><span class="ai-day-pick">调整<select id="agentDayPick">${DAYS.map((x, i) => `<option value="${i}" ${i === AGENT_TARGET_DAY ? 'selected' : ''}>${esc(md(x.date))} ${esc(x.city)}</option>`).join('')}</select></span></div>
+    <div class="ai-mode">
+      <span class="pill ${online ? 'on' : ''}">${online ? '云端 DeepSeek' : '本地规则'}</span>
+      <span>记忆 ${enabledMemories().length} 条</span>
+      <span class="ai-scope">范围<select id="agentScope">
+        <option value="day" ${AGENT_SCOPE === 'day' ? 'selected' : ''}>当天</option>
+        <option value="range" ${AGENT_SCOPE === 'range' ? 'selected' : ''}>日期区间</option>
+        <option value="remaining" ${AGENT_SCOPE === 'remaining' ? 'selected' : ''}>剩余全程</option>
+        <option value="full" ${AGENT_SCOPE === 'full' ? 'selected' : ''}>全程</option>
+      </select></span>
+      <span class="ai-day-pick" id="agentDayWrap" ${showDay ? '' : 'hidden'}>${AGENT_SCOPE === 'remaining' ? '从' : '调整'}<select id="agentDayPick">${dayOpts(AGENT_TARGET_DAY)}</select></span>
+      <span class="ai-scope" id="agentRangeWrap" ${showRange ? '' : 'hidden'}>从<select id="agentFrom">${dayOpts(AGENT_RANGE_START)}</select>到<select id="agentTo">${dayOpts(AGENT_RANGE_END)}</select></span>
+      ${scopeLabel ? `<span>${esc(scopeLabel)}</span>` : ''}
+    </div>
     <div class="ai-state-chips">${AGENT_CHIPS.map(c => `<button data-state-chip="${esc(c.text)}">${esc(c.label)}</button>`).join('')}</div>
     <div class="agent-log" id="agentLog">${chatHTML()}</div>
     ${patchPreviewHTML()}`;
-  $('#sheetFoot').innerHTML = `<div class="ai-compose"><textarea id="aiInput" rows="1" placeholder="${AGENT_BUSY ? '正在看行程…' : '想怎么调整今天？'}" ${AGENT_BUSY ? 'disabled' : ''}></textarea><button id="aiSend" aria-label="发送" ${AGENT_BUSY ? 'disabled' : ''}>↑</button></div>`;
+  $('#sheetFoot').innerHTML = `<div class="ai-compose"><textarea id="aiInput" rows="1" placeholder="${AGENT_BUSY ? '正在看行程…' : (AGENT_SCOPE === 'day' ? '想怎么调整今天？' : '想怎么调整这段行程？')}" ${AGENT_BUSY ? 'disabled' : ''}></textarea><button id="aiSend" aria-label="发送" ${AGENT_BUSY ? 'disabled' : ''}>↑</button></div>`;
   const send = $('#aiSend');
   if (send) send.onclick = () => { const el = $('#aiInput'); if (el) sendAgent(el.value); };
-  const dayPick = $('#agentDayPick');
-  if (dayPick) dayPick.onchange = () => {
-    AGENT_TARGET_DAY = +dayPick.value;
-    state.day = AGENT_TARGET_DAY;
-    if (state.tab === 'days') renderDay(state.day);
-    AGENT_PREVIEW = null;
+  const scopeSel = $('#agentScope');
+  if (scopeSel) scopeSel.onchange = () => {
+    AGENT_SCOPE = scopeSel.value;
+    if (AGENT_SCOPE === 'range') {
+      AGENT_RANGE_START = AGENT_TARGET_DAY;
+      AGENT_RANGE_END = Math.min(DAYS.length - 1, AGENT_TARGET_DAY + 2);
+    }
+    cancelAgentPreview();
     renderAgentView();
   };
+  const dayPick = $('#agentDayPick');
+  if (dayPick) dayPick.onchange = () => {
+    AGENT_TARGET_DAY = clampDay(dayPick.value);
+    state.day = AGENT_TARGET_DAY;
+    if (state.tab === 'days') renderDay(state.day);
+    cancelAgentPreview();
+    renderAgentView();
+  };
+  const from = $('#agentFrom'), to = $('#agentTo');
+  if (from) from.onchange = () => { AGENT_RANGE_START = clampDay(from.value); cancelAgentPreview(); renderAgentView(); };
+  if (to) to.onchange = () => { AGENT_RANGE_END = clampDay(to.value); cancelAgentPreview(); renderAgentView(); };
   requestAnimationFrame(() => {
     const log = $('#agentLog');
     if (log) log.scrollIntoView({block:'end'});
@@ -3240,7 +3904,8 @@ function renderMemoryView() {
     <div class="mem-status">${MEMORIES.length} 条 · 开启 ${enabledMemories().length} 条</div>
     ${MEMORIES.length ? MEMORIES.map(m => `<div class="mem-item">
       <button class="mem-toggle ${m.enabled ? 'on' : ''}" data-mem-toggle="${esc(m.id)}" aria-label="${m.enabled ? '停用' : '启用'}"></button>
-      <div class="mt">${esc(m.text)}<small>${m.source === 'ai' ? 'AI 提议' : '手动'} · ${m.type === 'constraint' ? '硬约束' : m.type === 'fact' ? '事实' : '偏好'}</small></div>
+      <div class="mt">${esc(m.text)}<small>${m.source === 'ai' ? 'AI 提议' : '手动'} · ${m.type === 'constraint' ? '硬约束' : m.type === 'fact' ? '事实' : '偏好'} · ${m.scope === 'private' ? '私人' : '共享'} · ${m.status === 'inferred' ? '待确认' : '已确认'}</small></div>
+      <button class="rm" data-mem-scope="${esc(m.id)}" aria-label="${m.scope === 'private' ? '改为共享' : '改为私人'}" title="${m.scope === 'private' ? '改为共享' : '改为私人'}">${m.scope === 'private' ? '🔒' : '👥'}</button>
       <button class="rm" data-mem-del="${esc(m.id)}" aria-label="删除">✕</button>
     </div>`).join('') : '<div class="mem-empty">还没有记忆。<br>先记一条「每天最多 2 个景点」试试。</div>'}
     ${MEMORIES.length ? '<button class="btn wide" data-mem-clear style="margin-top:12px">清空全部记忆</button>' : ''}`;
@@ -3258,9 +3923,10 @@ function searchTrip(q) {
       out.push({kind:'日期', di, date:d.date, time:'', title:d.title, desc:d.city});
     }
   });
-  (ITIN.bookings || []).forEach(b => {
-    if (`${b.title} ${b.status} ${b.date} ${b.source || ''}`.toLowerCase().includes(q)) {
-      out.push({kind:'预订', date:b.date, time:b.start || '', title:b.title, desc:'状态：' + b.status + (b.locked ? ' · 锁定' : '')});
+  effectiveBookings().forEach(b => {
+    if (`${b.title} ${b.status} ${b.date} ${b.source || ''} ${b.statusNote || ''}`.toLowerCase().includes(q)) {
+      out.push({kind:'预订', date:b.date, time:b.start || '', title:b.title,
+        desc:'状态：' + b.status + (b.statusSource ? ' · ' + b.statusSource : '') + (b.locked ? ' · 锁定' : '')});
     }
   });
   for (const tip of GUIDE.tips || []) {
@@ -3319,6 +3985,11 @@ function openCopilot(view, opts = {}) {
   AGENT_PREVIEW = null;
   if (opts.day != null) AGENT_TARGET_DAY = Math.max(0, Math.min(DAYS.length - 1, +opts.day));
   else if (state.tab === 'days') AGENT_TARGET_DAY = state.day;
+  if (AGENT_SCOPE === 'range') {
+    AGENT_RANGE_START = AGENT_TARGET_DAY;
+    AGENT_RANGE_END = Math.min(DAYS.length - 1, AGENT_TARGET_DAY + 2);
+  }
+  AGENT_REQUEST_SEQ++;
   if (state.tab === 'days') { state.day = AGENT_TARGET_DAY; renderDay(state.day); }
   openSheet({
     title:'行程管家', className:'agent', noFocus:true,
@@ -3333,26 +4004,45 @@ function openCopilot(view, opts = {}) {
   });
 }
 async function copyAgentContext() {
+  const idx = scopeDayIndices();
   const payload = {
-    role:'你是 Japan Trip Agent 的行程规划器。根据 context 和 memories，只输出一个 JSON 对象，不要解释。',
+    role:'你是 Japan Trip Agent 的行程规划器。根据 context 和 memories，只输出一个 patch v2 JSON 对象，不要解释。',
     format:{
+      schema_version:2,
+      proposal_id:'proposal-uuid',
+      expected_revision: overlayHead(),
+      base_version: BASE_VERSION,
+      scope: AGENT_SCOPE,
+      target: agentTarget(),
       title:'不超过 20 字的方案名',
       summary:'一句话说明',
-      ops:[
-        {op:'insert', date:'YYYY-MM-DD', after:'已有行程项 id', item:{time:'HH:MM', title:'', desc:'', icon:'food|train|shop|camera|hotel|temple|ticket|onsen|taxi|bus|plane|warning'}},
-        {op:'retime', date:'YYYY-MM-DD', id:'行程项 id', time:'HH:MM'},
-        {op:'remove', date:'YYYY-MM-DD', id:'行程项 id'},
-        {op:'replace', date:'YYYY-MM-DD', id:'行程项 id', item:{time:'HH:MM', title:'', desc:'', icon:'food'}}
-      ]
+      reason:'为什么调整',
+      operations:[
+        {op:'insert', date:'YYYY-MM-DD', after:'已有 activity_id', item:{id:'新稳定 id 可省略', time:'HH:MM', title:'', desc:'', icon:'food', transit:''}},
+        {op:'retime', date:'YYYY-MM-DD', id:'activity_id', time:'HH:MM'},
+        {op:'replace', date:'YYYY-MM-DD', id:'activity_id', item:{time:'HH:MM', title:'', desc:'', icon:'food'}},
+        {op:'remove', date:'YYYY-MM-DD', id:'activity_id'},
+        {op:'move_activity', activity_id:'activity_id', from_date:'YYYY-MM-DD', to_date:'YYYY-MM-DD', start:'YYYY-MM-DDTHH:MM:00+09:00'},
+        {op:'update_transport', date:'YYYY-MM-DD', id:'activity_id', transit:'', note:''},
+        {op:'set_activity_status', date:'YYYY-MM-DD', id:'activity_id', status:'done|skipped|planned'},
+        {op:'update_booking_status', booking_id:'booking_id', status:'reported_delay|verified_delay|cancelled|replacement_pending|replacement_confirmed|confirmed', source:'reported|official|user', note:''}
+      ],
+      booking_impacts:[],
+      evidence:[],
+      unverified:[],
+      estimated_extra_cost_jpy:null
     },
     rules:[
-      '只改 today.items 里的 id；locked=true 的航班/入住/门票不能改。',
-      '一次最多 12 个操作；不要编造不存在的 id。',
-      '保留吃饭和休息，不要排得过满。',
+      '只能使用 context.days[].items[].id 和 context.bookings[].booking_id；不要编造。',
+      'locked=true 的航班/入住/退房/门票/高速巴士不能改活动，只能通过 update_booking_status 记录用户确认的订单状态。',
+      '单日最多 12 个操作，整案最多 60 个；整案必须一次原子提交。',
+      '已完成活动（context.completed）不可移动或删除；过去日期默认不改。',
+      '保留吃饭和休息，不要排得过满；交通变更留缓冲。',
+      '无法核实的营业/交通写入 unverified，并在 reply 里说明；不要假装已核实。',
       '只输出 JSON。'
     ],
-    context: agentContext(),
-    memories: enabledMemories().map(m => ({text:m.text, type:m.type}))
+    context: agentContext('studio-' + Date.now()),
+    memories: enabledMemories().map(m => ({text:m.text, type:m.type, scope:m.scope}))
   };
   const text = JSON.stringify(payload, null, 2);
   try {
@@ -3373,7 +4063,8 @@ function addMemory(text, type, source) {
   const t = String(text || '').trim().slice(0, 200);
   if (!t) return;
   const m = normalizeMemory({id:uid(), text:t, type:type || 'preference',
-    source:source || 'user', enabled:true, createdAt:Date.now(), updatedAt:Date.now()});
+    source:source || 'user', status:source === 'ai' ? 'inferred' : 'confirmed',
+    scope:'shared', enabled:true, createdAt:Date.now(), updatedAt:Date.now()});
   MEMORIES.unshift(m);
   saveMemories();
   if (MONEY.roomCode) queueRecord(memoryRecord(m));
@@ -3413,9 +4104,9 @@ function initCopilot() {
     const u = e.target.closest('[data-undo-patch]');
     if (u) { undoCopilotPatch(u.dataset.undoPatch); }
   });
-  $('#sheet').addEventListener('click', e => {
+  $('#sheet').addEventListener('click', async e => {
     const tab = e.target.closest('[data-agent-view]');
-    if (tab) { AGENT_VIEW = tab.dataset.agentView; AGENT_PREVIEW = null; renderAgentView(); return; }
+    if (tab) { AGENT_VIEW = tab.dataset.agentView; cancelAgentPreview(); renderAgentView(); return; }
     const chip = e.target.closest('[data-state-chip]');
     if (chip) { sendAgent(chip.dataset.stateChip); return; }
     const pm = e.target.closest('[data-preview-msg]');
@@ -3424,10 +4115,11 @@ function initCopilot() {
       if (m && m.patch) { setAgentPreview(m.patch); $('#sheetBody').scrollTop = $('#sheetBody').scrollHeight; }
       return;
     }
-    if (e.target.closest('[data-preview-cancel]')) { AGENT_PREVIEW = null; renderAgentView(); return; }
+    if (e.target.closest('[data-preview-cancel]')) { cancelAgentPreview(); renderAgentView(); return; }
     if (e.target.closest('[data-preview-apply]') && AGENT_PREVIEW) {
-      if (commitCopilotPatch(AGENT_PREVIEW.patch, AGENT_VIEW === 'studio' ? 'studio' : 'ai')) {
-        AGENT_PREVIEW = null;
+      const patchToApply = AGENT_PREVIEW.patch;
+      if (await commitCopilotPatch(patchToApply, AGENT_VIEW === 'studio' ? 'studio' : 'ai')) {
+        if (AGENT_PREVIEW && AGENT_PREVIEW.patch === patchToApply) AGENT_PREVIEW = null;
         renderAgentView();
       }
       return;
@@ -3464,6 +4156,27 @@ function initCopilot() {
     if (mt) {
       const m = MEMORIES.find(x => x.id === mt.dataset.memToggle);
       if (m) { m.enabled = !m.enabled; m.updatedAt = Date.now(); touchMemoryRecord(m); renderMemoryView(); }
+      return;
+    }
+    const ms = e.target.closest('[data-mem-scope]');
+    if (ms) {
+      const m = MEMORIES.find(x => x.id === ms.dataset.memScope);
+      if (m) {
+        const wasPrivate = m.scope === 'private';
+        m.scope = wasPrivate ? 'shared' : 'private';
+        m.owner = wasPrivate ? '' : memberId();
+        m.updatedAt = Date.now();
+        saveMemories();
+        if (MONEY.roomCode) {
+          if (wasPrivate) queueRecord(memoryRecord(m));
+          else {
+            const dead = {...m, deleted: true, updatedAt: Date.now()};
+            queueRecord(memoryRecord(dead));
+          }
+        }
+        renderMemoryView();
+        toast(wasPrivate ? '已改为共享' : '已改为私人，不再同步');
+      }
       return;
     }
     const md_ = e.target.closest('[data-mem-del]');

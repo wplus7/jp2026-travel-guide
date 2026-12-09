@@ -4,6 +4,7 @@
 用法: python scripts/build_site.py
 """
 import datetime
+import hashlib
 import json
 import pathlib
 import sys
@@ -38,12 +39,34 @@ def load_sync() -> dict:
         return {}
     if not url or not key:
         raise SystemExit("data/sync.json 需要同时填写 url 和 anonKey，或两者都留空")
-    return {"url": url, "anonKey": key}
+    out = {"url": url, "anonKey": key}
+    # 可选能力开关：revisions 需先运行 v0.5 增量 migration；agent 需先部署
+    # Edge Function 并配置 DEEPSEEK_API_KEY。配置缺失时客户端自动回退。
+    for flag in ("revisions", "agent"):
+        if cfg.get(flag) is True:
+            out[flag] = True
+    if cfg.get("agentUrl"):
+        out["agentUrl"] = str(cfg["agentUrl"]).strip()
+    return out
 
 
 def main() -> None:
     data = {key: json.loads(path.read_text(encoding="utf-8")) for key, path in FILES.items()}
     data["generated"] = datetime.date.today().isoformat()
+
+    # 基线指纹：patch v2 会记录 base_version；重新部署导致基线变化时，
+    # 客户端能发现旧调整引用的活动/订单已不存在，而不是静默错位。
+    itinerary = data["itinerary"]
+    base_blob = json.dumps(
+        {"days": itinerary.get("days", []), "bookings": itinerary.get("bookings", []),
+         "hotels": itinerary.get("hotels", [])},
+        ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    )
+    base_hash = hashlib.sha256(base_blob.encode("utf-8")).hexdigest()[:12]
+    version = str(itinerary.get("meta", {}).get("version", "0"))
+    itinerary.setdefault("meta", {})["base_hash"] = base_hash
+    itinerary["meta"]["base_version"] = f"{version}+{base_hash}"
+
     sync_cfg = load_sync()
 
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

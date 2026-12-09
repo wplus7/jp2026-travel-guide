@@ -1,0 +1,432 @@
+{
+  "schema": 1,
+  "note": "旧 dNN-xx id → 稳定 uid；构建后运行时以 uid 为准。",
+  "items": [
+    {
+      "legacyId": "d01-01",
+      "uid": "act_99a410928d0341f7ac2f87b63cb4a356",
+      "date": "2026-12-24",
+      "title": "香港国际机场出发"
+    },
+    {
+      "legacyId": "d01-02",
+      "uid": "act_9ccfd35ee6644b2294b22a7dc01899c7",
+      "date": "2026-12-24",
+      "title": "抵达新千岁机场 CTS"
+    },
+    {
+      "legacyId": "d01-03",
+      "uid": "act_b90b26382a38479ba8808994b7112492",
+      "date": "2026-12-24",
+      "title": "JR 快速 Airport 号 → 小樽築港"
+    },
+    {
+      "legacyId": "d01-04",
+      "uid": "act_413b9726b1e343429a2cde5f7f9d3e5e",
+      "date": "2026-12-24",
+      "title": "出租车 → 朝里川温泉"
+    },
+    {
+      "legacyId": "d01-05",
+      "uid": "act_db226d5081c440e2a60cc8240217c789",
+      "date": "2026-12-24",
+      "title": "入住 おたる宏楽園"
+    },
+    {
+      "legacyId": "d01-06",
+      "uid": "act_4fd2eabaf3864c2d9e1c1af84994210c",
+      "date": "2026-12-24",
+      "title": "晚餐：旅馆会席料理"
+    },
+    {
+      "legacyId": "d01-07",
+      "uid": "act_61441043e3c64faf8333e1fa04bd80ce",
+      "date": "2026-12-24",
+      "title": "（可选）小樽运河夜景"
+    },
+    {
+      "legacyId": "d02-01",
+      "uid": "act_dc9851a10dbd49eb8be8dfd3cfb84e98",
+      "date": "2026-12-25",
+      "title": "旅馆早餐 / 退房前寄存行李"
+    },
+    {
+      "legacyId": "d02-02",
+      "uid": "act_1cc5ca97fc994cdcaf254f7a7ec4ee4f",
+      "date": "2026-12-25",
+      "title": "送迎车 / 出租车 → 小樽站"
+    },
+    {
+      "legacyId": "d02-03",
+      "uid": "act_8c6039186f18472e82cc136be3d47eaf",
+      "date": "2026-12-25",
+      "title": "三角市场 海鲜早餐"
+    },
+    {
+      "legacyId": "d02-04",
+      "uid": "act_344ef712831f430b9053b0463370287a",
+      "date": "2026-12-25",
+      "title": "小樽运河 + 仓库群"
+    },
+    {
+      "legacyId": "d02-05",
+      "uid": "act_5f2bb81cae544bd8b9c27a5e30bcdbf3",
+      "date": "2026-12-25",
+      "title": "堺町通り 逛街 + 午餐"
+    },
+    {
+      "legacyId": "d02-06",
+      "uid": "act_30c5c78d724148df844831a6cded1d77",
+      "date": "2026-12-25",
+      "title": "北一硝子 三号馆"
+    },
+    {
+      "legacyId": "d02-07",
+      "uid": "act_fa6043ac70e74895a2d898b87cada7be",
+      "date": "2026-12-25",
+      "title": "小樽音乐盒堂 本馆"
+    },
+    {
+      "legacyId": "d02-08",
+      "uid": "act_e2a5f22d5b484a73ad1841ad82f87001",
+      "date": "2026-12-25",
+      "title": "LeTAO 本店 / 甜品休息"
+    },
+    {
+      "legacyId": "d02-09",
+      "uid": "act_5c0b4824a9e64c0c8f02a595514f09c9",
+      "date": "2026-12-25",
+      "title": "（可选）天狗山夜景"
+    },
+    {
+      "legacyId": "d02-10",
+      "uid": "act_83a45d6b3a21453fb5b45a27b705269f",
+      "date": "2026-12-25",
+      "title": "晚餐 + 打车回旅馆泡汤"
+    },
+    {
+      "legacyId": "d03-01",
+      "uid": "act_53a334abe831490c8d1b7ead0d17cb17",
+      "date": "2026-12-26",
+      "title": "早餐、退房"
+    },
+    {
+      "legacyId": "d03-02",
+      "uid": "act_d65779218a2d442a9a646ccea5b571e4",
+      "date": "2026-12-26",
+      "title": "出租车 → 小樽築港站"
+    },
+    {
+      "legacyId": "d03-03",
+      "uid": "act_ba3ad724818546a99ee3bebf0426cee5",
+      "date": "2026-12-26",
+      "title": "JR 小樽築港 → 新千岁机场"
+    },
+    {
+      "legacyId": "d03-04",
+      "uid": "act_2cbc06a3f50143a8b72a57fc7ade8fb5",
+      "date": "2026-12-26",
+      "title": "JL502 新千岁 → 羽田"
+    },
+    {
+      "legacyId": "d03-05",
+      "uid": "act_140dafbcc92840a5b44522ceee40183c",
+      "date": "2026-12-26",
+      "title": "羽田机场 → 河口湖"
+    },
+    {
+      "legacyId": "d03-06",
+      "uid": "act_115ad88c7a794130b54045d17c96b571",
+      "date": "2026-12-26",
+      "title": "河口湖站 → 酒店"
+    },
+    {
+      "legacyId": "d03-07",
+      "uid": "act_4caf1520c3b8461bbe427767f6cb8ee9",
+      "date": "2026-12-26",
+      "title": "入住 HAOSTAY 河口湖美術館前"
+    },
+    {
+      "legacyId": "d03-08",
+      "uid": "act_454f6f2168ec443ebb003a8963edafa5",
+      "date": "2026-12-26",
+      "title": "晚餐：ほうとう（馎饦）"
+    },
+    {
+      "legacyId": "d04-01",
+      "uid": "act_eb045a20f7194d0484a204539a746749",
+      "date": "2026-12-27",
+      "title": "酒店早餐"
+    },
+    {
+      "legacyId": "d04-02",
+      "uid": "act_493ed2f9057e4ae58a5f6a2025ccfb8a",
+      "date": "2026-12-27",
+      "title": "河口湖周游巴士 → 大石公园"
+    },
+    {
+      "legacyId": "d04-03",
+      "uid": "act_a94032d7250344aaa18923f882922710",
+      "date": "2026-12-27",
+      "title": "湖畔散步 / 河口湖大桥"
+    },
+    {
+      "legacyId": "d04-04",
+      "uid": "act_e00040b042ff4676a75018e6cd449a4c",
+      "date": "2026-12-27",
+      "title": "午餐：湖畔ほうとう"
+    },
+    {
+      "legacyId": "d04-05",
+      "uid": "act_1366b136f8934957b2740562d4eee410",
+      "date": "2026-12-27",
+      "title": "河口湖音乐盒之森美术馆"
+    },
+    {
+      "legacyId": "d04-06",
+      "uid": "act_bc6445678da44b7d8caf0538184f6aa4",
+      "date": "2026-12-27",
+      "title": "天上山公园 缆车"
+    },
+    {
+      "legacyId": "d04-07",
+      "uid": "act_455808772e5f43dc83a4e4160b2d8362",
+      "date": "2026-12-27",
+      "title": "回酒店泡温泉 / 休息"
+    },
+    {
+      "legacyId": "d04-08",
+      "uid": "act_ebae312a599349aa9590ba874c790f06",
+      "date": "2026-12-27",
+      "title": "晚餐"
+    },
+    {
+      "legacyId": "d05-01",
+      "uid": "act_406c063d82494e61972654f7127236a7",
+      "date": "2026-12-28",
+      "title": "早餐、退房"
+    },
+    {
+      "legacyId": "d05-02",
+      "uid": "act_5ef00f7a227f4d3cb6bcb8f5a4ca55dc",
+      "date": "2026-12-28",
+      "title": "高速巴士 河口湖 → 新宿"
+    },
+    {
+      "legacyId": "d05-03",
+      "uid": "act_979cf3b66ac0411e97b2d33bf852ece1",
+      "date": "2026-12-28",
+      "title": "抵达新宿 / 寄存行李"
+    },
+    {
+      "legacyId": "d05-04",
+      "uid": "act_b9231f0b130e4aae8f2a49150322b507",
+      "date": "2026-12-28",
+      "title": "午餐：新宿思い出横丁 / 拉面"
+    },
+    {
+      "legacyId": "d05-05",
+      "uid": "act_1e3adbb841604c6188ddfbe1870789c2",
+      "date": "2026-12-28",
+      "title": "新宿逛街"
+    },
+    {
+      "legacyId": "d05-06",
+      "uid": "act_ad4447fddb8142e59773aacf2d2c7c5c",
+      "date": "2026-12-28",
+      "title": "入住 VIA INN 新宿"
+    },
+    {
+      "legacyId": "d05-07",
+      "uid": "act_ee3fb02649ff4d2eb542a97f26cabd57",
+      "date": "2026-12-28",
+      "title": "晚餐 + 早点休息"
+    },
+    {
+      "legacyId": "d06-01",
+      "uid": "act_9358d30999834a4f81715140a12e26a9",
+      "date": "2026-12-29",
+      "title": "明治神宫"
+    },
+    {
+      "legacyId": "d06-02",
+      "uid": "act_c34ab4009672445abe30bf41c80d20fd",
+      "date": "2026-12-29",
+      "title": "原宿 竹下通 / 表参道"
+    },
+    {
+      "legacyId": "d06-03",
+      "uid": "act_efbc2ca2fc604b1891fd2c4a506b52fe",
+      "date": "2026-12-29",
+      "title": "涩谷十字路口 + Shibuya Sky"
+    },
+    {
+      "legacyId": "d06-04",
+      "uid": "act_1550bfcf530e432d9d8c354ca0aa9860",
+      "date": "2026-12-29",
+      "title": "新宿御苑（原计划）"
+    },
+    {
+      "legacyId": "d06-05",
+      "uid": "act_2215a205941d4de594b1c5fb5ec3de82",
+      "date": "2026-12-29",
+      "title": "新宿晚餐"
+    },
+    {
+      "legacyId": "d07-01",
+      "uid": "act_136cc1b24ab9449abffb4ba0898ff693",
+      "date": "2026-12-30",
+      "title": "浅草寺 + 仲见世"
+    },
+    {
+      "legacyId": "d07-02",
+      "uid": "act_0dc97672443945b597fafa9608c6d0d7",
+      "date": "2026-12-30",
+      "title": "浅草午餐"
+    },
+    {
+      "legacyId": "d07-03",
+      "uid": "act_5d375b1aa2b34e299d08a62e8d406dc2",
+      "date": "2026-12-30",
+      "title": "上野公园 + 阿美横町"
+    },
+    {
+      "legacyId": "d07-04",
+      "uid": "act_b7418eefd6284d04a9ecce145c1e1971",
+      "date": "2026-12-30",
+      "title": "秋叶原电器街"
+    },
+    {
+      "legacyId": "d07-05",
+      "uid": "act_c7622405abf547c8837121cc96ea6904",
+      "date": "2026-12-30",
+      "title": "晚餐：秋叶原 or 回新宿"
+    },
+    {
+      "legacyId": "d08-01",
+      "uid": "act_14d0bb6145f1468991faa24396e986dc",
+      "date": "2026-12-31",
+      "title": "新宿退房 → 筑地酒店寄存"
+    },
+    {
+      "legacyId": "d08-02",
+      "uid": "act_ec480bce7add4b368f7c30e3fac4c477",
+      "date": "2026-12-31",
+      "title": "筑地场外市场"
+    },
+    {
+      "legacyId": "d08-03",
+      "uid": "act_9d0e704327cd448883e26cd7d206a663",
+      "date": "2026-12-31",
+      "title": "银座"
+    },
+    {
+      "legacyId": "d08-04",
+      "uid": "act_b51db021dece46a798e3f4598f345335",
+      "date": "2026-12-31",
+      "title": "午餐：银座寿司 / 天妇罗"
+    },
+    {
+      "legacyId": "d08-05",
+      "uid": "act_208597038fc848659e7ed2484c16425a",
+      "date": "2026-12-31",
+      "title": "入住 Hotel Ginnan"
+    },
+    {
+      "legacyId": "d08-06",
+      "uid": "act_cce7ac6311df48f389a82e876e8b97ee",
+      "date": "2026-12-31",
+      "title": "跨年晚餐（务必预约）"
+    },
+    {
+      "legacyId": "d08-07",
+      "uid": "act_f7417347301746a08f2488764f4a8e4b",
+      "date": "2026-12-31",
+      "title": "跨年：增上寺 / 明治神宫初诣"
+    },
+    {
+      "legacyId": "d09-01",
+      "uid": "act_24abad1a2f8a40aca1b2d1d805ca2cee",
+      "date": "2027-01-01",
+      "title": "筑地 → 八丁堀 → 舞滨"
+    },
+    {
+      "legacyId": "d09-02",
+      "uid": "act_73c137179e97442fb0748e168b50167e",
+      "date": "2027-01-01",
+      "title": "抵达乐园排队"
+    },
+    {
+      "legacyId": "d09-03",
+      "uid": "act_33429599519247369d730f0cf99f2995",
+      "date": "2027-01-01",
+      "title": "入园（需指定日期票）"
+    },
+    {
+      "legacyId": "d09-04",
+      "uid": "act_a0e609e0ecd344719a6685808e4c9275",
+      "date": "2027-01-01",
+      "title": "乐园游玩"
+    },
+    {
+      "legacyId": "d09-05",
+      "uid": "act_3d7f9ed77c334aadbb76442dec23a6c0",
+      "date": "2027-01-01",
+      "title": "夜间巡游 / 烟花后离园"
+    },
+    {
+      "legacyId": "d10-01",
+      "uid": "act_ac28754bae6749cb8909fd0b290f5eb5",
+      "date": "2027-01-02",
+      "title": "筑地 → 舞滨"
+    },
+    {
+      "legacyId": "d10-02",
+      "uid": "act_b45ded8c7b2c430f8db468db729dcdb4",
+      "date": "2027-01-02",
+      "title": "抵达海洋排队"
+    },
+    {
+      "legacyId": "d10-03",
+      "uid": "act_443759a388ba4d95a7bec952837159ea",
+      "date": "2027-01-02",
+      "title": "梦幻泉乡"
+    },
+    {
+      "legacyId": "d10-04",
+      "uid": "act_04faa47672f14e699139700ab99b3842",
+      "date": "2027-01-02",
+      "title": "翱翔、地心探险、港湾"
+    },
+    {
+      "legacyId": "d10-05",
+      "uid": "act_b77d196f7788463f92a9f176682202ff",
+      "date": "2027-01-02",
+      "title": "离园返回筑地"
+    },
+    {
+      "legacyId": "d11-01",
+      "uid": "act_a777ed601a9340f39a1100e957ae4783",
+      "date": "2027-01-03",
+      "title": "起床、退房"
+    },
+    {
+      "legacyId": "d11-02",
+      "uid": "act_93973d31686f4709be16da7c2a95dcef",
+      "date": "2027-01-03",
+      "title": "出租车 筑地 → 成田机场"
+    },
+    {
+      "legacyId": "d11-03",
+      "uid": "act_5da588e6a5ea4b1796c0409c026c4c8f",
+      "date": "2027-01-03",
+      "title": "抵达成田机场"
+    },
+    {
+      "legacyId": "d11-04",
+      "uid": "act_3ac0048219f34a59afcd24aedc1c4f87",
+      "date": "2027-01-03",
+      "title": "UO857 成田 → 香港"
+    }
+  ]
+}

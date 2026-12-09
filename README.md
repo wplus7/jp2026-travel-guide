@@ -1,6 +1,6 @@
 # 日本行程 2026 · 北海道—富士山—东京
 
-王嘉琪 2026/12/24 – 2027/01/03 的 11 天行程。手机优先、离线可用的单文件网页，含每日安排、地图示意、回头路分析、注意事项、出发清单、两人花销账本（可选的云端同步），以及能临时改行程、带记忆的 AI 行程管家（V3.5 Copilot）。
+王嘉琪 2026/12/24 – 2027/01/03 的 11 天行程。手机优先、离线可用的单文件网页，含每日安排、地图示意、回头路分析、注意事项、出发清单、两人花销账本（可选的云端同步），以及能临时改行程、跨日重规划、带记忆的 AI 行程管家（v0.5 三层架构 + revision CAS）。
 
 ## 30 秒打开
 
@@ -25,23 +25,43 @@
 | 贴士 | 天气穿衣、交通、支付免税、年末年始、迪士尼、温泉、紧急电话等 10 类 |
 | 清单 | 33 项出发清单，勾选自动保存 |
 
-### AI 行程管家（v0.4.0）
+### AI 行程管家（v0.5）
 
-- **对话**：选择「累了 / 冷 / 下雨 / 不想排队 / 想喝酒 / 想吃甜品」，或在输入框自由描述；方案先显示 diff，确认后才写入，可随时撤销。
+- **对话**：选择「累了 / 冷 / 下雨 / 不想排队 / 想喝酒 / 想吃甜品」，或在输入框自由描述；方案先显示按日期分组的 diff，确认后才写入，可随时撤销。
+- **范围**：当天 / 日期区间 / 剩余全程 / 全程；范围外不进入上下文，切换范围会取消未应用预览。
+- **跨日调整**：支持 `move_activity`、`update_transport`、`set_activity_status`、`update_booking_status`；单日最多 12 个操作，整案最多 60 个，任一失败整案不生效。
 - **搜索**：一次搜全部 11 天行程、预订、贴士和记忆；点结果直接跳到对应日期。
-- **本地规则模式**：不配置任何后端也能用，覆盖 6 类高频临时调整。
+- **本地规则模式**：不配置任何后端也能用，覆盖 6 类高频临时调整（只改当天）。
 - **规划台**：把当前行程、预订、待确认和记忆打包成上下文，复制到 DeepSeek 等外部 AI，再把返回的 JSON 粘回来校验、预览、应用；网页里不需要放 API Key。
 - **DeepSeek 模式**：部署 `supabase/functions/agent` 并在 `data/sync.json` 设 `"agent": true` 后启用；Key 只存在 Supabase Secrets。
-- **记忆**：偏好 / 事实 / 硬约束，可启用、停用、删除；随房间同步给另一台手机。
-- **安全边界**：航班、入住、退房、门票、高速巴士等 `locked` 项禁止修改；不存在的 ID、非法时间、超过 12 个操作都会被拒绝。AI 不能直接执行，必须经用户确认。
+- **双人 revision**：`"revisions": true` 并运行 v0.5 SQL 后，调整走服务端 revision CAS；两人同时改同一天时后到者收到版本冲突，不会静默覆盖；撤销写独立 revision，历史可审计。
+- **记忆**：偏好 / 事实 / 硬约束，可启用、停用、删除；支持共享 / 私人、已确认 / 推断、过期时间。私人记忆不同步给另一台手机。
+- **订单与应急**：贴士页显示订单状态（已确认 / 延误 / 取消 / 替代待定等），并提供航班、JR、住宿、证件医疗的应急流程。
+- **安全边界**：航班、入住、退房、门票、高速巴士等 `locked` 项禁止修改；不存在的 ID、非法时间、过期 revision 都会被拒绝。AI 不能直接执行，必须经用户确认。
+
+### 开启 v0.5 revision（双人协作）
+
+在 Supabase SQL Editor 运行 `supabase/migrations/2026-12-09-v0.5-revisions.sql`，然后在 `data/sync.json` 增加：
+
+```json
+{
+  "url": "https://你的项目.supabase.co",
+  "anonKey": "sb_publishable_...",
+  "revisions": true
+}
+```
+
+重新构建部署后，行程调整改走 `trip_commit / trip_revisions / trip_undo`；未开启时继续用旧的 `itinerary_patch`，旧房间不受影响。
+DeepSeek 模式再增加 `"agent": true`，并在 Supabase Secrets 配置 `DEEPSEEK_API_KEY`。完整步骤与需要用户提供的内容见 `docs/v0.5落地说明.md`。
 
 ## 目录
 
 ```
-data/itinerary.json     行程主数据（唯一事实来源）
+data/itinerary.json     行程主数据（唯一事实来源，含稳定 uid / legacyId）
+data/id_mapping.json    旧 dNN-xx → 稳定 act_ ID 映射
 data/places.json        27 个地点经纬度（OSM Nominatim，2 个人工估算）
 data/guide.json         贴士、清单、雨天备选
-data/sync.json          可选：Supabase URL + anon key（留空则本地模式）
+data/sync.json          可选：Supabase URL + anon key + revisions/agent 开关
 scripts/geocode.py      地理编码（缓存到 data/）
 scripts/analyze_route.py 回头路分析 → analysis/
 scripts/build_site.py   注入数据 → web/index.html
@@ -50,13 +70,15 @@ web/index.html          生成物，Netlify 发布目录
 web/_headers            Netlify 响应头（禁止收录）
 netlify.toml            Netlify 发布配置（publish=web）
 supabase/schema.sql     同步用表、RPC、权限、agent_runs（SQL Editor 运行）
+supabase/migrations/2026-12-09-v0.5-revisions.sql  revision 表 + CAS 提交 / 撤销 RPC
 supabase/functions/agent/index.ts  DeepSeek 代理 Edge Function（Key 只在服务端）
+scripts/migrate_stable_ids.py     行程项稳定 ID 迁移（可重复执行）
 scripts/prepare_agent_data.py     把 V3 数据升级为 V3.5 底座（住宿 / ID / bookings）
 scripts/package.py      打包源码 zip 与 website zip → ../交付/
 scripts/test_money.js   账本纯函数单测
 scripts/test_ui.js      hash / 记账 / 删除撤销 / 结算 / 离线回归
 scripts/test_sync.js    双 Chrome profile + mock Supabase 的同步联调（含记忆 / 调整）
-scripts/test_copilot.js CDP 真浏览器：AI 对话、patch 校验、应用撤销、规划台、记忆
+scripts/test_copilot.js CDP 真浏览器：AI 对话、patch 校验、跨日 / 订单 / 范围 / 私人记忆（44 项）
 analysis/route_analysis.md  路线分析报告
 docs/                   需求、对话、决策、同步设置、部署
 ```
@@ -78,7 +100,7 @@ node scripts/test_copilot.js # 需要同一个 8765 预览服务；真浏览器�
 git add -A && git commit -m "feat: ..."
 ```
 
-版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.4.2`）。
+版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.5.0`）。
 
 账本数据存在手机浏览器 `localStorage`（`jp2026.money.v1`）；行程调整在 `jp2026.overlay.v1`，记忆在 `jp2026.memories.v1`，AI 对话在 `jp2026.agent.chat.v1`。未配置同步也能完整使用；配置方法与故障排查见 `docs/同步设置.md`。换手机或清缓存前，先在「花销 → 设置 → 导出 JSON」备份。
 
