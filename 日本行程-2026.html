@@ -2429,11 +2429,16 @@ async function syncNow() {
     saveMoney();
     let revisionError = '';
     if (REVISIONS_ON) {
+      // 迁移本机旧 patch 失败不能阻断拉取：否则对方的新 revision 永远进不来。
       try {
         await migrateLocalPatchesToRevisions();
-        await pullRevisions();
       } catch (e) {
         revisionError = String(e.message || e);
+      }
+      try {
+        await pullRevisions();
+      } catch (e) {
+        revisionError = revisionError ? revisionError + ' / ' + String(e.message || e) : String(e.message || e);
       }
     }
     saveMeta({lastSync: Date.now(), error: revisionError, clockOffset: CLOCK_OFFSET});
@@ -2444,6 +2449,10 @@ async function syncNow() {
     if (REVISIONS_ON) {
       try {
         await migrateLocalPatchesToRevisions();
+      } catch (e2) {
+        msg += ' / 行程迁移：' + String(e2.message || e2);
+      }
+      try {
         await pullRevisions();
       } catch (e2) {
         msg += ' / 行程同步：' + String(e2.message || e2);
