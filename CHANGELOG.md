@@ -9,7 +9,7 @@ Netlify 部署适配 + Supabase 同步配置。
 
 ### 配置
 - `data/sync.json` 填入 Supabase 项目 `sulfmudodvkhafadarcz` 的 URL 与 publishable key（公开设计，已写入页面），构建进入「云端同步已配置」模式。
-- 实测 publishable key 可用于 PostgREST RPC（未建函数时返回 404 而非 401）；仍需用户在 SQL Editor 运行 `supabase/schema.sql`，否则同步会提示函数不存在。
+- 实测 publishable key 可用于 PostgREST RPC；用户在 SQL Editor 运行 `supabase/schema.sql` 成功（Success. No rows returned）后，`trip_sync` 对不存在的房间返回 400 `ROOM_NOT_FOUND`，匿名直读 `trip_rooms` 返回 401。
 - `scripts/test_sync.js` 改为匹配任意 `const SYNC = {...};` 并注入 mock 配置，不再要求空配置占位符。
 
 ### 说明
