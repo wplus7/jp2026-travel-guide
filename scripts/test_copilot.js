@@ -6,7 +6,8 @@ const fs = require('fs');
 const path = require('path');
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const BASE = 'http://127.0.0.1:8765/index.html';
+const BASE = 'http://127.0.0.1:8765/_copilot-test.html';
+const TEST_HTML = path.join(__dirname, '..', 'web', '_copilot-test.html');
 const OUT = path.join(__dirname, '..', 'analysis', 'shots');
 const PORT = 9225;
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -19,6 +20,12 @@ function check(name, ok, extra = '') {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
+  // 测试始终跑本地模式：线上配置可能已开启 revisions / agent，
+  // 真实网络与房间状态不应影响确定性回归。
+  const built = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
+  const syncLine = built.match(/const SYNC = \{[^\n]*\};/);
+  if (!syncLine) throw new Error('built HTML missing const SYNC line');
+  fs.writeFileSync(TEST_HTML, built.replace(syncLine[0], 'const SYNC = {};'));
   const chrome = spawn(CHROME, [
     '--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars',
     `--remote-debugging-port=${PORT}`,
@@ -225,4 +232,5 @@ function check(name, ok, extra = '') {
   if (fail || problems.length) process.exitCode = 1;
   ws.close();
   chrome.kill();
+  try { fs.unlinkSync(TEST_HTML); } catch {}
 })().catch(e => { console.error(e); process.exit(1); });

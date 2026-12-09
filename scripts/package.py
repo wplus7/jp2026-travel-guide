@@ -18,7 +18,7 @@ WEB_ZIP = OUT / "JP2026-旅行攻略-website.zip"
 
 EXCLUDE_DIRS = {".git", "__pycache__", ".netlify", "shots", "netlify-drop"}
 EXCLUDE_PREFIXES = ("cdp-",)
-EXCLUDE_FILES = {"_vw.html", "build.log", "_sync-test.html"}
+EXCLUDE_FILES = {"_vw.html", "build.log", "_sync-test.html", "_copilot-test.html"}
 
 
 def skip(rel: pathlib.PurePath) -> bool:
