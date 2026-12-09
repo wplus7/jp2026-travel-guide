@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.2 — 2026-12-09
+
+修复 iOS 滑动时底部页签随地址栏抖动。
+
+### 修正
+- 页面级 `overflow-x:clip`，避免横向滑动带出橡皮筋；`body` 增加 `overscroll-behavior-y:contain`。
+- 日卡区域 `touch-action:pan-y`，横向手势只交给日期切换逻辑，不再触发浏览器的横向滚动/回弹。
+- 日卡左右滑动切换日期后改为**瞬间**回到页首（原为 smooth 动画），避免地址栏在动画期间收缩导致固定页签跳动。
+- 页签加 `translateZ(0)` / `backface-visibility:hidden` 提升为独立图层，减少重绘抖动。
+- 从主屏幕图标以 standalone 模式打开时没有地址栏，页签不再受其影响；Safari 标签页内仍受 iOS 动态工具栏的系统行为影响。
+
 ## v0.4.1 — 2026-12-09
 
 Netlify 部署适配 + Supabase 同步配置。

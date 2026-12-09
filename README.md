@@ -78,7 +78,7 @@ node scripts/test_copilot.js # 需要同一个 8765 预览服务；真浏览器�
 git add -A && git commit -m "feat: ..."
 ```
 
-版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.4.1`）。
+版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.4.2`）。
 
 账本数据存在手机浏览器 `localStorage`（`jp2026.money.v1`）；行程调整在 `jp2026.overlay.v1`，记忆在 `jp2026.memories.v1`，AI 对话在 `jp2026.agent.chat.v1`。未配置同步也能完整使用；配置方法与故障排查见 `docs/同步设置.md`。换手机或清缓存前，先在「花销 → 设置 → 导出 JSON」备份。
 

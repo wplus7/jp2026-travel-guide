@@ -50,12 +50,13 @@ try{
   --sky-bg:#152A3D; --sky-fg:#E0F0FF; --sky-soft:#101F2D; --sky-text:#A9D4FF;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip}
 body{
   margin:0;background:var(--paper);color:var(--ink);line-height:1.6;
   font-family:var(--font-body);padding-bottom:calc(104px + env(safe-area-inset-bottom));
-  -webkit-font-smoothing:antialiased;
+  -webkit-font-smoothing:antialiased;overflow-x:clip;overscroll-behavior-y:contain;
 }
+#dayView{touch-action:pan-y}
 body.sheet-open{overflow:hidden}
 button{font-family:inherit}
 [hidden]{display:none!important}
@@ -442,6 +443,7 @@ body[data-money-view="settle"] .fab{display:none}
   position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;
   max-width:440px;margin:0 auto;background:var(--card);border:1px solid var(--line);
   border-radius:999px;padding:6px;box-shadow:0 10px 30px rgba(20,18,15,.16);
+  transform:translateZ(0);will-change:transform;backface-visibility:hidden;
 }
 .tabbar-inner{display:grid;grid-template-columns:repeat(5,1fr)}
 .tabbar button{
@@ -2586,7 +2588,7 @@ function initEvents() {
     const i = dx < 0 ? state.day + 1 : state.day - 1;
     if (i >= 0 && i < DAYS.length) {
       renderDay(i);
-      window.scrollTo({top:0, behavior:'smooth'});
+      window.scrollTo(0, 0);
       toast(`DAY ${String(i + 1).padStart(2, '0')} · ${sl(DAYS[i].date)}`);
     }
   }, {passive:true});
