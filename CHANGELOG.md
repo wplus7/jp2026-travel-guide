@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.4 — 2026-12-09
+
+- 按用户要求停止在工作电脑上进行 GitHub / Netlify 上传：移除本地 `origin`、撤销 GitHub CLI 授权并卸载 CLI；远端私有仓库需用户手动删除（`delete_repo` 权限不足）。
+- 部署方式改为本地打包 + 个人设备自助部署；新增 `scripts/package.py`，生成源码包与 website 包到 `../交付/`。
+- 新增 `web/_headers`，Netlify Drop 部署也能返回 `noindex` 响应头。
+- 重写 `docs/部署.md`：Netlify Drop / CLI / 可选 GitHub 三条路径。
+- 未提供任何绕过公司网络监控或合规检查的方法。
+
 ## v0.1.3 — 2026-12-09
 
 - 支持部署到 Netlify：新增 `netlify.toml`（发布 `web/`、`noindex` 头、防 MIME 嗅探），新增 `web/robots.txt` 禁止收录。
