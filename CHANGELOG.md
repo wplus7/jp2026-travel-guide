@@ -12,6 +12,10 @@
 ### 测试
 - 账本 31/31、交互 21/21、双浏览器 mock 同步 14/14、管家真浏览器 44/44。
 
+### 后续兼容修正
+- Edge Function 不再强比对请求 `apikey` 与运行时 `SUPABASE_ANON_KEY`：新版 `sb_publishable_...` key 与旧 anon JWT 可能不同，强比对会误报 401。函数仍以房间码为能力凭证，并保留每房间配额。
+- `docs/同步设置.md` 补充 DeepSeek Key 创建、Dashboard / CLI 两种部署方式、函数验证与常见错误。
+
 ## v0.5.0 — 2026-12-09
 
 全局重规划与双人协作：三层架构、patch v2、revision CAS、订单状态与范围感知。

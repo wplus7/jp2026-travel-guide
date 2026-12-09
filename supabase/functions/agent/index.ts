@@ -23,7 +23,6 @@ const CORS = {
 
 const SB_URL = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
-const ANON = Deno.env.get('SUPABASE_ANON_KEY') || '';
 const DEEPSEEK_KEY = Deno.env.get('DEEPSEEK_API_KEY') || '';
 const MODEL = Deno.env.get('DEEPSEEK_MODEL') || 'deepseek-chat';
 const DAILY_LIMIT = Math.max(1, Number(Deno.env.get('AGENT_DAILY_LIMIT')) || 60);
@@ -257,9 +256,9 @@ Deno.serve(async (req: Request) => {
   if (!SB_URL || !SERVICE) return json({error: '服务端未配置 Supabase 环境变量'}, 500);
   if (!DEEPSEEK_KEY) return json({error: '服务端未配置 DEEPSEEK_API_KEY'}, 500);
 
-  const apikey = req.headers.get('apikey') || '';
-  if (ANON && apikey && apikey !== ANON) return json({error: '无效的 anon key'}, 401);
-
+  // 不在这里强比对 apikey：新版 sb_publishable_ key 与运行时注入的
+  // SUPABASE_ANON_KEY 可能不是同一个值。函数以房间码作为能力凭证，
+  // 且 --no-verify-jwt 下 apikey 本来就不是秘密。
   const clen = Number(req.headers.get('content-length') || 0);
   if (clen > 65536) return json({error: '请求过大'}, 413);
 
