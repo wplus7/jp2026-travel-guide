@@ -222,9 +222,10 @@ async function waitFor(fn, timeout = 8000) {
 (async () => {
   // 注入 mock 配置的临时页面（测试后删除）
   const built = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
-  if (!built.includes('const SYNC = {};')) throw new Error('built HTML missing empty SYNC placeholder');
+  const syncLine = built.match(/const SYNC = \{[^\n]*\};/);
+  if (!syncLine) throw new Error('built HTML missing const SYNC line');
   fs.writeFileSync(SYNC_HTML, built.replace(
-    'const SYNC = {};',
+    syncLine[0],
     'const SYNC = {"url":"http://127.0.0.1:8788","anonKey":"test-anon-key"};'
   ));
 

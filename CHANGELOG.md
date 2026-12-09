@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.4.1 — 2026-12-09
+
+Netlify 部署适配 + Supabase 同步配置。
+
+### 修正
+- Netlify 免费版右下角 “Powered by Netlify” 徽章（`iframe#nl-badge-frame`，约 197×64、最高 z-index）会挡住底部页签和管家发送键；390px 下检测到徽章时，页签上移到 `bottom:84px`，弹层底栏增加 `76px` 底部内边距，控件保持在徽章上方。桌面宽度不受影响。
+
+### 配置
+- `data/sync.json` 填入 Supabase 项目 `sulfmudodvkhafadarcz` 的 URL 与 publishable key（公开设计，已写入页面），构建进入「云端同步已配置」模式。
+- 实测 publishable key 可用于 PostgREST RPC（未建函数时返回 404 而非 401）；仍需用户在 SQL Editor 运行 `supabase/schema.sql`，否则同步会提示函数不存在。
+- `scripts/test_sync.js` 改为匹配任意 `const SYNC = {...};` 并注入 mock 配置，不再要求空配置占位符。
+
+### 说明
+- DeepSeek Edge Function 仍未部署，管家使用本地规则模式。
+
 ## v0.4.0 — 2026-12-09
 
 V3.5 Copilot 底座：手账 V2 视觉、运行时行程调整、AI 管家、记忆与双人同步。

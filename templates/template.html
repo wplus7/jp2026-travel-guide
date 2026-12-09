@@ -729,6 +729,11 @@ body.sheet-open .ai-fab{display:none}
   .ai-fab{left:calc(50vw - 280px + 8px)}
   .sheet.agent{max-width:600px}
 }
+/* Netlify 免费版右下角徽章（iframe#nl-badge-frame）避让，避免挡住页签与发送按钮 */
+@media (max-width:680px){
+  body:has(#nl-badge-frame) .tabbar{bottom:calc(84px + env(safe-area-inset-bottom))}
+  body:has(#nl-badge-frame) .sheet .sheet-foot{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body data-tab="days">
