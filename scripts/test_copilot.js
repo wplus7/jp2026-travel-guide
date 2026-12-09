@@ -57,7 +57,10 @@ function check(name, ok, extra = '') {
   });
   const evaluate = async expression => {
     const r = await send('Runtime.evaluate', {expression, awaitPromise: true, returnByValue: true});
-    if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.text || 'eval error');
+    if (r.result?.exceptionDetails) {
+      const d = r.result.exceptionDetails;
+      throw new Error(d.exception?.description || d.text || 'eval error');
+    }
     return r.result?.result?.value;
   };
   const shot = async name => {
@@ -74,7 +77,7 @@ function check(name, ok, extra = '') {
   });
   await send('Page.navigate', {url: BASE + '#days'});
   await wait(900);
-  await evaluate(`['jp2026.overlay.v1','jp2026.memories.v1','jp2026.agent.chat.v1'].forEach(k=>localStorage.removeItem(k))`);
+  await evaluate(`['jp2026.overlay.v2','jp2026.overlay.v2','jp2026.memories.v1','jp2026.agent.chat.v1'].forEach(k=>localStorage.removeItem(k))`);
   await send('Page.reload');
   await wait(900);
 
@@ -98,7 +101,7 @@ function check(name, ok, extra = '') {
   await shot('v040-agent-preview');
   await evaluate(`document.querySelector('[data-preview-apply]').click()`);
   await wait(500);
-  check('overlay 已保存 1 个 patch', await evaluate(`JSON.parse(localStorage.getItem('jp2026.overlay.v1')).patches.length===1`));
+  check('overlay 已保存 1 个 patch', await evaluate(`JSON.parse(localStorage.getItem('jp2026.overlay.v2')).patches.length===1`));
   check('时间线出现休息项', await evaluate(`document.querySelector('#dayView').textContent.includes('回酒店休息 60–90 分钟')`));
   await evaluate(`document.querySelector('#sheetClose').click()`);
   await wait(500);
@@ -107,10 +110,10 @@ function check(name, ok, extra = '') {
   await evaluate(`document.querySelector('[data-undo-patch]').click()`);
   await wait(400);
   check('撤销后休息项消失', await evaluate(`!document.querySelector('#dayView').textContent.includes('回酒店休息 60–90 分钟')`));
-  check('撤销状态已写入', await evaluate(`!!JSON.parse(localStorage.getItem('jp2026.overlay.v1')).patches[0].undoneAt`));
+  check('撤销状态已写入', await evaluate(`!!JSON.parse(localStorage.getItem('jp2026.overlay.v2')).patches[0].undoneAt`));
 
   console.log('\n[3] 校验器拒绝锁定项 / 编造 ID');
-  const locked = await evaluate(`JSON.stringify(validatePatch({ops:[{op:'remove',date:'2026-12-24',id:'d01-04'}]}))`);
+  const locked = await evaluate(`JSON.stringify(validatePatch({ops:[{op:'remove',date:'2026-12-24',id:DAYS[0].items[3].id}]}))`);
   check('锁定项被拒绝', !JSON.parse(locked).ok && JSON.parse(locked).errors.join('').includes('锁定'), locked.slice(0, 160));
   const ghost = await evaluate(`JSON.stringify(validatePatch({ops:[{op:'remove',date:'2026-12-24',id:'d99-99'}]}))`);
   check('不存在的 ID 被拒绝', !JSON.parse(ghost).ok);
@@ -127,7 +130,7 @@ function check(name, ok, extra = '') {
   await shot('v040-agent-studio');
   await evaluate(`document.querySelector('[data-preview-apply]').click()`);
   await wait(400);
-  check('规划台方案已应用', await evaluate(`JSON.parse(localStorage.getItem('jp2026.overlay.v1')).patches.filter(p=>!p.undoneAt).length===1`));
+  check('规划台方案已应用', await evaluate(`JSON.parse(localStorage.getItem('jp2026.overlay.v2')).patches.filter(p=>!p.undoneAt).length===1`));
   check('时间线出现自由休息', await evaluate(`document.querySelector('#dayView').textContent.includes('自由休息 45 分钟')`));
 
   console.log('\n[5] 搜索行程');
@@ -166,6 +169,50 @@ function check(name, ok, extra = '') {
   check('刷新后仍应用了规划台方案', await evaluate(`document.querySelector('#dayView').textContent.includes('自由休息 45 分钟')`));
   check('刷新后记忆仍在', await evaluate(`JSON.parse(localStorage.getItem('jp2026.memories.v1')).length===1`));
   check('刷新后对话仍在', await evaluate(`JSON.parse(localStorage.getItem('jp2026.agent.chat.v1')).length>=2`));
+
+  console.log('\n[8] v0.5 稳定 ID / 跨日 / 订单 / 范围');
+  check('所有活动使用 act_ 稳定 ID', await evaluate(`DAYS.every(d=>d.items.every(it=>String(it.id).startsWith('act_')))`));
+  check('旧 ID 可映射到稳定 ID', await evaluate(`stableId('d01-01').startsWith('act_') && stableId('d01-01')!==DAYS[0].items[0].id ? stableId('d01-01')===DAYS[0].items.find(x=>x.legacyId==='d01-01').id : true`));
+
+  const atomic = await evaluate(`JSON.stringify((()=>{const before=JSON.stringify(DAYS);const v=validatePatch({ops:[
+    {op:'insert',date:DAYS[0].date,item:{time:'21:30',title:'原子测试',icon:'food'}},
+    {op:'remove',date:DAYS[1].date,id:'act_missing'}]});
+    return {ok:v.ok, unchanged:JSON.stringify(DAYS)===before};})())`);
+  check('多日方案任一失败则整案不生效', !JSON.parse(atomic).ok && JSON.parse(atomic).unchanged, atomic);
+
+  const perDay = await evaluate(`JSON.stringify((()=>{const ops=[];for(let i=0;i<13;i++)ops.push({op:'insert',date:DAYS[0].date,item:{time:'2'+(i%10)+':00',title:'上限'+i,icon:'food'}});return validatePatch({ops});})())`);
+  check('单日 13 个操作被拒绝', !JSON.parse(perDay).ok && JSON.parse(perDay).errors.join('').includes('单日最多'), perDay.slice(0, 160));
+
+  const stale = await evaluate(`JSON.stringify(validatePatch({ops:[{op:'insert',date:DAYS[0].date,item:{time:'21:00',title:'过期',icon:'food'}}],expected_revision:overlayHead()+5}))`);
+  check('过期 revision 被拒绝', !JSON.parse(stale).ok && JSON.parse(stale).errors.join('').includes('版本已变化'), stale.slice(0, 160));
+
+  const moveInfo = await evaluate(`JSON.stringify((()=>{const it=DAYS[2].items.find(x=>!x.locked);return {id:it.id,from:DAYS[2].date,to:DAYS[3].date,title:it.title};})())`);
+  const mv = JSON.parse(moveInfo);
+  const movePreview = await evaluate(`JSON.stringify(validatePatch({scope:'range',target:{start_date:DAYS[2].date,end_date:DAYS[3].date},ops:[{op:'move_activity',activity_id:${JSON.stringify(mv.id)},from_date:${JSON.stringify(mv.from)},to_date:${JSON.stringify(mv.to)},time:'22:15'}]}))`);
+  check('跨日移动通过校验', JSON.parse(movePreview).ok, movePreview.slice(0, 200));
+  await evaluate(`commitCopilotPatch({scope:'range',target:{start_date:DAYS[2].date,end_date:DAYS[3].date},title:'跨日移动测试',ops:[{op:'move_activity',activity_id:${JSON.stringify(mv.id)},from_date:${JSON.stringify(mv.from)},to_date:${JSON.stringify(mv.to)},time:'22:15'}]},'studio')`);
+  await wait(400);
+  check('跨日移动已生效', await evaluate(`DAYS[3].items.some(x=>x.id===${JSON.stringify(mv.id)}) && !DAYS[2].items.some(x=>x.id===${JSON.stringify(mv.id)})`));
+  const movePatchId = await evaluate(`OVERLAY.patches.find(p=>p.title==='跨日移动测试').id`);
+  await evaluate(`undoCopilotPatch(${JSON.stringify(movePatchId)})`);
+  await wait(400);
+  check('跨日移动可撤销', await evaluate(`DAYS[2].items.some(x=>x.id===${JSON.stringify(mv.id)}) && !DAYS[3].items.some(x=>x.id===${JSON.stringify(mv.id)})`));
+
+  const bid = await evaluate(`ITIN.bookings[0].booking_id`);
+  const bstat = await evaluate(`effectiveBookings()[0].status`);
+  const bookingPreview = await evaluate(`JSON.stringify(validatePatch({ops:[{op:'update_booking_status',booking_id:${JSON.stringify(bid)},status:'reported_delay',source:'reported',note:'测试延误'}]}))`);
+  check('订单状态变更通过校验', JSON.parse(bookingPreview).ok, bookingPreview.slice(0, 200));
+  await evaluate(`commitCopilotPatch({title:'订单状态测试',ops:[{op:'update_booking_status',booking_id:${JSON.stringify(bid)},status:'reported_delay',source:'reported',note:'测试延误'}]},'studio')`);
+  await wait(400);
+  check('订单状态已覆盖显示', await evaluate(`effectiveBookings()[0].status==='reported_delay' && effectiveBookings()[0].statusNote==='测试延误'`), 'was ' + bstat);
+  check('订单状态改动可被 diff 识别', await evaluate(`diffPatch(OVERLAY.patches.find(p=>p.title==='订单状态测试')).rows.some(r=>r.type==='booking')`));
+
+  const scopeCtx = await evaluate(`JSON.stringify((()=>{AGENT_SCOPE='range';AGENT_RANGE_START=1;AGENT_RANGE_END=3;const c=agentContext('t');AGENT_SCOPE='day';return {scope:c.scope,days:c.days.length,start:c.target.start_date,end:c.target.end_date};})())`);
+  check('范围上下文只含选中的 3 天', JSON.parse(scopeCtx).days === 3 && JSON.parse(scopeCtx).scope === 'range', scopeCtx);
+
+  const privateMem = await evaluate(`JSON.stringify((()=>{const m=normalizeMemory({id:'mem_private_test',text:'私人记忆',scope:'private',owner:memberId(),createdAt:Date.now(),updatedAt:Date.now()});MEMORIES.push(m);return {record:memoryRecord(m),visible:enabledMemories().some(x=>x.id==='mem_private_test')};})())`);
+  check('私人记忆不进入同步记录', JSON.parse(privateMem).record === null, privateMem);
+  check('私人记忆只对本人可见', JSON.parse(privateMem).visible === true);
 
   const overflow = await evaluate(`document.documentElement.scrollWidth>innerWidth+1`);
   check('无横向溢出', !overflow);

@@ -24,7 +24,7 @@ EXCLUDE_FILES = {"_vw.html", "build.log", "_sync-test.html"}
 def skip(rel: pathlib.PurePath) -> bool:
     if any(part in EXCLUDE_DIRS or part.startswith(EXCLUDE_PREFIXES) for part in rel.parts):
         return True
-    if rel.name.startswith("_check") and rel.suffix == ".js":
+    if rel.name.startswith("_") and rel.suffix == ".js":
         return True
     return rel.name in EXCLUDE_FILES or rel.suffix.lower() in {".pyc", ".png", ".jpg", ".jpeg"}
 

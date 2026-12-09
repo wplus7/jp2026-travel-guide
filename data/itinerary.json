@@ -5,7 +5,7 @@
     "traveler": "王嘉琪",
     "start": "2026-12-24",
     "end": "2027-01-03",
-    "version": "0.4.3",
+    "version": "0.5.0",
     "source": "TravelItinerary.pdf (签证行程单)",
     "updated": "2026-12-09",
     "pending": [
@@ -120,7 +120,9 @@
           "icon": "plane",
           "id": "d01-01",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_99a410928d0341f7ac2f87b63cb4a356",
+          "legacyId": "d01-01"
         },
         {
           "time": "13:00",
@@ -129,7 +131,9 @@
           "icon": "plane",
           "id": "d01-02",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_9ccfd35ee6644b2294b22a7dc01899c7",
+          "legacyId": "d01-02"
         },
         {
           "time": "14:00",
@@ -139,7 +143,9 @@
           "icon": "train",
           "id": "d01-03",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_b90b26382a38479ba8808994b7112492",
+          "legacyId": "d01-03"
         },
         {
           "time": "15:15",
@@ -149,7 +155,9 @@
           "icon": "taxi",
           "id": "d01-04",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_413b9726b1e343429a2cde5f7f9d3e5e",
+          "legacyId": "d01-04"
         },
         {
           "time": "15:45",
@@ -158,7 +166,9 @@
           "icon": "hotel",
           "id": "d01-05",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_db226d5081c440e2a60cc8240217c789",
+          "legacyId": "d01-05"
         },
         {
           "time": "18:30",
@@ -166,7 +176,9 @@
           "desc": "北海道海鲜 + 和牛会席，建议订「一泊二食」套餐，省去雪夜找餐厅。",
           "icon": "food",
           "id": "d01-06",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_4fd2eabaf3864c2d9e1c1af84994210c",
+          "legacyId": "d01-06"
         },
         {
           "time": "20:00",
@@ -175,7 +187,9 @@
           "icon": "camera",
           "id": "d01-07",
           "flex": "optional",
-          "optional": true
+          "optional": true,
+          "uid": "act_61441043e3c64faf8333e1fa04bd80ce",
+          "legacyId": "d01-07"
         }
       ],
       "tips": [
@@ -207,7 +221,9 @@
           "icon": "food",
           "id": "d02-01",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_dc9851a10dbd49eb8be8dfd3cfb84e98",
+          "legacyId": "d02-01"
         },
         {
           "time": "09:00",
@@ -217,7 +233,9 @@
           "icon": "bus",
           "id": "d02-02",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_1cc5ca97fc994cdcaf254f7a7ec4ee4f",
+          "legacyId": "d02-02"
         },
         {
           "time": "09:30",
@@ -225,7 +243,9 @@
           "desc": "小樽站旁，海鲜丼/蟹汤。市场窄小拥挤，早去不用排队。",
           "icon": "food",
           "id": "d02-03",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_8c6039186f18472e82cc136be3d47eaf",
+          "legacyId": "d02-03"
         },
         {
           "time": "10:30",
@@ -233,7 +253,9 @@
           "desc": "白天看石造仓库，可逛运河旁的手作小店。从三角市场步行约 10 分钟。",
           "icon": "camera",
           "id": "d02-04",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_344ef712831f430b9053b0463370287a",
+          "legacyId": "d02-04"
         },
         {
           "time": "11:30",
@@ -241,7 +263,9 @@
           "desc": "小樽最热闹的老街，甜点店密集。午餐推荐若鸡时代（炸鸡）或海鲜食堂。",
           "icon": "shop",
           "id": "d02-05",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_5f2bb81cae544bd8b9c27a5e30bcdbf3",
+          "legacyId": "d02-05"
         },
         {
           "time": "13:00",
@@ -249,7 +273,9 @@
           "desc": "仓库改造的玻璃工艺品店，煤油灯咖啡馆值得进去坐 20 分钟。",
           "icon": "shop",
           "id": "d02-06",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_30c5c78d724148df844831a6cded1d77",
+          "legacyId": "d02-06"
         },
         {
           "time": "14:30",
@@ -257,7 +283,9 @@
           "desc": "门口蒸汽钟每 15 分钟鸣响；二楼可 DIY 音乐盒（约 30–45 分钟）。",
           "icon": "shop",
           "id": "d02-07",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_fa6043ac70e74895a2d898b87cada7be",
+          "legacyId": "d02-07"
         },
         {
           "time": "16:00",
@@ -265,7 +293,9 @@
           "desc": "双层芝士蛋糕 + 热红茶，二楼窗边可看街景。",
           "icon": "food",
           "id": "d02-08",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_e2a5f22d5b484a73ad1841ad82f87001",
+          "legacyId": "d02-08"
         },
         {
           "time": "17:30",
@@ -274,7 +304,9 @@
           "icon": "camera",
           "id": "d02-09",
           "flex": "optional",
-          "optional": true
+          "optional": true,
+          "uid": "act_5c0b4824a9e64c0c8f02a595514f09c9",
+          "legacyId": "d02-09"
         },
         {
           "time": "19:00",
@@ -282,7 +314,9 @@
           "desc": "推荐小樽啤酒仓库或运河旁居酒屋；回朝里川温泉打车约 15 分钟。",
           "icon": "food",
           "id": "d02-10",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_83a45d6b3a21453fb5b45a27b705269f",
+          "legacyId": "d02-10"
         }
       ],
       "tips": [
@@ -312,7 +346,9 @@
           "icon": "hotel",
           "id": "d03-01",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_53a334abe831490c8d1b7ead0d17cb17",
+          "legacyId": "d03-01"
         },
         {
           "time": "07:50",
@@ -322,7 +358,9 @@
           "icon": "taxi",
           "id": "d03-02",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_d65779218a2d442a9a646ccea5b571e4",
+          "legacyId": "d03-02"
         },
         {
           "time": "08:15",
@@ -332,7 +370,9 @@
           "icon": "train",
           "id": "d03-03",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_ba3ad724818546a99ee3bebf0426cee5",
+          "legacyId": "d03-03"
         },
         {
           "time": "10:00",
@@ -340,7 +380,9 @@
           "desc": "行程单未注明起飞时间，请以机票为准；国内线提前 45 分钟到登机口。",
           "icon": "plane",
           "id": "d03-04",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_2cbc06a3f50143a8b72a57fc7ade8fb5",
+          "legacyId": "d03-04"
         },
         {
           "time": "12:30",
@@ -350,7 +392,9 @@
           "icon": "bus",
           "id": "d03-05",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_140dafbcc92840a5b44522ceee40183c",
+          "legacyId": "d03-05"
         },
         {
           "time": "16:00",
@@ -358,7 +402,9 @@
           "desc": "打车约 10 分钟（¥1,500 左右）或酒店接驳。",
           "icon": "taxi",
           "id": "d03-06",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_115ad88c7a794130b54045d17c96b571",
+          "legacyId": "d03-06"
         },
         {
           "time": "17:00",
@@ -367,7 +413,9 @@
           "icon": "hotel",
           "id": "d03-07",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_4caf1520c3b8461bbe427767f6cb8ee9",
+          "legacyId": "d03-07"
         },
         {
           "time": "18:30",
@@ -375,7 +423,9 @@
           "desc": "山梨乡土料理，味噌南瓜宽面，冬天暖身。推荐「小作」「不動」。",
           "icon": "food",
           "id": "d03-08",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_454f6f2168ec443ebb003a8963edafa5",
+          "legacyId": "d03-08"
         }
       ],
       "tips": [
@@ -404,7 +454,9 @@
           "desc": "确认当天富士山能见度，可看酒店窗景或富士山 live camera。",
           "icon": "food",
           "id": "d04-01",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_eb045a20f7194d0484a204539a746749",
+          "legacyId": "d04-01"
         },
         {
           "time": "09:00",
@@ -413,7 +465,9 @@
           "transit": "河口湖周游巴士 红线",
           "icon": "bus",
           "id": "d04-02",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_493ed2f9057e4ae58a5f6a2025ccfb8a",
+          "legacyId": "d04-02"
         },
         {
           "time": "10:30",
@@ -421,7 +475,9 @@
           "desc": "沿湖北岸走一段，风小的时候湖面如镜。",
           "icon": "camera",
           "id": "d04-03",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_a94032d7250344aaa18923f882922710",
+          "legacyId": "d04-03"
         },
         {
           "time": "12:00",
@@ -429,7 +485,9 @@
           "desc": "大石公园附近选择少，可回河口湖站周边吃。",
           "icon": "food",
           "id": "d04-04",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_e00040b042ff4676a75018e6cd449a4c",
+          "legacyId": "d04-04"
         },
         {
           "time": "13:30",
@@ -437,7 +495,9 @@
           "desc": "欧式庭园 + 自动演奏乐器。逛 1.5 小时后去缆车，顺路不用折返。",
           "icon": "camera",
           "id": "d04-05",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_1366b136f8934957b2740562d4eee410",
+          "legacyId": "d04-05"
         },
         {
           "time": "15:30",
@@ -445,7 +505,9 @@
           "desc": "3 分钟到山顶，正面看富士山与河口湖。15:30 上山正好赶上 16:40 日落，排队约 30–60 分钟。",
           "icon": "camera",
           "id": "d04-06",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_bc6445678da44b7d8caf0538184f6aa4",
+          "legacyId": "d04-06"
         },
         {
           "time": "17:30",
@@ -453,7 +515,9 @@
           "desc": "HAOSTAY 有富士山景浴场，日落前后视野最佳。",
           "icon": "onsen",
           "id": "d04-07",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_455808772e5f43dc83a4e4160b2d8362",
+          "legacyId": "d04-07"
         },
         {
           "time": "19:00",
@@ -461,7 +525,9 @@
           "desc": "酒店周边餐厅少，可在河口湖站前解决或便利店补给。",
           "icon": "food",
           "id": "d04-08",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_ebae312a599349aa9590ba874c790f06",
+          "legacyId": "d04-08"
         }
       ],
       "tips": [
@@ -489,7 +555,9 @@
           "icon": "hotel",
           "id": "d05-01",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_406c063d82494e61972654f7127236a7",
+          "legacyId": "d05-01"
         },
         {
           "time": "10:00",
@@ -499,7 +567,9 @@
           "icon": "bus",
           "id": "d05-02",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_5ef00f7a227f4d3cb6bcb8f5a4ca55dc",
+          "legacyId": "d05-02"
         },
         {
           "time": "12:00",
@@ -507,7 +577,9 @@
           "desc": "酒店 15:00 才能入住，可先寄存。Busta 到 VIA INN 步行约 8 分钟。",
           "icon": "hotel",
           "id": "d05-03",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_979cf3b66ac0411e97b2d33bf852ece1",
+          "legacyId": "d05-03"
         },
         {
           "time": "12:30",
@@ -515,7 +587,9 @@
           "desc": "思い出横丁烧鸟氛围好；或一兰、Afuri 柚子盐拉面。",
           "icon": "food",
           "id": "d05-04",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_b9231f0b130e4aae8f2a49150322b507",
+          "legacyId": "d05-04"
         },
         {
           "time": "14:00",
@@ -523,7 +597,9 @@
           "desc": "伊势丹、LUMINE、歌舞伎町；都厅展望室免费（南展望室开放至 17:30 左右）。",
           "icon": "shop",
           "id": "d05-05",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_1e3adbb841604c6188ddfbe1870789c2",
+          "legacyId": "d05-05"
         },
         {
           "time": "17:00",
@@ -532,7 +608,9 @@
           "icon": "hotel",
           "id": "d05-06",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_ad4447fddb8142e59773aacf2d2c7c5c",
+          "legacyId": "d05-06"
         },
         {
           "time": "18:30",
@@ -540,7 +618,9 @@
           "desc": "接下来 5 晚都住这里，可把大件行李整理好。",
           "icon": "food",
           "id": "d05-07",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_ee3fb02649ff4d2eb542a97f26cabd57",
+          "legacyId": "d05-07"
         }
       ],
       "tips": [
@@ -569,7 +649,9 @@
           "desc": "都内最神圣的森林，参道很长。12 月底仍有余叶，清晨人少。",
           "icon": "temple",
           "id": "d06-01",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_9358d30999834a4f81715140a12e26a9",
+          "legacyId": "d06-01"
         },
         {
           "time": "11:00",
@@ -577,7 +659,9 @@
           "desc": "可丽饼、古着、表参道建筑巡礼。午餐在表参道或涩谷。",
           "icon": "shop",
           "id": "d06-02",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_c34ab4009672445abe30bf41c80d20fd",
+          "legacyId": "d06-02"
         },
         {
           "time": "13:30",
@@ -585,7 +669,9 @@
           "desc": "Shibuya Sky 需提前订日落时段（16:00 左右），冬季日落约 16:40。",
           "icon": "camera",
           "id": "d06-03",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_efbc2ca2fc604b1891fd2c4a506b52fe",
+          "legacyId": "d06-03"
         },
         {
           "time": "16:30",
@@ -593,7 +679,9 @@
           "desc": "⚠️ 12/29–1/3 年末年始休园，且周一休园。此点建议改为代代木公园或直接回新宿。",
           "icon": "warning",
           "id": "d06-04",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_1550bfcf530e432d9d8c354ca0aa9860",
+          "legacyId": "d06-04"
         },
         {
           "time": "18:00",
@@ -601,7 +689,9 @@
           "desc": "推荐思出横丁、烧肉或百货地下美食。",
           "icon": "food",
           "id": "d06-05",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_2215a205941d4de594b1c5fb5ec3de82",
+          "legacyId": "d06-05"
         }
       ],
       "tips": [
@@ -630,7 +720,9 @@
           "desc": "雷门、五重塔、仲见世小吃。9 点前到可拍到空街。",
           "icon": "temple",
           "id": "d07-01",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_136cc1b24ab9449abffb4ba0898ff693",
+          "legacyId": "d07-01"
         },
         {
           "time": "11:30",
@@ -638,7 +730,9 @@
           "desc": "天妇罗（大黑家）、鳗鱼饭、或今半寿喜烧。",
           "icon": "food",
           "id": "d07-02",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_0dc97672443945b597fafa9608c6d0d7",
+          "legacyId": "d07-02"
         },
         {
           "time": "13:00",
@@ -646,7 +740,9 @@
           "desc": "⚠️ 东京国立博物馆 12/26–12/31 休馆（2027/1/1 12:00 起开馆）；其他馆年末安排各异，公园本身可逛。阿美横适合买零食伴手礼。",
           "icon": "warning",
           "id": "d07-03",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_5d375b1aa2b34e299d08a62e8d406dc2",
+          "legacyId": "d07-03"
         },
         {
           "time": "15:30",
@@ -654,7 +750,9 @@
           "desc": "友都八喜、扭蛋会馆、动漫周边。大件电器可退税，注意电压。",
           "icon": "shop",
           "id": "d07-04",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_b7418eefd6284d04a9ecce145c1e1971",
+          "legacyId": "d07-04"
         },
         {
           "time": "18:00",
@@ -662,7 +760,9 @@
           "desc": "秋叶原居酒屋多；也可回新宿吃。",
           "icon": "food",
           "id": "d07-05",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_c7622405abf547c8837121cc96ea6904",
+          "legacyId": "d07-05"
         }
       ],
       "tips": [
@@ -692,7 +792,9 @@
           "transit": "地铁",
           "id": "d08-01",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_14d0bb6145f1468991faa24396e986dc",
+          "legacyId": "d08-01"
         },
         {
           "time": "08:00",
@@ -700,7 +802,9 @@
           "desc": "年末最后一天，市场极其拥挤，8 点前到。玉子烧、海胆、金枪鱼丼。",
           "icon": "food",
           "id": "d08-02",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_ec480bce7add4b368f7c30e3fac4c477",
+          "legacyId": "d08-02"
         },
         {
           "time": "10:30",
@@ -708,7 +812,9 @@
           "desc": "百货 1/1 休息，12/31 多营业至 18:00。银座三越、GINZA SIX。",
           "icon": "shop",
           "id": "d08-03",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_9d0e704327cd448883e26cd7d206a663",
+          "legacyId": "d08-03"
         },
         {
           "time": "13:00",
@@ -716,7 +822,9 @@
           "desc": "年末名店需预约；也可去百货餐厅层。",
           "icon": "food",
           "id": "d08-04",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_b51db021dece46a798e3f4598f345335",
+          "legacyId": "d08-04"
         },
         {
           "time": "15:00",
@@ -725,7 +833,9 @@
           "icon": "hotel",
           "id": "d08-05",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_208597038fc848659e7ed2484c16425a",
+          "legacyId": "d08-05"
         },
         {
           "time": "19:00",
@@ -733,7 +843,9 @@
           "desc": "12/31 很多餐厅歇业，提前订好。",
           "icon": "food",
           "id": "d08-06",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_cce7ac6311df48f389a82e876e8b97ee",
+          "legacyId": "d08-06"
         },
         {
           "time": "22:30",
@@ -741,7 +853,9 @@
           "desc": "增上寺可看东京塔；明治神宫 0 点后初诣人潮极大，做好排队准备。",
           "icon": "temple",
           "id": "d08-07",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_f7417347301746a08f2488764f4a8e4b",
+          "legacyId": "d08-07"
         }
       ],
       "tips": [
@@ -769,7 +883,9 @@
           "icon": "train",
           "transit": "地铁 + JR",
           "id": "d09-01",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_24abad1a2f8a40aca1b2d1d805ca2cee",
+          "legacyId": "d09-01"
         },
         {
           "time": "07:45",
@@ -778,7 +894,9 @@
           "icon": "ticket",
           "id": "d09-02",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_73c137179e97442fb0748e168b50167e",
+          "legacyId": "d09-02"
         },
         {
           "time": "08:30",
@@ -787,7 +905,9 @@
           "icon": "ticket",
           "id": "d09-03",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_33429599519247369d730f0cf99f2995",
+          "legacyId": "d09-03"
         },
         {
           "time": "全天",
@@ -795,7 +915,9 @@
           "desc": "建议顺序：美女与野兽 → 飞溅山 → 太空山 → 巡游。午餐错峰 14:00。",
           "icon": "camera",
           "id": "d09-04",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_a0e609e0ecd344719a6685808e4c9275",
+          "legacyId": "d09-04"
         },
         {
           "time": "20:30",
@@ -803,7 +925,9 @@
           "desc": "离园高峰在闭园前 30 分钟，可提前或延后 20 分钟走。",
           "icon": "camera",
           "id": "d09-05",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_3d7f9ed77c334aadbb76442dec23a6c0",
+          "legacyId": "d09-05"
         }
       ],
       "tips": [
@@ -831,7 +955,9 @@
           "icon": "train",
           "transit": "地铁 + JR",
           "id": "d10-01",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_ac28754bae6749cb8909fd0b290f5eb5",
+          "legacyId": "d10-01"
         },
         {
           "time": "07:30",
@@ -840,7 +966,9 @@
           "icon": "ticket",
           "id": "d10-02",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_b45ded8c7b2c430f8db468db729dcdb4",
+          "legacyId": "d10-02"
         },
         {
           "time": "开园后",
@@ -848,7 +976,9 @@
           "desc": "优先冰雪奇缘、乐佩公主；查看 DPA 及排队时间。",
           "icon": "ticket",
           "id": "d10-03",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_443759a388ba4d95a7bec952837159ea",
+          "legacyId": "d10-03"
         },
         {
           "time": "下午",
@@ -856,7 +986,9 @@
           "desc": "按实际开放与等待时间灵活调整。",
           "icon": "camera",
           "id": "d10-04",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_04faa47672f14e699139700ab99b3842",
+          "legacyId": "d10-04"
         },
         {
           "time": "19:30",
@@ -865,7 +997,9 @@
           "icon": "train",
           "transit": "JR + 地铁",
           "id": "d10-05",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_b77d196f7788463f92a9f176682202ff",
+          "legacyId": "d10-05"
         }
       ],
       "tips": [
@@ -892,7 +1026,9 @@
           "icon": "warning",
           "id": "d11-01",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_a777ed601a9340f39a1100e957ae4783",
+          "legacyId": "d11-01"
         },
         {
           "time": "04:45",
@@ -902,7 +1038,9 @@
           "icon": "taxi",
           "id": "d11-02",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_93973d31686f4709be16da7c2a95dcef",
+          "legacyId": "d11-02"
         },
         {
           "time": "06:00",
@@ -911,7 +1049,9 @@
           "icon": "plane",
           "id": "d11-03",
           "flex": "fixed",
-          "locked": true
+          "locked": true,
+          "uid": "act_5da588e6a5ea4b1796c0409c026c4c8f",
+          "legacyId": "d11-03"
         },
         {
           "time": "08:15",
@@ -919,7 +1059,9 @@
           "desc": "结束行程。",
           "icon": "plane",
           "id": "d11-04",
-          "flex": "flexible"
+          "flex": "flexible",
+          "uid": "act_3ac0048219f34a59afcd24aedc1c4f87",
+          "legacyId": "d11-04"
         }
       ],
       "tips": [
@@ -939,7 +1081,8 @@
       "end": "13:00",
       "status": "confirmed",
       "locked": true,
-      "source": "行程单"
+      "source": "行程单",
+      "booking_id": "flight-hb2882"
     },
     {
       "id": "flight-jl502",
@@ -950,7 +1093,8 @@
       "end": "待确认",
       "status": "pending",
       "locked": true,
-      "source": "行程单未写时间"
+      "source": "行程单未写时间",
+      "booking_id": "flight-jl502"
     },
     {
       "id": "flight-uo857",
@@ -961,7 +1105,8 @@
       "end": "—",
       "status": "confirmed",
       "locked": true,
-      "source": "行程单"
+      "source": "行程单",
+      "booking_id": "flight-uo857"
     },
     {
       "id": "hotel-otaru",
@@ -971,7 +1116,8 @@
       "endDate": "2026-12-26",
       "status": "confirmed",
       "locked": true,
-      "source": "酒店确认单"
+      "source": "酒店确认单",
+      "booking_id": "hotel-otaru"
     },
     {
       "id": "hotel-haostay",
@@ -981,7 +1127,8 @@
       "endDate": "2026-12-28",
       "status": "confirmed",
       "locked": true,
-      "source": "酒店确认单"
+      "source": "酒店确认单",
+      "booking_id": "hotel-haostay"
     },
     {
       "id": "hotel-via-inn",
@@ -991,7 +1138,8 @@
       "endDate": "2026-12-31",
       "status": "confirmed",
       "locked": true,
-      "source": "酒店确认单"
+      "source": "酒店确认单",
+      "booking_id": "hotel-via-inn"
     },
     {
       "id": "hotel-ginnan",
@@ -1001,7 +1149,8 @@
       "endDate": "2027-01-03",
       "status": "planned",
       "locked": true,
-      "source": "待确认改住筑地"
+      "source": "待确认改住筑地",
+      "booking_id": "hotel-ginnan"
     },
     {
       "id": "bus-kawaguchiko",
@@ -1012,7 +1161,8 @@
       "end": "12:00",
       "status": "pending",
       "locked": true,
-      "source": "待确认预约"
+      "source": "待确认预约",
+      "booking_id": "bus-kawaguchiko"
     },
     {
       "id": "disney-land",
@@ -1021,7 +1171,8 @@
       "date": "2027-01-01",
       "status": "pending",
       "locked": true,
-      "source": "待确认指定日期票"
+      "source": "待确认指定日期票",
+      "booking_id": "disney-land"
     },
     {
       "id": "disney-sea",
@@ -1030,7 +1181,8 @@
       "date": "2027-01-02",
       "status": "pending",
       "locked": true,
-      "source": "待确认指定日期票"
+      "source": "待确认指定日期票",
+      "booking_id": "disney-sea"
     }
   ]
 }

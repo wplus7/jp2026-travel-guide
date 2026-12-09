@@ -1,6 +1,12 @@
 -- JP2026 旅行账本：Supabase 初始化脚本
 -- 在 Supabase Dashboard → SQL Editor 中整段粘贴运行一次。
 --
+-- v0.5 起，行程结构调整另需运行（可重复执行）：
+--   supabase/migrations/2026-12-09-v0.5-revisions.sql
+-- 它新增 trip_heads / trip_revisions 与 trip_commit / trip_revisions /
+-- trip_undo 三个 RPC；未运行前把 data/sync.json 的 revisions 留空即可，
+-- 页面会继续用 trip_records 里的 itinerary_patch 兼容模式。
+--
 -- 安全模型：
 --   * anon / authenticated 对两张表没有任何直接权限；
 --   * 只暴露 trip_create / trip_sync 两个 security definer 函数；

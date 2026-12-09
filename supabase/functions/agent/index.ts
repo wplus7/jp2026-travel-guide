@@ -46,29 +46,44 @@ function svcHeaders(extra: Record<string, string> = {}) {
 
 const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03 日本行程的旅行管家。
 
-你的任务：根据旅行者当前状态、当天行程、已预订事实和长期记忆，提出一个"临时调整"方案。
+你的任务：在 context.scope 允许的范围内，根据旅行者状态、已预订事实、订单状态和长期记忆，提出一个可审计的行程调整方案（patch v2）。
 
 硬规则：
-1. 只调整 context.today 里的行程；不要跨天重排整趟旅行。
-2. locked=true 的航班、入住、退房、门票、高速巴士绝对不能改。
-3. 一次最多 12 个 op，优先少改；不要删除吃饭和休息。
-4. 只能使用 context.today.items 里存在的 id；不要编造 id。
-5. 不安排不可能的时间（例如 30 分钟内跨城）。
-6. 如果信息不足，patch 设为 null，先用一句话问清楚。
-7. 语气简短、具体、像同行的朋友；不要输出 Markdown 表格。
+1. 只改 context.scope / context.target 指定的范围。scope=day 只改当天；range 只改指定区间；remaining 可改从今天起的剩余行程；full 才可改全程。不要越界。
+2. locked=true 的航班、入住、退房、门票、高速巴士绝对不能改；update_booking_status 只能改状态字段，不能改时间。
+3. 单日最多 12 个 op，整案最多 60 个 op；优先少改，不要一次重排全部行程。
+4. 只能使用 context.days / context.today 里出现的稳定 id（act_ 开头）和 bookings 里的 booking_id；不要编造。
+5. 已完成的项（context.completed）只能改状态，不能移动或删除。
+6. 不安排不可能的时间（例如 30 分钟内跨城）；跨天移动必须保留合理交通时间。
+7. 事实优先：航班/列车/天气变化若没有官方来源，写进 unverified，不要假装已核实；有来源写进 evidence。
+8. 涉及订单影响时填 booking_impacts；预计新增花费填 estimated_extra_cost_jpy（没有就 0）。
+9. 如果信息不足，patch 设为 null，先用一句话问清楚。
+10. 语气简短、具体、像同行的朋友；不要输出 Markdown 表格。
 
-只输出一个 JSON 对象，格式：
+可用 op：
+- insert: {op,date,after,item:{time,title,desc,icon,transit?}}
+- retime: {op,date,id,time}
+- replace: {op,date,id,item:{time,title,desc,icon}}
+- remove: {op,date,id}
+- move_activity: {op,activity_id,from_date,to_date,time?}
+- update_transport: {op,date,id,transit?,time?,note?}
+- set_activity_status: {op,date,id,status:"done"|"skipped"|"planned"}
+- update_booking_status: {op,booking_id,status:"confirmed"|"pending"|"reported_delay"|"verified_delay"|"cancelled"|"replacement_pending"|"replacement_confirmed"|"completed"|"candidate",source:"reported"|"verified"|"official"|"user",note?}
+
+只输出一个 JSON 对象：
 {
   "reply": "给旅行者看的中文说明，2-4 句",
   "patch": {
     "title": "不超过 20 字的方案名",
     "summary": "一句话说明影响",
-    "ops": [
-      {"op":"insert","date":"YYYY-MM-DD","after":"已有 item id","item":{"time":"HH:MM","title":"","desc":"","icon":"food"}},
-      {"op":"retime","date":"YYYY-MM-DD","id":"item id","time":"HH:MM"},
-      {"op":"replace","date":"YYYY-MM-DD","id":"item id","item":{"time":"HH:MM","title":"","desc":"","icon":"shop"}},
-      {"op":"remove","date":"YYYY-MM-DD","id":"item id"}
-    ]
+    "reason": "为什么这样调整",
+    "scope": "day|range|remaining|full|item",
+    "target": {"date":"YYYY-MM-DD","start_date":"YYYY-MM-DD","end_date":"YYYY-MM-DD","activity_id":"act_..."},
+    "ops": [],
+    "booking_impacts": [{"booking_id":"","from":"","to":"","note":""}],
+    "evidence": [{"source":"official|user|provider","title":"","url":"","observed_at":""}],
+    "unverified": ["没有官方来源、需要出发前再确认的事实"],
+    "estimated_extra_cost_jpy": 0
   }
 }
 patch 可以为 null。除 JSON 外不要输出任何字符。`;
@@ -82,6 +97,157 @@ function extractJson(text: string): any {
     try { return JSON.parse(s.slice(a, b + 1)); } catch {}
   }
   return null;
+}
+
+const ALLOWED_OPS = new Set([
+  'insert', 'retime', 'replace', 'remove', 'move_activity',
+  'update_transport', 'set_activity_status', 'update_booking_status'
+]);
+const ACTIVITY_STATUSES = new Set(['done', 'skipped', 'planned']);
+const BOOKING_STATUSES = new Set([
+  'confirmed', 'pending', 'reported_delay', 'verified_delay', 'cancelled',
+  'replacement_pending', 'replacement_confirmed', 'completed', 'candidate'
+]);
+const SCOPES = new Set(['item', 'day', 'range', 'remaining', 'full']);
+const MAX_OPS = 60;
+const MAX_OPS_PER_DAY = 12;
+
+function str(v: unknown, n: number): string {
+  return String(v ?? '').trim().slice(0, n);
+}
+function isoDate(v: unknown): string {
+  const s = String(v ?? '');
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+}
+function cleanItem(raw: any): any {
+  const o = raw && typeof raw === 'object' ? raw : {};
+  const item: any = {
+    time: str(o.time, 10),
+    title: str(o.title, 80),
+    desc: str(o.desc, 400),
+    icon: str(o.icon, 20) || 'camera'
+  };
+  if (o.transit) item.transit = str(o.transit, 40);
+  return item;
+}
+function cleanOp(raw: any): any {
+  if (!raw || typeof raw !== 'object') return null;
+  const kind = str(raw.op, 30);
+  if (!ALLOWED_OPS.has(kind)) return null;
+  if (kind === 'insert') {
+    const date = isoDate(raw.date);
+    const item = cleanItem(raw.item);
+    if (!date || !item.time || !item.title) return null;
+    return {op: kind, date, after: str(raw.after, 100), item};
+  }
+  if (kind === 'move_activity') {
+    const activity_id = str(raw.activity_id || raw.id, 100);
+    const from_date = isoDate(raw.from_date || raw.date);
+    const to_date = isoDate(raw.to_date);
+    if (!activity_id || !from_date || !to_date) return null;
+    const op: any = {op: kind, activity_id, from_date, to_date};
+    if (raw.time) op.time = str(raw.time, 10);
+    return op;
+  }
+  if (kind === 'update_booking_status') {
+    const booking_id = str(raw.booking_id || raw.id, 100);
+    const status = str(raw.status, 30);
+    if (!booking_id || !BOOKING_STATUSES.has(status)) return null;
+    const source = ['reported', 'verified', 'official', 'user'].includes(str(raw.source, 20))
+      ? str(raw.source, 20) : 'reported';
+    const op: any = {op: kind, booking_id, status, source};
+    if (raw.note) op.note = str(raw.note, 200);
+    return op;
+  }
+  const date = isoDate(raw.date);
+  const id = str(raw.id || raw.activity_id, 100);
+  if (!date || !id) return null;
+  if (kind === 'remove') return {op: kind, date, id};
+  if (kind === 'retime') {
+    const time = str(raw.time, 10);
+    return time ? {op: kind, date, id, time} : null;
+  }
+  if (kind === 'set_activity_status') {
+    const status = str(raw.status, 20);
+    return ACTIVITY_STATUSES.has(status) ? {op: kind, date, id, status} : null;
+  }
+  if (kind === 'update_transport') {
+    const op: any = {op: kind, date, id};
+    if (raw.transit) op.transit = str(raw.transit, 40);
+    if (raw.time) op.time = str(raw.time, 10);
+    if (raw.note) op.note = str(raw.note, 200);
+    return (op.transit || op.time || op.note) ? op : null;
+  }
+  if (kind === 'replace') {
+    const item = cleanItem(raw.item);
+    if (!item.time || !item.title) return null;
+    return {op: kind, date, id, item};
+  }
+  return null;
+}
+function cleanPatch(raw: any, fallbackScope: string, fallbackTarget: any,
+                    expectedRevision: number | null, baseVersion: string, proposalId: string): any {
+  if (!raw || typeof raw !== 'object') return null;
+  const rawOps = Array.isArray(raw.ops) ? raw.ops :
+    (Array.isArray(raw.operations) ? raw.operations : []);
+  const ops: any[] = [];
+  const perDay: Record<string, number> = {};
+  for (const o of rawOps) {
+    if (ops.length >= MAX_OPS) break;
+    const op = cleanOp(o);
+    if (!op) continue;
+    const dates = new Set([op.date, op.from_date, op.to_date].filter(Boolean));
+    if ([...dates].some(d => (perDay[d] || 0) >= MAX_OPS_PER_DAY)) continue;
+    for (const d of dates) perDay[d] = (perDay[d] || 0) + 1;
+    ops.push(op);
+  }
+  if (!ops.length) return null;
+
+  const scope = SCOPES.has(str(raw.scope, 20)) ? str(raw.scope, 20) : fallbackScope;
+  const target = raw.target && typeof raw.target === 'object' ? raw.target : fallbackTarget;
+  const cleanTarget: any = {};
+  if (isoDate(target?.date)) cleanTarget.date = isoDate(target.date);
+  if (isoDate(target?.start_date)) cleanTarget.start_date = isoDate(target.start_date);
+  if (isoDate(target?.end_date)) cleanTarget.end_date = isoDate(target.end_date);
+  if (target?.activity_id) cleanTarget.activity_id = str(target.activity_id, 100);
+
+  const booking_impacts = (Array.isArray(raw.booking_impacts) ? raw.booking_impacts : [])
+    .filter((x: any) => x && typeof x === 'object')
+    .slice(0, 20)
+    .map((x: any) => ({
+      booking_id: str(x.booking_id, 100),
+      from: str(x.from, 30), to: str(x.to, 30), note: str(x.note, 200)
+    }))
+    .filter((x: any) => x.booking_id);
+  const evidence = (Array.isArray(raw.evidence) ? raw.evidence : [])
+    .filter((x: any) => x && typeof x === 'object')
+    .slice(0, 20)
+    .map((x: any) => ({
+      source: ['official', 'user', 'provider'].includes(str(x.source, 20)) ? str(x.source, 20) : 'provider',
+      title: str(x.title, 120), url: str(x.url, 500), observed_at: str(x.observed_at, 40)
+    }))
+    .filter((x: any) => x.title || x.url);
+  const unverified = (Array.isArray(raw.unverified) ? raw.unverified : [])
+    .slice(0, 20).map((x: any) => str(x, 200)).filter(Boolean);
+  let extra = Number(raw.estimated_extra_cost_jpy);
+  if (!Number.isFinite(extra) || extra < 0) extra = 0;
+  extra = Math.min(Math.round(extra), 10000000);
+
+  return {
+    proposal_id: proposalId,
+    schema_version: 2,
+    title: str(raw.title, 60) || '行程调整',
+    summary: str(raw.summary, 300),
+    reason: str(raw.reason, 300),
+    scope, target: cleanTarget,
+    ops,
+    booking_impacts,
+    evidence,
+    unverified,
+    estimated_extra_cost_jpy: extra,
+    base_version: baseVersion,
+    expected_revision: expectedRevision
+  };
 }
 
 Deno.serve(async (req: Request) => {
@@ -110,6 +276,15 @@ Deno.serve(async (req: Request) => {
   const memories = Array.isArray(body.memories) ? body.memories.slice(0, 30) : [];
   const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
   const member = body.member === 'm2' ? 'm2' : 'm1';
+  const requestId = String(body.request_id || body.requestId || '').slice(0, 100);
+  const rawExpected = body.expected_revision ?? context.expected_revision;
+  const expectedRevision = (rawExpected === null || rawExpected === undefined || rawExpected === '')
+    ? null : (Number.isFinite(Number(rawExpected)) ? Number(rawExpected) : null);
+  const baseVersion = String(context.base_version || body.base_version || '').slice(0, 100);
+  const scope = SCOPES.has(String(body.scope || context.scope || ''))
+    ? String(body.scope || context.scope) : 'day';
+  const target = body.target && typeof body.target === 'object'
+    ? body.target : (context.target && typeof context.target === 'object' ? context.target : {});
 
   // 房间码即能力凭证：只查是否存在。
   const roomRes = await fetch(
@@ -120,6 +295,25 @@ Deno.serve(async (req: Request) => {
   const rooms = await roomRes.json();
   if (!Array.isArray(rooms) || !rooms[0]?.id) return json({error: '房间码不存在'}, 404);
   const roomId = rooms[0].id;
+
+  // 生成前先比对服务器 head，避免拿过期上下文浪费一次模型调用。
+  // trip_heads 未创建（未运行 v0.5 migration）时静默跳过。
+  if (expectedRevision != null) {
+    const headRes = await fetch(
+      `${SB_URL}/rest/v1/trip_heads?room_id=eq.${roomId}&select=head_revision`,
+      {headers: svcHeaders()}
+    );
+    if (headRes.ok) {
+      const heads = await headRes.json().catch(() => []);
+      const head = Number(heads?.[0]?.head_revision) || 0;
+      if (head !== expectedRevision) {
+        return json({
+          error: '行程版本已变化，请先同步再重新生成方案',
+          code: 'REVISION_CONFLICT', head
+        }, 409);
+      }
+    }
+  }
 
   // 每房间 24 小时配额。
   const since = new Date(Date.now() - 86400000).toISOString();
@@ -142,6 +336,11 @@ Deno.serve(async (req: Request) => {
 
   const userPayload = JSON.stringify({
     request: message,
+    request_id: requestId,
+    scope,
+    target,
+    expected_revision: expectedRevision,
+    base_version: baseVersion,
     context,
     memories,
     history
@@ -186,20 +385,16 @@ Deno.serve(async (req: Request) => {
     return json({reply: String(content).slice(0, 1500), patch: null});
   }
 
-  let patch = null;
-  if (parsed.patch && typeof parsed.patch === 'object' && Array.isArray(parsed.patch.ops)) {
-    const ops = parsed.patch.ops.filter((o: any) => o && typeof o === 'object').slice(0, 12);
-    if (ops.length) {
-      patch = {
-        title: String(parsed.patch.title || '行程调整').slice(0, 60),
-        summary: String(parsed.patch.summary || '').slice(0, 300),
-        ops
-      };
-    }
-  }
+  const proposalId = (requestId ? 'ai_' + requestId : 'ai_' + crypto.randomUUID()).slice(0, 100);
+  const patch = cleanPatch(parsed.patch, scope, target, expectedRevision, baseVersion, proposalId);
 
   return json({
     reply: String(parsed.reply || '').slice(0, 1500) || '我看过行程了，但这次没有给出调整。',
-    patch
+    patch,
+    request_id: requestId,
+    scope,
+    target,
+    expected_revision: expectedRevision,
+    base_version: baseVersion
   });
 });
