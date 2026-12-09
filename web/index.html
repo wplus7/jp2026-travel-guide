@@ -3691,9 +3691,13 @@ async function callAgentAPI(text, requestId) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 28000);
   try {
+    const headers = {'Content-Type':'application/json', 'apikey':SYNC.anonKey};
+    // sb_publishable_... 不是 JWT，放进 Authorization 会被网关判为无效 JWT；
+    // 只有旧版 eyJ... anon JWT 才同时发 Bearer。
+    if (String(SYNC.anonKey || '').startsWith('eyJ')) headers.Authorization = 'Bearer ' + SYNC.anonKey;
     const res = await fetch(agentEndpoint(), {
       method:'POST', signal:ctrl.signal,
-      headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + SYNC.anonKey, 'apikey':SYNC.anonKey},
+      headers,
       body: JSON.stringify({
         roomCode: MONEY.roomCode || '',
         member: memberId(),

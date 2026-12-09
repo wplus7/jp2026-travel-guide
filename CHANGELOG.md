@@ -10,6 +10,7 @@
 - Edge Function 支持自定义 `AGENT_DB_KEY`（优先级最高），并在启动日志打印 key 来源与 `sb_secret_` / `eyJ` / `sb_publish` 前缀，不打印 key 本体。
 - legacy `service_role` JWT 同时发送 `Authorization: Bearer`，新版 `sb_secret_` 仍只放 `apikey`。
 - 授权后函数对假房间码返回 `404 房间码不存在`；`data/sync.json` 已开启 `"agent": true` 并重新构建，网页管家切换到云端 DeepSeek 模式（失败仍自动回退本地规则）。
+- 网页调用函数时不再给 `sb_publishable_...` 加 `Authorization: Bearer`（非 JWT 会被网关拒绝），只发 `apikey`；旧版 `eyJ...` anon JWT 保持原行为。
 
 ## v0.5.1 — 2026-12-09
 
