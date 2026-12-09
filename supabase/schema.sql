@@ -61,6 +61,13 @@ revoke all on table public.trip_rooms from anon, authenticated;
 revoke all on table public.trip_records from anon, authenticated;
 revoke all on table public.agent_runs from anon, authenticated;
 
+-- Edge Function 用 service_role 直连 PostgREST。部分项目不会自动给
+-- service_role 授 public 表权限，缺 grant 时查询会返回 403。
+grant usage on schema public to service_role;
+grant select, insert, update, delete
+  on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
 -- 3. 旧版本函数先删掉，避免 PostgREST 重载歧义 --------------------------
 drop function if exists public.trip_create(text);
 drop function if exists public.trip_create(text, jsonb);

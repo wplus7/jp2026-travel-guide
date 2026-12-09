@@ -24,17 +24,31 @@ const CORS = {
 const SB_URL = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
 
 // Supabase 新项目可能只注入 sb_secret_...（非 JWT）。优先读
-// SUPABASE_SECRET_KEYS（JSON），再回退旧的 SUPABASE_SERVICE_ROLE_KEY。
+// SUPABASE_SECRET_KEYS（JSON），再回退单值 SUPABASE_SECRET_KEY 和旧的
+// SUPABASE_SERVICE_ROLE_KEY。日志只打印前缀与类型，不打印 key 本体。
 function pickServiceKey(): string {
+  // 自定义 secret 优先级最高：某些项目不自动注入可用的 secret key，
+  // 可在 Dashboard → Edge Functions → Secrets 手动设 AGENT_DB_KEY。
+  const custom = Deno.env.get('AGENT_DB_KEY') || '';
+  if (custom) return custom;
   const raw = Deno.env.get('SUPABASE_SECRET_KEYS') || '';
   try {
     const obj = JSON.parse(raw);
     const first = obj?.default || Object.values(obj || {})[0];
     if (typeof first === 'string' && first) return first;
-  } catch { /* 旧项目没有这个 JSON，走下面的 legacy key */ }
-  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+  } catch { /* 旧项目没有这个 JSON，走下面的单值 / legacy key */ }
+  return Deno.env.get('SUPABASE_SECRET_KEY') ||
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 }
 const SERVICE = pickServiceKey();
+console.log('agent key source', {
+  hasCustom: !!Deno.env.get('AGENT_DB_KEY'),
+  hasSecretKeysJson: !!Deno.env.get('SUPABASE_SECRET_KEYS'),
+  hasSecretKey: !!Deno.env.get('SUPABASE_SECRET_KEY'),
+  hasLegacy: !!Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
+  prefix: SERVICE.slice(0, 10),
+  isLegacyJwt: SERVICE.startsWith('eyJ')
+});
 const DEEPSEEK_KEY = Deno.env.get('DEEPSEEK_API_KEY') || '';
 const MODEL = Deno.env.get('DEEPSEEK_MODEL') || 'deepseek-chat';
 const DAILY_LIMIT = Math.max(1, Number(Deno.env.get('AGENT_DAILY_LIMIT')) || 60);
@@ -47,13 +61,15 @@ function json(body: unknown, status = 200) {
 }
 
 function svcHeaders(extra: Record<string, string> = {}) {
-  // sb_secret_... 不是 JWT，不能放进 Authorization: Bearer；
-  // PostgREST 只认 apikey 头即可，legacy service_role 也一样。
-  return {
+  // sb_secret_... 不是 JWT，只能放 apikey 头；旧 service_role JWT 同时放
+  // Authorization，确保 PostgREST 以 service_role 身份执行。
+  const h: Record<string, string> = {
     apikey: SERVICE,
     'Content-Type': 'application/json',
     ...extra
   };
+  if (SERVICE.startsWith('eyJ')) h.Authorization = 'Bearer ' + SERVICE;
+  return h;
 }
 
 const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03 日本行程的旅行管家。

@@ -10,6 +10,7 @@ web/_vw.html
 web/_sync-test.html
 web/_copilot-test.html
 .netlify/
+supabase/.temp/
 netlify-drop/
 netlify-site.zip
 *.zip

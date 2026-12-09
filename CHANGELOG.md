@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-10 — Edge Function 403 修正（服务端，不改网页）
+
+修正 Edge Function 直连 PostgREST 的 403。
+
+### 修正
+- 新增 `supabase/migrations/2026-12-10-agent-service-role-grants.sql`：显式给 `service_role` 授予 public schema / 表 / 序列权限。部分项目不会自动授予，缺表权限时 Postgres 先于 RLS 返回 403，即使使用 `sb_secret_` 也会失败。
+- `schema.sql` 同步加入 service_role 授权，新项目一次跑完即可。
+- Edge Function 支持自定义 `AGENT_DB_KEY`（优先级最高），并在启动日志打印 key 来源与 `sb_secret_` / `eyJ` / `sb_publish` 前缀，不打印 key 本体。
+- legacy `service_role` JWT 同时发送 `Authorization: Bearer`，新版 `sb_secret_` 仍只放 `apikey`。
+
 ## v0.5.1 — 2026-12-09
 
 修正 revision 模式开启后旧本地 patch 迁移的 CAS 基准。
