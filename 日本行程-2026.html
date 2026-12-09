@@ -3688,6 +3688,9 @@ function localAgentReply(text) {
   return {text:`给你一版「${patch.title}」，${scopeNote}。确认后才写入，随时可撤销。`, patch};
 }
 async function callAgentAPI(text, requestId) {
+  if (!MONEY.roomCode) {
+    throw new Error('云端管家需要房间码：请先在「花销 → 设置」创建或加入共享账本');
+  }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 28000);
   try {
@@ -3712,7 +3715,11 @@ async function callAgentAPI(text, requestId) {
         history: CHAT.slice(-8).map(m => ({role:m.role, text:String(m.text).slice(0, 500)}))
       })
     });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (!res.ok) {
+      let detail = '';
+      try { const j = await res.json(); detail = j.error || j.message || ''; } catch {}
+      throw new Error('HTTP ' + res.status + (detail ? ' · ' + detail : ''));
+    }
     const data = await res.json();
     if (data.error) throw new Error(data.error);
     if (!data.reply) throw new Error('空回复');
