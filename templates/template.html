@@ -5703,6 +5703,35 @@ function initCopilot() {
   });
 }
 
+/* ---------------- update check ---------------- */
+// 手机常把页面留在后台好几天，旧版本不会有新功能（比如记账确认卡）。
+// version.json 与 index.html 一起部署，no-store 拉取，只做提示不自动刷新。
+let UPDATE_NOTIFIED = false, UPDATE_CHECKED_AT = 0;
+function versionParts(v) {
+  return String(v || '').split(/[.+-]/).slice(0, 3).map(x => parseInt(x, 10) || 0);
+}
+function versionNewer(a, b) {
+  const x = versionParts(a), y = versionParts(b);
+  for (let i = 0; i < 3; i++) {
+    if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  }
+  return false;
+}
+async function checkForUpdate() {
+  if (Date.now() - UPDATE_CHECKED_AT < 5 * 60 * 1000) return;
+  UPDATE_CHECKED_AT = Date.now();
+  try {
+    const res = await fetch('version.json?_=' + Date.now(), {cache:'no-store'});
+    if (!res.ok) return;
+    const info = await res.json();
+    const remote = String(info && info.version || '');
+    const local = String(ITIN.meta && ITIN.meta.version || '');
+    if (!remote || !local || !versionNewer(remote, local) || UPDATE_NOTIFIED) return;
+    UPDATE_NOTIFIED = true;
+    toast(`页面有新版本 ${remote}，刷新后生效`, '刷新', () => location.reload(), 60000);
+  } catch (e) { /* file:// 或离线时忽略 */ }
+}
+
 /* ---------------- boot ---------------- */
 document.body.dataset.tab = 'days';
 MONEY = loadMoney();
@@ -5727,6 +5756,10 @@ window.addEventListener('hashchange', () => {
   if (h && h.tab !== state.tab) setTab(h.tab, Object.assign({noHash:true}, h));
   else if (h && h.tab === 'route' && h.routeView !== state.routeView) setRouteView(h.routeView);
   else if (h && h.tab === 'money' && h.moneyView !== state.moneyView) { setMoneyView(h.moneyView); renderMoney(); }
+});
+checkForUpdate();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkForUpdate();
 });
 </script>
 </body>

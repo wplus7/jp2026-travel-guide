@@ -94,6 +94,15 @@ def main() -> None:
             raise SystemExit(f"{name} 占位符替换失败")
     OUT.write_text(html, encoding="utf-8")
     FRIENDLY.write_text(html, encoding="utf-8")  # 方便直接发到手机的中文文件名副本
+    # 页面每次打开都会 no-store 拉取这个小文件；发现线上版本更新时提示刷新，
+    # 避免手机一直停在旧页面（旧页面没有账本上下文 / 记账确认卡）。
+    version_info = {
+        "version": version,
+        "built": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+    }
+    (OUT.parent / "version.json").write_text(
+        json.dumps(version_info, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
 
     kb = OUT.stat().st_size / 1024
     mode = "云端同步已配置" if sync_cfg else "本地账本模式（未配置同步）"

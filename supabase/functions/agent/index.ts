@@ -928,6 +928,13 @@ Deno.serve(async (req: Request) => {
   if (!message) return json({error: '消息为空'}, 400);
 
   const context = cleanContext(body.context);
+  // v0.6.5 之前的页面不会发送 context.ledger，也没有记账确认卡。
+  // 能走到这里说明房间码有效，房间是共享的；不能因为旧页面没带 ledger
+  // 就让模型误报“当前是本机账本”。
+  const ledgerSent = !!(body.context && typeof body.context === 'object'
+    && body.context.ledger && typeof body.context.ledger === 'object');
+  const staleClient = !ledgerSent;
+  if (staleClient) context.ledger.shared = true;
   const memories = Array.isArray(body.memories) ? body.memories.slice(0, 30) : [];
   const history = Array.isArray(body.history)
     ? body.history.slice(-8).map((h: any) => ({
@@ -1127,6 +1134,11 @@ Deno.serve(async (req: Request) => {
         (shared ? '确认后会写入共享账本并排队同步给对方。' : '确认后只写入本机账本；当前还没有加入共享账本，对方看不到。');
     } else if (/(已经?|已)(记好|记入|记账|写入|同步)/.test(before)) {
       reply += '\n\n**记账状态：没有写入**。我这次没有识别出完整金额，请直接告诉我金额和付款人。';
+    }
+    if (staleClient) {
+      reply += '\n\n**页面版本提示**：你当前打开的还是旧版页面（没有发送账本成员，也没有记账确认卡）。' +
+        '请关闭页面后重新打开，或下拉刷新到 **v0.6.5**，再说一次「记账」，才能核对并确认。';
+      warnings.push('页面是旧版，未发送账本上下文；请刷新到 v0.6.5 后再记账');
     }
   }
 
