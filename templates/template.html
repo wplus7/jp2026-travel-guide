@@ -12,6 +12,7 @@
 <script>
 try{
   var t=localStorage.getItem('jp2026.theme');
+  try{ t=JSON.parse(t); }catch(e){}
   document.documentElement.dataset.theme=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 }catch(e){}
 </script>
@@ -1456,7 +1457,16 @@ function toast(msg, actionLabel, fn, ms = 1800) {
 }
 
 /* ---------------- theme ---------------- */
-function themePref() { return safeGet(THEME_KEY, 'auto') || 'auto'; }
+function themePref() {
+  // 注意：setThemePref 存的是原始字符串 'light' / 'dark'，这里不能用
+  // safeGet（它按 JSON.parse 解析，会把 'light' 抛错后回退成 auto）。
+  try {
+    let raw = localStorage.getItem(THEME_KEY);
+    if (raw == null) return 'auto';
+    try { raw = JSON.parse(raw); } catch (e) { /* 旧版本存的裸字符串 */ }
+    return raw === 'light' || raw === 'dark' ? raw : 'auto';
+  } catch (e) { return 'auto'; }
+}
 function applyTheme(pref) {
   const p = pref || 'auto';
   const actual = p === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p;
@@ -1541,11 +1551,17 @@ function mapSearchUrl(q) {
 }
 function placeMapUrl(id) {
   const p = id ? PLACES[id] : null;
-  return p ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}` : '';
+  if (!p) return '';
+  // 用「名称 + 地址」搜索，Google 会返回地点卡片；直接传经纬度只会落一个
+  // 没有店名/电话的图钉，和用户自己搜名字看到的结果不一样。
+  return mapSearchUrl([p.name, p.addr || p.display_name].filter(Boolean).join(' '))
+    || `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
 }
 function hotelMapUrl(hotel) {
   if (!hotel) return '';
-  return placeMapUrl(hotel.id) || mapSearchUrl([hotel.name, hotel.addr].filter(Boolean).join(' '));
+  // 酒店优先用确认单上的名称与地址，避免同名分店落错；没有地址再回退到地点库。
+  return mapSearchUrl([hotel.name, hotel.addr].filter(Boolean).join(' '))
+    || placeMapUrl(hotel.id);
 }
 function bookingStatus(b) {
   const label = BOOKING_STATUS_TEXT[b.status] || b.status || '未知';
