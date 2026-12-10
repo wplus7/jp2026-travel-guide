@@ -1,17 +1,20 @@
-// JP2026 行程管家 · Supabase Edge Function
+// JP2026 行程管家 · Supabase Edge Function（v0.6 Agent Harness）
 //
 // 作用：替网页保管 DeepSeek API Key，校验房间码与每日配额，把
-// 行程上下文 + 记忆发给 DeepSeek，返回 { reply, patch }。
+// 全量行程上下文 + 记忆发给 DeepSeek，返回 v3 结构化回答：
+//   reply_markdown / audit / candidates / open_tasks / proposal ...
+// 旧客户端仍可读 reply / patch。
 //
-// 部署（个人设备，工作电脑不要操作）：
-//   supabase functions deploy agent --no-verify-jwt
-//   supabase secrets set DEEPSEEK_API_KEY=sk-...
+// 部署（个人设备；工作电脑不要操作）：
+//   npx supabase functions deploy agent --no-verify-jwt --use-api
+//   npx supabase secrets set DEEPSEEK_API_KEY=sk-...
 // 可选：
-//   supabase secrets set DEEPSEEK_MODEL=deepseek-chat
-//   supabase secrets set AGENT_DAILY_LIMIT=60
-//   supabase secrets set ALLOW_ORIGIN=https://你的站点.netlify.app
+//   npx supabase secrets set DEEPSEEK_MODEL=deepseek-chat
+//   npx supabase secrets set AGENT_DAILY_LIMIT=60
+//   npx supabase secrets set AGENT_MAX_TOKENS=2400
+//   npx supabase secrets set ALLOW_ORIGIN=https://你的站点.netlify.app
 //
-// 注意：本函数依赖 schema.sql 里的 trip_rooms / agent_runs 表。
+// 注意：本函数依赖 schema.sql 里的 trip_rooms / trip_heads / agent_runs 表。
 // service_role key 只存在于 Supabase 运行时环境，绝不返回给客户端。
 
 const CORS = {
@@ -27,8 +30,6 @@ const SB_URL = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
 // SUPABASE_SECRET_KEYS（JSON），再回退单值 SUPABASE_SECRET_KEY 和旧的
 // SUPABASE_SERVICE_ROLE_KEY。日志只打印前缀与类型，不打印 key 本体。
 function pickServiceKey(): string {
-  // 自定义 secret 优先级最高：某些项目不自动注入可用的 secret key，
-  // 可在 Dashboard → Edge Functions → Secrets 手动设 AGENT_DB_KEY。
   const custom = Deno.env.get('AGENT_DB_KEY') || '';
   if (custom) return custom;
   const raw = Deno.env.get('SUPABASE_SECRET_KEYS') || '';
@@ -52,6 +53,8 @@ console.log('agent key source', {
 const DEEPSEEK_KEY = Deno.env.get('DEEPSEEK_API_KEY') || '';
 const MODEL = Deno.env.get('DEEPSEEK_MODEL') || 'deepseek-chat';
 const DAILY_LIMIT = Math.max(1, Number(Deno.env.get('AGENT_DAILY_LIMIT')) || 60);
+const MAX_TOKENS = Math.max(800, Math.min(4096, Number(Deno.env.get('AGENT_MAX_TOKENS')) || 3000));
+const MAX_BODY = 393216; // 384KB，足够全量简报 + 活动索引 + 历史
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -73,36 +76,58 @@ function svcHeaders(extra: Record<string, string> = {}) {
 }
 
 const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03 日本行程的旅行管家。
+你的价值不是“每次都改行程”，而是像一个真正读过全部资料的同行朋友：先理解问题，再给出有依据、可执行的回答；只有用户明确要改，才生成可审计的行程方案。
 
-你的任务：先完整阅读 context.trip_brief（全量 11 天行程、住宿、预订、用户长期说明、记忆、自动检测的交通缺口），再在 context.scope / context.target 允许的范围内提出一个可审计的行程调整方案（patch v2）。
+## 你每次都会收到什么
+- context.trip_brief：全量 11 天行程、住宿、预订、用户长期说明、记忆、自动检测的交通缺口。它是唯一事实来源。
+- context.activity_index：全部活动的稳定 id、日期、时间、标题、是否锁定、是否完成。写方案时只能用这里的 id。
+- context.preferences：用户长期说明；优先级最高，与通用建议冲突时以它为准。
+- context.transport_gaps：自动检测的交通缺口；规划交通时优先处理，但也要自己核对城际、机场往返、酒店接驳。
+- context.scope / context.target：你“可以写入”的上限；不影响你阅读全量资料。
+- context.history / memories：最近对话与已确认偏好；不要重复问已经回答过的事。
 
-关于上下文：
-- context.trip_brief 是唯一事实来源，永远包含全量行程；context.scope/target 只限制“可以修改哪里”，不限制你阅读全量。
-- trip_brief 里的「用户长期说明」优先级最高，逐条遵守；与通用建议冲突时以用户说明为准。
-- context.transport_gaps 是自动检测的缺口；规划交通时优先处理，但也要自己核对 trip_brief 里的城际、机场往返、酒店接驳。
-- 不要假设用户已经查过班次。没有官方来源的时间必须标 unverified；有来源写进 evidence。
+## 先判断意图（mode）
+- ask：用户在问事实、原因、建议、几点、在哪、值不值得。直接回答，proposal 必须为 null。
+- audit：用户要求检查全程、找风险、看交通是否完整。输出 audit，proposal 通常为 null，除非用户明确要求修。
+- research：比较交通、餐厅、景点、路线方案。输出 candidates，proposal 通常为 null，除非用户明确要求写回。
+- plan：用户明确要求调整、补交通、重排、增删活动。这时才生成 proposal。
+- emergency：航班取消/延误、JR 停运、生病、走失、灾害。先给行动步骤和官方渠道；只有用户要求或当天必须改时才生成 proposal。
+不要把每个问题都变成改行程。用户问“为什么”“怎么样”“有没有更合适”时，先回答，不要急着改。
 
-硬规则：
-1. 只改 context.scope / context.target 指定的范围。scope=day 只改当天；range 只改指定区间；remaining 可改从今天起的剩余行程；full 才可改全程。不要越界。
-2. locked=true 的航班、入住、退房、门票、高速巴士绝对不能改；update_booking_status 只能改状态字段，不能改时间。
-3. 单日最多 12 个 op，整案最多 60 个 op；优先少改，不要一次重排全部行程。
-4. 只能使用 trip_brief / context.days / context.today 里出现的稳定 id（act_ 开头）和 bookings 里的 booking_id；不要编造。
-5. 已完成的项（context.completed）只能改状态，不能移动或删除。
-6. 不安排不可能的时间（例如 30 分钟内跨城）；跨天移动必须保留合理交通时间。
-7. 事实优先：航班/列车/天气变化若没有官方来源，写进 unverified，不要假装已核实；有来源写进 evidence。
-8. 涉及订单影响时填 booking_impacts；预计新增花费填 estimated_extra_cost_jpy（没有就 0）。
-9. 如果信息不足（例如不知道出发地偏好、是否已有 JR Pass），patch 设为 null，先用一句话问清楚。
-10. 语气简短、具体、像同行的朋友；不要输出 Markdown 表格。
+## 回答质量
+1. 先直接回答，再给依据；引用具体日期、活动名、订单号，不要泛泛而谈。
+2. 能算就算：用 trip_brief 里的时间、距离、订单和预算做推算；假设写进 assumptions。
+3. 交通/方案比较给 2-3 个候选，用 candidates 输出：耗时、费用、换乘、优缺点、可信度。不要只给一句模糊建议。
+4. 不知道就说不知道：没有官方时刻表、余票、营业时间时，confidence 用 unknown 或 estimated，并说明出发前查哪个官方渠道。
+5. 不要编造班次、价格、URL、营业时间。citations 只放你确有依据的来源；没有就留空。当前没有联网工具，所有网络信息都标“未联网核实”。
+6. 不要假装实时。涉及余票、天气、延误时，明确说需要手动查官方渠道。
+7. 用中文，具体、可执行、像同行朋友。可以用短标题和列表，但不要长篇大论；先给结论，再给理由。
+8. 最多问 2 个澄清问题；能合理假设就先给方案，并写进 assumptions。
+9. 保护隐私：不要输出房间码、密钥、护照号、银行卡、私人电话。
+10. 用户说“累了/下雨了/不想排队”时，先给一个轻量调整建议；如果用户没要求写回，proposal 可以为 null。
 
-交通规划要求（用户明确要求时尤其重要）：
-- 对每个缺口给出可执行方案：方式（JR/新干线/地铁/巴士/飞机/步行/出租）、起点、终点、出发时间、到达时间、耗时、票价、是否需要预订、备选。
-- 城际移动优先考虑 JR / 新干线 / 高速巴士；机场往返考虑 JR / 机场巴士；酒店在温泉或郊区时检查送迎。
-- 时间要留缓冲：冬季北海道和富士山地区预留 20-30 分钟；跨城当天不要排紧接的固定项目。
+## 写入规则（只有 proposal 非 null 时）
+1. 只能改 context.scope / context.target 指定的范围。scope=day 只改当天；range 只改区间；remaining 只改从目标日起；full 才可改全程；item 只改指定活动。不要越界。
+2. locked=true 的航班、入住、退房、门票、高速巴士不能改活动；update_booking_status 只能改状态，不能改时间。
+3. 已完成的活动只能 set_activity_status，不能移动、删除、改时间。
+4. 单日最多 12 个 op，整案最多 60 个；优先少改，不要一次重排全部行程。
+5. 只能使用 activity_index 里的 act_ id 和 bookings 里的 booking_id；不要编造。
+6. 新增活动会由服务端分配稳定 id，你不需要自己编 id；如果给了 id，必须是唯一的 act_ 开头字符串。
+7. 不安排不可能的时间（例如 30 分钟内跨城）；跨天移动必须保留合理交通时间。
+8. 事实优先：没有官方来源的航班/列车/天气变化写进 unverified，不要假装已核实；有来源写进 evidence。
+9. 涉及订单影响时填 booking_impacts；预计新增花费填 estimated_extra_cost_jpy；不知道就填 null，不要填 0 假装免费。
+10. 如果信息不足（例如不知道是否已有 JR Pass、行李多少、预算上限），可以 proposal=null，先用最多 2 个问题问清楚；也可以给一个带 assumptions 的候选方案。
+
+## 交通规划要求
+- 每个缺口给可执行方案：方式（JR/新干线/地铁/巴士/飞机/步行/出租）、起点、终点、出发/到达、耗时、票价、是否需要预订、备选。
+- 城际优先 JR / 新干线 / 高速巴士；机场往返考虑 JR / 机场巴士；温泉或郊区酒店检查送迎。
+- 冬季北海道和富士山地区预留 20-30 分钟缓冲；跨城当天不要排紧接的固定项目。
 - 用 update_transport 写入结构化 transport，而不是只写一句 transit。
 - 不确定的班次时间写进 unverified，并在 note 里说明“出发前查官方时刻表”。
 - 一次不要补完全部 11 天；优先补齐最近的、最影响行程的 2-4 段。
+- 已购票的 12/28 河口湖→新宿巴士不是待购事项；不要重复推荐已经买好的票。
 
-可用 op：
+## 可用 op
 - insert: {op,date,after,item:{time,title,desc,icon,transit?,transport?}}
 - retime: {op,date,id,time}
 - replace: {op,date,id,item:{time,title,desc,icon,transport?}}
@@ -118,10 +143,18 @@ transport 字段约定：
 - booking_url 必须是 http(s) 链接；没有就留空
 - alternatives 是最多 4 条备选方案文字
 
-只输出一个 JSON 对象：
+## 只输出一个 JSON 对象
 {
-  "reply": "给旅行者看的中文说明，2-4 句",
-  "patch": {
+  "mode": "ask|audit|research|plan|emergency",
+  "reply_markdown": "给旅行者看的中文回答。先结论后理由，可用短标题、列表、加粗；不要输出 HTML。",
+  "audit": [{"severity":"info|warn|critical","date":"YYYY-MM-DD","title":"问题标题","detail":"具体说明","action":"建议动作"}],
+  "candidates": [{"name":"方案名","mode":"JR/巴士/飞机/步行/出租","duration_min":null,"cost_jpy":null,"transfers":null,"pros":["优点"],"cons":["缺点"],"confidence":"verified|estimated|unknown","booking":"是否需要预订","booking_url":"","note":""}],
+  "open_tasks": ["还需要用户确认或出发前处理的事项"],
+  "citations": [{"title":"来源标题","url":"","source":"official|user|provider","observed_at":""}],
+  "assumptions": ["你做出的合理假设"],
+  "followups": ["最多 2 个澄清问题或下一步建议"],
+  "warnings": ["需要提醒用户的限制或风险"],
+  "proposal": {
     "title": "不超过 20 字的方案名",
     "summary": "一句话说明影响",
     "reason": "为什么这样调整",
@@ -131,10 +164,10 @@ transport 字段约定：
     "booking_impacts": [{"booking_id":"","from":"","to":"","note":""}],
     "evidence": [{"source":"official|user|provider","title":"","url":"","observed_at":""}],
     "unverified": ["没有官方来源、需要出发前再确认的事实"],
-    "estimated_extra_cost_jpy": 0
+    "estimated_extra_cost_jpy": null
   }
 }
-patch 可以为 null。除 JSON 外不要输出任何字符。`;
+proposal 可以为 null。除 JSON 外不要输出任何字符。`;
 
 function extractJson(text: string): any {
   let s = String(text || '').trim();
@@ -157,9 +190,14 @@ const BOOKING_STATUSES = new Set([
   'replacement_pending', 'replacement_confirmed', 'completed', 'candidate'
 ]);
 const SCOPES = new Set(['item', 'day', 'range', 'remaining', 'full']);
+const MODES = new Set(['ask', 'audit', 'research', 'plan', 'emergency']);
 const MAX_OPS = 60;
 const MAX_OPS_PER_DAY = 12;
+const TAIL = 30000;
 
+function obj(v: unknown): any {
+  return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+}
 function str(v: unknown, n: number): string {
   return String(v ?? '').trim().slice(0, n);
 }
@@ -167,8 +205,52 @@ function isoDate(v: unknown): string {
   const s = String(v ?? '');
   return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
 }
+function isTime(v: unknown): boolean {
+  return /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(v ?? ''));
+}
+function finiteOrNull(v: unknown, min: number, max: number): number | null {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  if (!Number.isFinite(n)) return null;
+  return Math.max(min, Math.min(max, Math.round(n)));
+}
+function list(v: unknown, count: number, len: number): string[] {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, count).map(x => str(x, len)).filter(Boolean);
+}
+function httpUrl(v: unknown): string {
+  const s = str(v, 500);
+  return /^https?:\/\/[^\s]+$/i.test(s) ? s : '';
+}
+function newActivityId(): string {
+  return 'act_' + crypto.randomUUID().replace(/-/g, '');
+}
+
+function cleanTransport(raw: any): any {
+  if (!raw || typeof raw !== 'object') return null;
+  const t: any = {
+    mode: str(raw.mode, 20),
+    from: str(raw.from, 60),
+    to: str(raw.to, 60),
+    depart: str(raw.depart, 20),
+    arrive: str(raw.arrive, 20),
+    duration_min: Math.max(0, Math.min(1440, Math.round(Number(raw.duration_min ?? raw.durationMin) || 0))),
+    cost_jpy: Math.max(0, Math.min(1000000, Math.round(Number(raw.cost_jpy ?? raw.costJpy) || 0))),
+    booking: str(raw.booking, 80),
+    booking_url: httpUrl(raw.booking_url ?? raw.bookingUrl),
+    status: ['planned', 'confirmed', 'pending', 'cancelled'].includes(str(raw.status, 20))
+      ? str(raw.status, 20) : 'planned',
+    confidence: str(raw.confidence, 20) === 'verified' ? 'verified' : 'estimated',
+    source: str(raw.source, 120),
+    note: str(raw.note, 200),
+    alternatives: list(raw.alternatives, 4, 80)
+  };
+  if (!t.mode && !t.from && !t.to && !t.depart && !t.arrive && !t.note && !t.booking) return null;
+  return t;
+}
+
 function cleanItem(raw: any): any {
-  const o = raw && typeof raw === 'object' ? raw : {};
+  const o = obj(raw);
   const item: any = {
     time: str(o.time, 10),
     title: str(o.title, 80),
@@ -180,154 +262,390 @@ function cleanItem(raw: any): any {
     const tr = cleanTransport(o.transport);
     if (tr) item.transport = tr;
   }
+  if (o.id && /^act_[A-Za-z0-9_-]{3,100}$/.test(String(o.id))) item.id = String(o.id);
   return item;
 }
-function cleanTransport(raw: any): any {
-  if (!raw || typeof raw !== 'object') return null;
-  const url = str(raw.booking_url ?? raw.bookingUrl, 300);
-  const t: any = {
-    mode: str(raw.mode, 20),
-    from: str(raw.from, 60),
-    to: str(raw.to, 60),
-    depart: str(raw.depart, 20),
-    arrive: str(raw.arrive, 20),
-    duration_min: Math.max(0, Math.min(1440, Math.round(Number(raw.duration_min ?? raw.durationMin) || 0))),
-    cost_jpy: Math.max(0, Math.min(1000000, Math.round(Number(raw.cost_jpy ?? raw.costJpy) || 0))),
-    booking: str(raw.booking, 80),
-    booking_url: /^https?:\/\/[^\s]+$/i.test(url) ? url : '',
-    status: ['planned', 'confirmed', 'pending', 'cancelled'].includes(str(raw.status, 20))
-      ? str(raw.status, 20) : 'planned',
-    confidence: str(raw.confidence, 20) === 'verified' ? 'verified' : 'estimated',
-    source: str(raw.source, 120),
-    note: str(raw.note, 200),
-    alternatives: Array.isArray(raw.alternatives)
-      ? raw.alternatives.slice(0, 4).map((x: any) => str(x, 80)).filter(Boolean) : []
-  };
-  if (!t.mode && !t.from && !t.to && !t.depart && !t.arrive && !t.note && !t.booking) return null;
-  return t;
+
+function cleanMode(v: unknown): string {
+  const m = str(v, 20);
+  return MODES.has(m) ? m : 'ask';
 }
-function cleanOp(raw: any): any {
-  if (!raw || typeof raw !== 'object') return null;
+
+function cleanContext(raw: any): any {
+  const c = obj(raw);
+  const days = Array.isArray(c.days) ? c.days.slice(0, 14) : [];
+  const today = obj(c.today);
+  const trip = obj(c.trip);
+  const bookings = Array.isArray(c.bookings) ? c.bookings.slice(0, 60) : [];
+  const activityIndex = Array.isArray(c.activity_index) ? c.activity_index.slice(0, 260) : [];
+  return {
+    base_version: str(c.base_version, 100),
+    expected_revision: c.expected_revision ?? null,
+    client_version: str(c.client_version, 40),
+    scope: str(c.scope, 20),
+    target: obj(c.target),
+    trip_brief: String(c.trip_brief || '').slice(0, TAIL),
+    preferences: String(c.preferences || '').slice(0, 6000),
+    transport_gaps: Array.isArray(c.transport_gaps) ? c.transport_gaps.slice(0, 40) : [],
+    trip: {
+      start: str(trip.start, 20), end: str(trip.end, 20),
+      days: Number(trip.days) || days.length,
+      hotels: Array.isArray(trip.hotels) ? trip.hotels.slice(0, 12) : []
+    },
+    today: {
+      date: isoDate(today.date), title: str(today.title, 120), city: str(today.city, 40),
+      hotel: str(today.hotel, 60),
+      items: Array.isArray(today.items) ? today.items.slice(0, 40) : []
+    },
+    days: days.map((d: any) => ({
+      date: isoDate(d.date), title: str(d.title, 120), city: str(d.city, 40),
+      weekday: str(d.weekday, 20), hotel: str(d.hotel, 60),
+      items: Array.isArray(d.items) ? d.items.slice(0, 40) : []
+    })),
+    completed: Array.isArray(c.completed) ? c.completed.slice(0, 120) : [],
+    bookings: bookings.map((b: any) => ({
+      booking_id: str(b.booking_id, 100), title: str(b.title, 120), type: str(b.type, 30),
+      date: isoDate(b.date), endDate: isoDate(b.endDate), start: str(b.start, 20),
+      end: str(b.end, 20), status: str(b.status, 30),
+      statusSource: str(b.statusSource, 20), locked: !!b.locked
+    })),
+    pending: list(c.pending, 30, 200),
+    appliedPatches: Array.isArray(c.appliedPatches) ? c.appliedPatches.slice(-8) : [],
+    activity_index: activityIndex.map((a: any) => ({
+      id: str(a.id, 100), date: isoDate(a.date), time: str(a.time, 10),
+      title: str(a.title, 120), locked: !!a.locked, done: !!a.done
+    }))
+  };
+}
+
+function bookingStatusOk(v: unknown): boolean {
+  return BOOKING_STATUSES.has(String(v ?? ''));
+}
+
+function validateOp(raw: any, ctx: any): any {
+  if (!raw || typeof raw !== 'object') return {error: '操作不是对象'};
   const kind = str(raw.op, 30);
-  if (!ALLOWED_OPS.has(kind)) return null;
-  if (kind === 'insert') {
-    const date = isoDate(raw.date);
-    const item = cleanItem(raw.item);
-    if (!date || !item.time || !item.title) return null;
-    return {op: kind, date, after: str(raw.after, 100), item};
-  }
-  if (kind === 'move_activity') {
-    const activity_id = str(raw.activity_id || raw.id, 100);
-    const from_date = isoDate(raw.from_date || raw.date);
-    const to_date = isoDate(raw.to_date);
-    if (!activity_id || !from_date || !to_date) return null;
-    const op: any = {op: kind, activity_id, from_date, to_date};
-    if (raw.time) op.time = str(raw.time, 10);
-    return op;
-  }
+  if (!ALLOWED_OPS.has(kind)) return {error: `不支持的操作 ${kind || '（空）'}`};
+
   if (kind === 'update_booking_status') {
     const booking_id = str(raw.booking_id || raw.id, 100);
     const status = str(raw.status, 30);
-    if (!booking_id || !BOOKING_STATUSES.has(status)) return null;
+    if (!booking_id) return {error: '订单状态缺少 booking_id'};
+    if (!bookingStatusOk(status)) return {error: `订单状态不支持：${status || '（空）'}`};
+    if (ctx.bookingIds.size && !ctx.bookingIds.has(booking_id)) {
+      return {error: `找不到订单 ${booking_id}`};
+    }
     const source = ['reported', 'verified', 'official', 'user'].includes(str(raw.source, 20))
       ? str(raw.source, 20) : 'reported';
     const op: any = {op: kind, booking_id, status, source};
     if (raw.note) op.note = str(raw.note, 200);
-    return op;
+    return {op};
   }
+
+  if (kind === 'move_activity') {
+    const activity_id = str(raw.activity_id || raw.id, 100);
+    const from_date = isoDate(raw.from_date || raw.date);
+    const to_date = isoDate(raw.to_date);
+    if (!activity_id || !from_date || !to_date) return {error: '跨日移动缺少 activity_id / from_date / to_date'};
+    if (!ctx.dates.has(to_date)) return {error: `目标日期 ${to_date} 不在行程内`};
+    const hit = ctx.activity.get(activity_id);
+    if (ctx.activity.size && !hit) return {error: `找不到行程项 ${activity_id}`};
+    if (hit && hit.date !== from_date) return {error: `行程项 ${activity_id} 不在 ${from_date}`};
+    if (hit && hit.locked) return {error: `「${hit.title}」是锁定安排，不能移动`};
+    if (hit && hit.done) return {error: `「${hit.title}」已完成，先取消打卡再移动`};
+    const scopeErr = ctx.allowed && (!ctx.allowed.has(to_date) || !ctx.allowed.has(from_date))
+      ? `日期超出所选范围（${from_date} → ${to_date}）` : '';
+    if (scopeErr) return {error: scopeErr};
+    const op: any = {op: kind, activity_id, from_date, to_date};
+    if (raw.time) {
+      if (!isTime(raw.time)) return {error: `时间格式不对：${raw.time}`};
+      op.time = str(raw.time, 10);
+    }
+    return {op};
+  }
+
   const date = isoDate(raw.date);
   const id = str(raw.id || raw.activity_id, 100);
-  if (!date || !id) return null;
-  if (kind === 'remove') return {op: kind, date, id};
-  if (kind === 'retime') {
-    const time = str(raw.time, 10);
-    return time ? {op: kind, date, id, time} : null;
+  if (!date) return {error: `${kind} 缺少日期`};
+  if (!ctx.dates.has(date)) return {error: `找不到日期 ${date}`};
+  if (ctx.allowed && !ctx.allowed.has(date)) return {error: `日期 ${date} 超出所选范围`};
+
+  if (kind === 'insert') {
+    const item = cleanItem(raw.item);
+    if (!item.time || !isTime(item.time)) return {error: '新增项目缺少合法时间'};
+    if (!item.title) return {error: '新增项目缺少标题'};
+    if (item.id) {
+      if (ctx.activity.has(item.id)) return {error: `新增项目 id 已存在：${item.id}`};
+    } else {
+      item.id = newActivityId();
+    }
+    if (raw.after) {
+      const after = str(raw.after, 100);
+      const hit = ctx.activity.get(after);
+      if (ctx.activity.size && (!hit || hit.date !== date)) {
+        return {error: `新增项目的 after 不在 ${date}：${after}`};
+      }
+      return {op: {op: kind, date, after, item}};
+    }
+    return {op: {op: kind, date, item}};
   }
+
+  if (!id) return {error: `${kind} 缺少活动 id`};
+  const hit = ctx.activity.get(id);
+  if (ctx.activity.size && !hit) return {error: `找不到行程项 ${id}`};
+  if (hit && hit.date !== date) return {error: `行程项 ${id} 不在 ${date}`};
+
   if (kind === 'set_activity_status') {
     const status = str(raw.status, 20);
-    return ACTIVITY_STATUSES.has(status) ? {op: kind, date, id, status} : null;
+    if (!ACTIVITY_STATUSES.has(status)) return {error: `活动状态不支持：${status || '（空）'}`};
+    return {op: {op: kind, date, id, status}};
+  }
+
+  if (hit && hit.locked) return {error: `「${hit.title}」是锁定安排，不能修改`};
+  if (hit && hit.done) return {error: `「${hit.title}」已完成，先取消打卡再修改`};
+
+  if (kind === 'remove') {
+    return {op: {op: kind, date, id}};
+  }
+  if (kind === 'retime') {
+    if (!isTime(raw.time)) return {error: `时间格式不对：${raw.time || '（空）'}`};
+    return {op: {op: kind, date, id, time: str(raw.time, 10)}};
+  }
+  if (kind === 'replace') {
+    const item = cleanItem(raw.item);
+    if (!item.time || !isTime(item.time)) return {error: '替换后缺少合法时间'};
+    if (!item.title) return {error: '替换后缺少标题'};
+    return {op: {op: kind, date, id, item}};
   }
   if (kind === 'update_transport') {
     const op: any = {op: kind, date, id};
     if (raw.transit) op.transit = str(raw.transit, 40);
-    if (raw.time) op.time = str(raw.time, 10);
-    if (raw.note) op.note = str(raw.note, 200);
-    if (raw.transport === null) op.transport = null;
-    else if (raw.transport && typeof raw.transport === 'object') {
-      const tr = cleanTransport(raw.transport);
-      if (tr) op.transport = tr;
+    if (raw.time) {
+      if (!isTime(raw.time)) return {error: `时间格式不对：${raw.time}`};
+      op.time = str(raw.time, 10);
     }
-    return (op.transit || op.time || op.note || op.transport !== undefined) ? op : null;
+    if (raw.note) op.note = str(raw.note, 200);
+    if (raw.transport === null) {
+      op.transport = null;
+    } else if (raw.transport && typeof raw.transport === 'object') {
+      const tr = cleanTransport(raw.transport);
+      if (!tr) return {error: '交通方案为空或字段不合法'};
+      op.transport = tr;
+    }
+    return (op.transit || op.time || op.note || op.transport !== undefined)
+      ? {op} : {error: 'update_transport 没有提供任何变化'};
   }
-  if (kind === 'replace') {
-    const item = cleanItem(raw.item);
-    if (!item.time || !item.title) return null;
-    return {op: kind, date, id, item};
-  }
-  return null;
+  return {error: `不支持的操作 ${kind}`};
 }
-function cleanPatch(raw: any, fallbackScope: string, fallbackTarget: any,
-                    expectedRevision: number | null, baseVersion: string, proposalId: string): any {
-  if (!raw || typeof raw !== 'object') return null;
-  const rawOps = Array.isArray(raw.ops) ? raw.ops :
-    (Array.isArray(raw.operations) ? raw.operations : []);
+
+function validateProposal(raw: any, ctx: any, req: any): any {
+  if (raw == null) return {proposal: null, status: 'none', errors: []};
+  const p = obj(raw);
+  const rawOps = Array.isArray(p.ops) ? p.ops :
+    (Array.isArray(p.operations) ? p.operations : []);
+  if (!rawOps.length) return {proposal: null, status: 'rejected', errors: ['方案没有 ops']};
+  if (rawOps.length > MAX_OPS) return {proposal: null, status: 'rejected', errors: [`一次最多 ${MAX_OPS} 个操作`]};
+
+  const activity = new Map(ctx.activity);
   const ops: any[] = [];
+  const errors: string[] = [];
   const perDay: Record<string, number> = {};
-  for (const o of rawOps) {
-    if (ops.length >= MAX_OPS) break;
-    const op = cleanOp(o);
-    if (!op) continue;
-    const dates = new Set([op.date, op.from_date, op.to_date].filter(Boolean));
-    if ([...dates].some(d => (perDay[d] || 0) >= MAX_OPS_PER_DAY)) continue;
+
+  for (const rawOp of rawOps) {
+    const r = validateOp(rawOp, {...ctx, activity});
+    if (r.error) { errors.push(r.error); continue; }
+    const op = r.op;
+    const dates = [...new Set([op.date, op.from_date, op.to_date].filter(Boolean))] as string[];
+    let over = false;
+    for (const d of dates) if ((perDay[d] || 0) >= MAX_OPS_PER_DAY) over = true;
+    if (over) { errors.push(`${dates.join('/')} 超过单日 ${MAX_OPS_PER_DAY} 个操作`); continue; }
     for (const d of dates) perDay[d] = (perDay[d] || 0) + 1;
+    if (op.op === 'insert') {
+      activity.set(op.item.id, {date: op.date, title: op.item.title, locked: false, done: false});
+    }
     ops.push(op);
   }
-  if (!ops.length) return null;
+  if (errors.length) return {proposal: null, status: 'rejected', errors: errors.slice(0, 12)};
 
-  const scope = SCOPES.has(str(raw.scope, 20)) ? str(raw.scope, 20) : fallbackScope;
-  const target = raw.target && typeof raw.target === 'object' ? raw.target : fallbackTarget;
-  const cleanTarget: any = {};
-  if (isoDate(target?.date)) cleanTarget.date = isoDate(target.date);
-  if (isoDate(target?.start_date)) cleanTarget.start_date = isoDate(target.start_date);
-  if (isoDate(target?.end_date)) cleanTarget.end_date = isoDate(target.end_date);
-  if (target?.activity_id) cleanTarget.activity_id = str(target.activity_id, 100);
+  const cleanTarget = obj(req.target);
+  const target: any = {};
+  if (isoDate(cleanTarget.date)) target.date = isoDate(cleanTarget.date);
+  if (isoDate(cleanTarget.start_date)) target.start_date = isoDate(cleanTarget.start_date);
+  if (isoDate(cleanTarget.end_date)) target.end_date = isoDate(cleanTarget.end_date);
+  if (cleanTarget.activity_id) target.activity_id = str(cleanTarget.activity_id, 100);
 
-  const booking_impacts = (Array.isArray(raw.booking_impacts) ? raw.booking_impacts : [])
+  const booking_impacts = (Array.isArray(p.booking_impacts) ? p.booking_impacts : [])
     .filter((x: any) => x && typeof x === 'object')
     .slice(0, 20)
     .map((x: any) => ({
-      booking_id: str(x.booking_id, 100),
-      from: str(x.from, 30), to: str(x.to, 30), note: str(x.note, 200)
+      booking_id: str(x.booking_id, 100), from: str(x.from, 30),
+      to: str(x.to, 30), note: str(x.note, 200)
     }))
     .filter((x: any) => x.booking_id);
-  const evidence = (Array.isArray(raw.evidence) ? raw.evidence : [])
+  const evidence = (Array.isArray(p.evidence) ? p.evidence : [])
     .filter((x: any) => x && typeof x === 'object')
     .slice(0, 20)
     .map((x: any) => ({
       source: ['official', 'user', 'provider'].includes(str(x.source, 20)) ? str(x.source, 20) : 'provider',
-      title: str(x.title, 120), url: str(x.url, 500), observed_at: str(x.observed_at, 40)
+      title: str(x.title, 120), url: httpUrl(x.url), observed_at: str(x.observed_at, 40)
     }))
     .filter((x: any) => x.title || x.url);
-  const unverified = (Array.isArray(raw.unverified) ? raw.unverified : [])
-    .slice(0, 20).map((x: any) => str(x, 200)).filter(Boolean);
-  let extra = Number(raw.estimated_extra_cost_jpy);
-  if (!Number.isFinite(extra) || extra < 0) extra = 0;
-  extra = Math.min(Math.round(extra), 10000000);
+  const unverified = list(p.unverified, 20, 200);
+  const extra = finiteOrNull(p.estimated_extra_cost_jpy, 0, 10000000);
 
   return {
-    proposal_id: proposalId,
-    schema_version: 2,
-    title: str(raw.title, 60) || '行程调整',
-    summary: str(raw.summary, 300),
-    reason: str(raw.reason, 300),
-    scope, target: cleanTarget,
-    ops,
-    booking_impacts,
-    evidence,
-    unverified,
-    estimated_extra_cost_jpy: extra,
-    base_version: baseVersion,
-    expected_revision: expectedRevision
+    proposal: {
+      proposal_id: req.proposalId,
+      schema_version: 2,
+      title: str(p.title, 60) || '行程调整',
+      summary: str(p.summary, 300),
+      reason: str(p.reason, 300),
+      scope: req.scope,
+      target,
+      ops,
+      booking_impacts,
+      evidence,
+      unverified,
+      estimated_extra_cost_jpy: extra,
+      base_version: req.baseVersion,
+      expected_revision: req.expectedRevision
+    },
+    status: 'valid',
+    errors: []
+  };
+}
+
+function buildAudit(context: any): any[] {
+  const out: any[] = [];
+  for (const g of context.transport_gaps || []) {
+    const type = str(g.type, 30);
+    const title = str(g.title, 120);
+    if (!title) continue;
+    out.push({
+      severity: type === 'intercity' ? 'warn' : type === 'booking' ? 'warn' : 'info',
+      date: isoDate(g.date),
+      title,
+      detail: str(g.detail, 300),
+      action: type === 'booking' ? '确认订单状态，必要时补订' : '补交通方案或核实官方时刻表'
+    });
+  }
+  for (const b of context.bookings || []) {
+    if (!['pending', 'candidate', 'reported_delay', 'replacement_pending'].includes(str(b.status, 30))) continue;
+    out.push({
+      severity: 'warn', date: isoDate(b.date), title: `${b.title}（${b.booking_id}）`,
+      detail: `订单状态 ${b.status}，需要确认`, action: '核实订单或准备替代方案'
+    });
+  }
+  const seen = new Set<string>();
+  return out.filter(a => {
+    const k = [a.date, a.title, a.detail].join('|');
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }).slice(0, 24);
+}
+
+function cleanAudit(raw: any, computed: any[]): any[] {
+  const out = Array.isArray(raw) ? raw.slice(0, 20).map((a: any) => {
+    const o = obj(a);
+    const severity = ['info', 'warn', 'critical'].includes(str(o.severity, 20))
+      ? str(o.severity, 20) : 'info';
+    return {
+      severity, date: isoDate(o.date), title: str(o.title, 120),
+      detail: str(o.detail, 400), action: str(o.action, 200)
+    };
+  }).filter((a: any) => a.title || a.detail) : [];
+  const seen = new Set<string>();
+  return [...out, ...computed].filter(a => {
+    const k = [a.date, a.title, a.detail].join('|');
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }).slice(0, 24);
+}
+
+function cleanCandidates(raw: any): any[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 6).map((c: any) => {
+    const o = obj(c);
+    return {
+      name: str(o.name, 60),
+      mode: str(o.mode, 20),
+      duration_min: finiteOrNull(o.duration_min, 0, 2880),
+      cost_jpy: finiteOrNull(o.cost_jpy, 0, 10000000),
+      transfers: finiteOrNull(o.transfers, 0, 20),
+      pros: list(o.pros, 4, 120),
+      cons: list(o.cons, 4, 120),
+      confidence: ['verified', 'estimated', 'unknown'].includes(str(o.confidence, 20))
+        ? str(o.confidence, 20) : 'unknown',
+      booking: str(o.booking, 120),
+      booking_url: httpUrl(o.booking_url),
+      note: str(o.note, 300)
+    };
+  }).filter((c: any) => c.name || c.note);
+}
+
+function cleanCitations(raw: any): any[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 12).map((c: any) => {
+    const o = obj(c);
+    return {
+      title: str(o.title, 120), url: httpUrl(o.url),
+      source: ['official', 'user', 'provider'].includes(str(o.source, 20))
+        ? str(o.source, 20) : 'provider',
+      observed_at: str(o.observed_at, 40),
+      verified: false,
+      note: '模型提供，本次未联网核实'
+    };
+  }).filter((c: any) => c.title || c.url);
+}
+
+function buildScopeDates(context: any, scope: string, target: any): Set<string> | null {
+  const dates = new Set<string>();
+  for (const a of context.activity_index || []) if (isoDate(a.date)) dates.add(isoDate(a.date));
+  for (const d of context.days || []) if (isoDate(d.date)) dates.add(isoDate(d.date));
+  if (isoDate(context.today?.date)) dates.add(isoDate(context.today.date));
+  const sorted = [...dates].sort();
+  if (scope === 'full') return new Set(sorted);
+  const start = isoDate(target.start_date || target.date);
+  const end = isoDate(target.end_date || target.date);
+  if (scope === 'remaining') return start ? new Set(sorted.filter(d => d >= start)) : null;
+  if (scope === 'range') return start && end ? new Set(sorted.filter(d => d >= start && d <= end)) : null;
+  if (scope === 'day' || scope === 'item') return start ? new Set([start]) : null;
+  return null;
+}
+
+function activityMap(context: any): Map<string, any> {
+  const m = new Map<string, any>();
+  for (const a of context.activity_index || []) {
+    const id = str(a.id, 100);
+    if (!id) continue;
+    m.set(id, {
+      date: isoDate(a.date), title: str(a.title, 120),
+      locked: !!a.locked, done: !!a.done
+    });
+  }
+  return m;
+}
+
+function bookingIds(context: any): Set<string> {
+  const s = new Set<string>();
+  for (const b of context.bookings || []) {
+    const id = str(b.booking_id, 100);
+    if (id) s.add(id);
+  }
+  return s;
+}
+
+function validationContext(context: any, scope: string, target: any): any {
+  const dates = new Set<string>();
+  for (const a of context.activity_index || []) if (isoDate(a.date)) dates.add(isoDate(a.date));
+  for (const d of context.days || []) if (isoDate(d.date)) dates.add(isoDate(d.date));
+  return {
+    dates,
+    activity: activityMap(context),
+    bookingIds: bookingIds(context),
+    allowed: buildScopeDates(context, scope, target)
   };
 }
 
@@ -341,22 +659,31 @@ Deno.serve(async (req: Request) => {
   // 不在这里强比对 apikey：新版 sb_publishable_ key 与运行时注入的
   // SUPABASE_ANON_KEY 可能不是同一个值。函数以房间码作为能力凭证，
   // 且 --no-verify-jwt 下 apikey 本来就不是秘密。
-  // 全量 trip_brief 会随请求发送（约 10-20KB），上限放宽到 256KB。
   const clen = Number(req.headers.get('content-length') || 0);
-  if (clen > 262144) return json({error: '请求过大'}, 413);
+  if (clen > MAX_BODY) return json({error: '请求过大'}, 413);
 
+  let rawBody = '';
+  try { rawBody = await req.text(); } catch { return json({error: '读取请求失败'}, 400); }
+  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY) {
+    return json({error: '请求过大'}, 413);
+  }
   let body: any;
-  try { body = await req.json(); } catch { return json({error: '请求不是 JSON'}, 400); }
+  try { body = JSON.parse(rawBody); } catch { return json({error: '请求不是 JSON'}, 400); }
 
   const code = String(body.roomCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ2-9]{12}$/.test(code)) return json({error: '房间码格式不对'}, 400);
 
-  const message = String(body.message || '').trim().slice(0, 1000);
+  const message = String(body.message || '').trim().slice(0, 2000);
   if (!message) return json({error: '消息为空'}, 400);
 
-  const context = body.context && typeof body.context === 'object' ? body.context : {};
+  const context = cleanContext(body.context);
   const memories = Array.isArray(body.memories) ? body.memories.slice(0, 30) : [];
-  const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+  const history = Array.isArray(body.history)
+    ? body.history.slice(-8).map((h: any) => ({
+        role: h?.role === 'assistant' ? 'assistant' : 'user',
+        text: String(h?.text || '').slice(0, 800)
+      }))
+    : [];
   const member = body.member === 'm2' ? 'm2' : 'm1';
   const requestId = String(body.request_id || body.requestId || '').slice(0, 100);
   const rawExpected = body.expected_revision ?? context.expected_revision;
@@ -367,6 +694,7 @@ Deno.serve(async (req: Request) => {
     ? String(body.scope || context.scope) : 'day';
   const target = body.target && typeof body.target === 'object'
     ? body.target : (context.target && typeof context.target === 'object' ? context.target : {});
+  const modeHint = MODES.has(String(body.mode_hint || '')) ? String(body.mode_hint) : '';
 
   // 房间码即能力凭证：只查是否存在。
   const roomRes = await fetch(
@@ -383,7 +711,8 @@ Deno.serve(async (req: Request) => {
   const roomId = rooms[0].id;
 
   // 生成前先比对服务器 head，避免拿过期上下文浪费一次模型调用。
-  // trip_heads 未创建（未运行 v0.5 migration）时静默跳过。
+  // expected_revision > 0 时失败关闭：查不到 trip_heads 就拒绝写入，
+  // 不再“查不到就继续”。
   if (expectedRevision != null) {
     const headRes = await fetch(
       `${SB_URL}/rest/v1/trip_heads?room_id=eq.${roomId}&select=head_revision`,
@@ -398,6 +727,10 @@ Deno.serve(async (req: Request) => {
           code: 'REVISION_CONFLICT', head
         }, 409);
       }
+    } else if (expectedRevision > 0) {
+      const detail = await headRes.text().catch(() => '');
+      console.error('trip_heads check failed', headRes.status, detail.slice(0, 200));
+      return json({error: '无法校验行程版本，请稍后重试', code: 'REVISION_CHECK_FAILED'}, 502);
     }
   }
 
@@ -423,6 +756,7 @@ Deno.serve(async (req: Request) => {
   const userPayload = JSON.stringify({
     request: message,
     request_id: requestId,
+    mode_hint: modeHint,
     scope,
     target,
     expected_revision: expectedRevision,
@@ -442,15 +776,15 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         model: MODEL,
-        temperature: 0.4,
-        max_tokens: 1800,
+        temperature: 0.35,
+        max_tokens: MAX_TOKENS,
         response_format: {type: 'json_object'},
         messages: [
           {role: 'system', content: SYSTEM},
           {role: 'user', content: userPayload}
         ]
       }),
-      signal: AbortSignal.timeout(28000)
+      signal: AbortSignal.timeout(45000)
     });
   } catch (e) {
     return json({error: 'DeepSeek 请求超时或网络失败'}, 504);
@@ -458,29 +792,116 @@ Deno.serve(async (req: Request) => {
 
   if (!dsRes.ok) {
     const t = await dsRes.text().catch(() => '');
+    console.error('deepseek error', dsRes.status, t.slice(0, 300));
     const status = dsRes.status === 429 ? 429 : 502;
-    return json({error: status === 429 ? 'DeepSeek 限流，请稍后再试' : 'DeepSeek 返回错误（' + dsRes.status + '）' + (t ? '' : '')}, status);
+    return json({
+      error: status === 429 ? 'DeepSeek 限流，请稍后再试' : `DeepSeek 返回错误（${dsRes.status}）`
+    }, status);
   }
 
   const ds = await dsRes.json().catch(() => null);
-  const content = ds?.choices?.[0]?.message?.content;
+  const choice = ds?.choices?.[0];
+  const content = choice?.message?.content;
   if (!content) return json({error: 'DeepSeek 空回复'}, 502);
+
+  const warnings: string[] = [];
+  if (choice?.finish_reason === 'length') warnings.push('回答可能被截断，请缩小问题范围或分成几步问');
+  if (choice?.finish_reason === 'content_filter') warnings.push('内容被模型过滤，换个问法再试');
 
   const parsed = extractJson(content);
   if (!parsed || typeof parsed !== 'object') {
-    return json({reply: String(content).slice(0, 1500), patch: null});
+    return json({
+      schema_version: 3,
+      reply: String(content).slice(0, 2000),
+      reply_markdown: String(content).slice(0, 2000),
+      patch: null,
+      proposal: null,
+      mode: 'ask',
+      audit: [],
+      candidates: [],
+      open_tasks: [],
+      citations: [],
+      assumptions: [],
+      followups: [],
+      warnings: [...warnings, '模型没有返回结构化 JSON，已按纯文本回答处理'],
+      validation_status: 'none',
+      validation_errors: [],
+      request_id: requestId,
+      scope,
+      target,
+      expected_revision: expectedRevision,
+      base_version: baseVersion
+    });
   }
 
   const proposalId = (requestId ? 'ai_' + requestId : 'ai_' + crypto.randomUUID()).slice(0, 100);
-  const patch = cleanPatch(parsed.patch, scope, target, expectedRevision, baseVersion, proposalId);
+  const vctx = validationContext(context, scope, target);
+  const validation = validateProposal(parsed.proposal ?? parsed.patch, vctx, {
+    proposalId, scope, target, baseVersion, expectedRevision
+  });
+  if (validation.status === 'rejected') {
+    warnings.push('模型给出的调整方案未通过服务端校验，已整案拒绝：' + validation.errors.slice(0, 4).join('；'));
+  }
+
+  let mode = cleanMode(parsed.mode);
+  if (validation.proposal) {
+    if (mode !== 'emergency') mode = 'plan';
+  } else if (mode === 'plan') {
+    mode = 'ask';
+  }
+
+  // 纯问答不强行塞一整页体检；只有体检/规划/应急或模型主动给了 audit 时才附加。
+  const computedAudit = (mode === 'audit' || mode === 'plan' || mode === 'emergency'
+    || (Array.isArray(parsed.audit) && parsed.audit.length))
+    ? buildAudit(context) : [];
+
+  const reply = String(parsed.reply_markdown ?? parsed.reply ?? parsed.text ?? '').slice(0, 6000)
+    || '我读完了全量行程，但这次没有生成回答。可以换个更具体的问法，或直接说想调整哪一天。';
 
   return json({
-    reply: String(parsed.reply || '').slice(0, 1500) || '我看过行程了，但这次没有给出调整。',
-    patch,
+    schema_version: 3,
     request_id: requestId,
+    mode,
+    reply,
+    reply_markdown: reply,
+    patch: validation.proposal,
+    proposal: validation.proposal,
+    audit: cleanAudit(parsed.audit, computedAudit),
+    candidates: cleanCandidates(parsed.candidates),
+    open_tasks: list(parsed.open_tasks, 12, 160),
+    citations: cleanCitations(parsed.citations),
+    assumptions: list(parsed.assumptions, 8, 200),
+    followups: list(parsed.followups, 3, 200),
+    warnings: [...warnings, ...list(parsed.warnings, 8, 200)],
+    validation_status: validation.status,
+    validation_errors: validation.errors,
+    usage: {
+      model: MODEL,
+      prompt_tokens: ds?.usage?.prompt_tokens ?? null,
+      completion_tokens: ds?.usage?.completion_tokens ?? null
+    },
+    context_meta: {
+      brief_chars: context.trip_brief.length,
+      activities: (context.activity_index || []).length,
+      days: (context.days || []).length,
+      gaps: (context.transport_gaps || []).length,
+      memories: memories.length,
+      mode_hint: modeHint
+    },
     scope,
     target,
     expected_revision: expectedRevision,
     base_version: baseVersion
   });
 });
+
+// 供本地 Node 测试与未来拆分模块使用；Deno Edge Function 允许额外导出。
+export {
+  cleanContext,
+  cleanTransport,
+  cleanItem,
+  validateProposal,
+  validationContext,
+  buildScopeDates,
+  buildAudit
+};

@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.6.0 — 2026-12-10（Agent Harness：问答优先）
+
+让行程管家先回答问题、做体检、比较方案，再决定要不要改行程；服务端对模型输出做整案校验，模型不能自行扩大写入范围。
+
+### 新增
+- **意图模式**：`ask / audit / research / plan / emergency`。普通问题直接回答，不强行生成 patch；只有明确要求调整或必要的应急场景才返回可应用方案。
+- **v3 结构化回答**：`reply_markdown / audit / candidates / open_tasks / citations / assumptions / followups / warnings / proposal`；旧字段 `reply / patch` 继续返回，兼容旧页面。
+- **行程体检**：服务端把自动检测的交通缺口与待确认订单转成 `audit`，对话里按 info / warn / critical 展示，附建议动作。
+- **候选对比卡**：交通或方案比较可返回耗时、费用、换乘、优缺点、预订入口与可信度；未知费用为 `null`，不填 0。
+- **安全 Markdown**：回答支持加粗、列表、短标题和 http(s) 链接；先转义再渲染，禁止原始 HTML/脚本。
+- **本地问答兜底**：没有云端时，本地规则也能按日期或关键词查已存行程与交通缺口，不再只回答“我不会”。
+- **活动索引**：客户端发送 `activity_index`（全部活动 ID、日期、锁定/完成状态），服务端据此校验，不再只依赖模型自觉。
+
+### 修正
+- **服务端整案校验**：任一 op 无效、越界、锁定/已完成、编造 ID、`after` 不存在、非法时间，整案拒绝并返回 `validation_status=rejected`；不再静默跳过坏 op 或截断超额 op。
+- **scope/target 以请求为准**：模型返回的 `scope` 和 `target` 不再生效；客户端 `mergeAgentPatch` 强制覆盖，服务端也按请求范围生成与校验 proposal。
+- **请求体按真实字节限制 384KB**；DeepSeek 超时 45 秒、输出上限 3000 token，检测 `finish_reason=length` 并提示截断。
+- **revision head 校验失败关闭**：`expected_revision > 0` 时查不到 `trip_heads` 直接拒绝，不再“查不到就继续”。
+- 模型返回非 JSON 时保留纯文本回答，并附上结构化字段的空值，不再让客户端收到不完整对象。
+
+### 测试
+- 管家真浏览器 55/55（新增安全 Markdown、v3 解析、scope 强制、活动索引、本地问答、意图提示 6 项），服务端校验 16/16（新增纯 Node 测试），账本 31/31、交互 21/21、mock 同步 14/14。
+- 服务端测试命令：`node --experimental-strip-types scripts/test_agent_server.js`。
+
+### 部署
+- **需要重新部署 Edge Function**：`npx supabase functions deploy agent --no-verify-jwt --use-api`。系统提示、v3 响应、整案校验、384KB 上限都在函数里。
+- 不需要重新跑 SQL；网页随 GitHub / Netlify 自动部署。
+
 ## 2026-12-10 — 全量行程简报 + 可编辑长期偏好 + 结构化交通
 
 让云端管家每次都看到完整 11 天行程和已有偏好，并支持把交通方案写回行程。

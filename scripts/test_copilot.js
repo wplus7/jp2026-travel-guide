@@ -235,6 +235,23 @@ function check(name, ok, extra = '') {
   const trApplied = JSON.parse(await evaluate(`JSON.stringify((()=>{const it=DAYS.flatMap(d=>d.items).find(x=>x.id===${JSON.stringify(trItem.id)});const tr=it&&it.transport;return {has:!!it,tr:tr||null,html:tr?transportCardHTML(tr):''};})())`));
   check('结构化交通已写入并渲染', !!(trApplied.tr && trApplied.tr.mode === 'JR' && trApplied.html.includes('JR')), JSON.stringify(trApplied).slice(0, 300));
 
+  const mdSafe = JSON.parse(await evaluate(`JSON.stringify((()=>{const html=agentMd('**重点**\\n- 12/26 河口湖\\n<img src=x onerror=alert(1)>');return {bold:html.includes('<strong>'),img:html.includes('<img'),list:html.includes('<li>'),esc:html.includes('&lt;img')};})())`));
+  check('回答 Markdown 安全渲染', mdSafe.bold && !mdSafe.img && mdSafe.list && mdSafe.esc, JSON.stringify(mdSafe));
+
+  const v3 = JSON.parse(await evaluate(`JSON.stringify((()=>{const r=normalizeAgentResult({schema_version:3,mode:'research',reply_markdown:'**A**',audit:[{severity:'warn',title:'缺口'}],candidates:[{name:'JR',duration_min:80,cost_jpy:3000,pros:['稳'],confidence:'estimated'}],open_tasks:['确认'],citations:[{title:'JR东日本',url:'https://www.jreast.co.jp/'}],warnings:['未联网'],proposal:null});return {mode:r.mode,text:r.text,audit:r.audit.length,cand:r.candidates.length,tasks:r.openTasks.length,cites:r.citations.length};})())`));
+  check('v3 结构化回答可解析', v3.mode === 'research' && v3.text.includes('**A**') && v3.audit === 1 && v3.cand === 1 && v3.tasks === 1 && v3.cites === 1, JSON.stringify(v3));
+
+  const clamp = JSON.parse(await evaluate(`JSON.stringify((()=>{const p=mergeAgentPatch({scope:'full',target:{start_date:DAYS[0].date,end_date:DAYS[DAYS.length-1].date},proposal_id:'x',ops:[]},'day',{date:DAYS[0].date},overlayHead(),'r1');return {ok:p.scope==='day'&&p.target.date===DAYS[0].date&&p.expected_revision===overlayHead(),scope:p.scope};})())`));
+  check('模型不能自行扩大 scope', clamp.ok, JSON.stringify(clamp));
+
+  const idx = JSON.parse(await evaluate(`JSON.stringify((()=>{const c=agentContext('idx');return {n:c.activity_index.length,total:DAYS.reduce((a,d)=>a+d.items.length,0),locked:c.activity_index.some(x=>x.locked)};})())`));
+  check('上下文含全量活动索引', idx.n === idx.total && idx.n > 60 && idx.locked, JSON.stringify(idx));
+
+  const localQ = await evaluate(`localAskReply('12/26 怎么去河口湖')`);
+  check('本地问答能按日期查行程', String(localQ).includes('12月26日') && String(localQ).includes('河口湖'), String(localQ).slice(0, 140));
+
+  check('意图提示区分问询/规划/应急', await evaluate(`agentModeHint('12/26 怎么去河口湖')==='research' && agentModeHint('帮我补交通')==='plan' && agentModeHint('航班取消了怎么办')==='emergency'`));
+
   const privateMem = await evaluate(`JSON.stringify((()=>{const m=normalizeMemory({id:'mem_private_test',text:'私人记忆',scope:'private',owner:memberId(),createdAt:Date.now(),updatedAt:Date.now()});MEMORIES.push(m);return {record:memoryRecord(m),visible:enabledMemories().some(x=>x.id==='mem_private_test')};})())`);
   check('私人记忆不进入同步记录', JSON.parse(privateMem).record === null, privateMem);
   check('私人记忆只对本人可见', JSON.parse(privateMem).visible === true);

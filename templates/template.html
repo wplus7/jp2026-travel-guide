@@ -692,6 +692,49 @@ body.sheet-open .ai-fab{display:none}
 .ai-scope[hidden],.ai-day-pick[hidden]{display:none}
 .ai-empty{padding:18px 6px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
 .ai-empty b{color:var(--ink)}
+/* v0.6 结构化回答：Markdown、体检、候选、待办与来源 */
+.ai-msg .bubble.ai-rich{white-space:normal}
+.ai-md{font-size:13px;line-height:1.7}
+.ai-md p{margin:0 0 8px}
+.ai-md p:last-child{margin-bottom:0}
+.ai-md h4{margin:10px 0 5px;font-size:12px;letter-spacing:.01em}
+.ai-md ul,.ai-md ol{margin:4px 0 8px;padding-left:19px}
+.ai-md li{margin:2px 0}
+.ai-md strong{font-weight:800}
+.ai-md code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:var(--sky-soft);border-radius:5px;padding:1px 4px}
+.ai-md a{color:var(--cobalt-text);font-weight:700;text-decoration:underline}
+.ai-mode-chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 8px;font-size:9px;font-weight:800;letter-spacing:.04em;background:var(--sky-soft);color:var(--sky-text);margin-bottom:6px}
+.ai-mode-chip.plan{background:var(--mint-soft);color:var(--mint-text)}
+.ai-mode-chip.emergency{background:var(--coral-soft);color:var(--coral-text)}
+.ai-mode-chip.audit{background:var(--amber-soft);color:var(--amber-text)}
+.ai-block{margin:10px 0 2px;padding-top:9px;border-top:1px dashed var(--line)}
+.ai-block:first-child{margin-top:0;padding-top:0;border-top:0}
+.ai-block .ab-title{font-size:9.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin-bottom:6px;text-transform:uppercase}
+.ai-audit-row{display:flex;gap:7px;padding:6px 0;font-size:11.5px;line-height:1.55;align-items:flex-start}
+.ai-audit-row .sev{flex:0 0 auto;width:6px;height:6px;border-radius:50%;margin-top:6px;background:var(--sky-text)}
+.ai-audit-row.warn .sev{background:var(--amber-text)}
+.ai-audit-row.critical .sev{background:var(--coral-text)}
+.ai-audit-row .at{min-width:0}
+.ai-audit-row .at b{display:block;font-size:11.5px}
+.ai-audit-row .at span{color:var(--muted)}
+.ai-audit-row .at em{display:block;margin-top:2px;font-style:normal;color:var(--ink);font-weight:650}
+.cand-list{display:grid;gap:7px}
+.cand-card{border:1.5px solid var(--line);border-radius:13px;padding:9px 10px;background:var(--paper)}
+.cand-card .ch{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.cand-card .cn{font-size:12px;font-weight:800;min-width:0}
+.cand-card .cc{flex:0 0 auto;font-size:8.5px;font-weight:800;border-radius:999px;padding:2px 6px;background:var(--line);color:var(--muted)}
+.cand-card .cc.verified{background:var(--mint-soft);color:var(--mint-text)}
+.cand-card .cm{font-size:10px;color:var(--muted);margin:3px 0 4px}
+.cand-card ul{margin:3px 0 0;padding-left:15px;font-size:10.5px;line-height:1.55;color:var(--muted)}
+.cand-card .cn2{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;margin-top:4px;font-size:10.5px;line-height:1.5}
+.cand-card .cn2 b{font-size:9px;color:var(--mint-text);display:block}
+.cand-card .cn2 span{color:var(--coral-text)}
+.ai-task{display:flex;gap:6px;font-size:11.5px;line-height:1.55;padding:3px 0}
+.ai-task:before{content:"□";flex:0 0 auto;color:var(--muted)}
+.ai-cite{display:block;font-size:10.5px;line-height:1.55;color:var(--muted);padding:2px 0;word-break:break-all}
+.ai-cite a{color:var(--cobalt-text);font-weight:700}
+.ai-note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:4px}
+.ai-warn{font-size:10.5px;color:var(--coral-text);line-height:1.55;margin-top:5px;font-weight:650}
 
 /* patch preview */
 .patch-preview{margin-top:6px}
@@ -3899,6 +3942,109 @@ function agentItem(it) {
   if (it.transport) o.transport = it.transport;
   return o;
 }
+/* ---- v0.6 结构化回答：安全 Markdown、模式、体检、候选与来源 ---- */
+const AGENT_MODE_LABELS = {ask:'回答', audit:'行程体检', research:'方案研究', plan:'调整方案', emergency:'应急'};
+function agentModeLabel(mode) { return AGENT_MODE_LABELS[mode] || '回答'; }
+function agentMd(text) {
+  const raw = String(text || '').slice(0, 6000);
+  const inline = s => s
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  const lines = esc(raw).split('\n');
+  const out = [];
+  let list = null;
+  const flush = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  for (const line of lines) {
+    const t = line.trim();
+    if (!t) { flush(); out.push(''); continue; }
+    const h = /^#{2,4}\s+(.+)$/.exec(t);
+    if (h) { flush(); out.push(`<h4>${inline(h[1])}</h4>`); continue; }
+    const ul = /^[-*•]\s+(.+)$/.exec(t);
+    const ol = /^(\d+)[.)、]\s+(.+)$/.exec(t);
+    if (ul || ol) {
+      const kind = ul ? 'ul' : 'ol';
+      if (list !== kind) { flush(); out.push(`<${kind}>`); list = kind; }
+      out.push(`<li>${inline(ul ? ul[1] : ol[2])}</li>`);
+      continue;
+    }
+    flush();
+    out.push(`<p>${inline(t)}</p>`);
+  }
+  flush();
+  return out.join('\n');
+}
+function agentStrList(v, count, len) {
+  return Array.isArray(v) ? v.slice(0, count).map(x => String(x || '').trim().slice(0, len)).filter(Boolean) : [];
+}
+function normalizeAgentResult(data) {
+  const d = data && typeof data === 'object' ? data : {};
+  const patch = d.proposal || d.patch || null;
+  let mode = ['ask','audit','research','plan','emergency'].includes(d.mode) ? d.mode : (patch ? 'plan' : 'ask');
+  if (patch && mode !== 'emergency') mode = 'plan';
+  const audit = Array.isArray(d.audit) ? d.audit.slice(0, 20).map(a => {
+    const o = a && typeof a === 'object' ? a : {};
+    return {
+      severity: ['info','warn','critical'].includes(o.severity) ? o.severity : 'info',
+      date: String(o.date || '').slice(0, 10),
+      title: String(o.title || '').slice(0, 120),
+      detail: String(o.detail || '').slice(0, 400),
+      action: String(o.action || '').slice(0, 200)
+    };
+  }).filter(a => a.title || a.detail) : [];
+  const candidates = Array.isArray(d.candidates) ? d.candidates.slice(0, 6).map(c => {
+    const o = c && typeof c === 'object' ? c : {};
+    const n = v => v === null || v === undefined || v === '' ? null : Number(v);
+    return {
+      name: String(o.name || '').slice(0, 60), mode: String(o.mode || '').slice(0, 20),
+      duration_min: n(o.duration_min), cost_jpy: n(o.cost_jpy), transfers: n(o.transfers),
+      pros: agentStrList(o.pros, 4, 120), cons: agentStrList(o.cons, 4, 120),
+      confidence: ['verified','estimated','unknown'].includes(o.confidence) ? o.confidence : 'unknown',
+      booking: String(o.booking || '').slice(0, 120),
+      booking_url: /^https?:\/\//i.test(String(o.booking_url || '')) ? String(o.booking_url).slice(0, 500) : '',
+      note: String(o.note || '').slice(0, 300)
+    };
+  }).filter(c => c.name || c.note) : [];
+  const citations = Array.isArray(d.citations) ? d.citations.slice(0, 12).map(c => {
+    const o = c && typeof c === 'object' ? c : {};
+    return {
+      title: String(o.title || '').slice(0, 120),
+      url: /^https?:\/\//i.test(String(o.url || '')) ? String(o.url).slice(0, 500) : '',
+      source: String(o.source || 'provider').slice(0, 20),
+      observed_at: String(o.observed_at || '').slice(0, 40)
+    };
+  }).filter(c => c.title || c.url) : [];
+  return {
+    text: String(d.reply_markdown ?? d.reply ?? d.text ?? '').slice(0, 6000),
+    patch, mode, audit, candidates, citations,
+    openTasks: agentStrList(d.open_tasks, 12, 160),
+    assumptions: agentStrList(d.assumptions, 8, 200),
+    followups: agentStrList(d.followups, 3, 200),
+    warnings: agentStrList(d.warnings, 8, 200),
+    validationStatus: String(d.validation_status || '').slice(0, 20),
+    validationErrors: agentStrList(d.validation_errors, 8, 200)
+  };
+}
+/* 服务端已按请求范围校验；客户端再强制一次，绝不让模型自己扩大 scope。 */
+function mergeAgentPatch(patch, scope, target, rev, reqId) {
+  if (!patch || typeof patch !== 'object') return null;
+  return Object.assign({}, patch, {
+    scope, target,
+    expected_revision: rev,
+    base_version: BASE_VERSION,
+    proposal_id: patch.proposal_id || reqId,
+    request_id: reqId
+  });
+}
+function agentModeHint(text) {
+  const t = String(text || '');
+  if (/(取消|延误|停运|生病|发烧|走失|地震|台风|紧急|急救)/.test(t)) return 'emergency';
+  if (/(体检|检查|有没有问题|风险|完整性|核对|审计)/.test(t)) return 'audit';
+  if (/(改|调整|重排|补|加|删|换|移动|重订|重新安排)/.test(t)) return 'plan';
+  if (/(比较|哪个好|怎么去|怎么走|路线|交通|推荐|值得|好吃|餐厅|几点|在哪)/.test(t)) return 'research';
+  return 'ask';
+}
 function agentContext(requestId) {
   const idx = scopeDayIndices();
   const d = DAYS[clampDay(AGENT_TARGET_DAY)];
@@ -3922,12 +4068,22 @@ function agentContext(requestId) {
     base_version: BASE_VERSION,
     expected_revision: overlayHead(),
     request_id: requestId || '',
+    client_version: ITIN.meta.version || '',
     scope: AGENT_SCOPE,
     target: agentTarget(),
     // 全量简报永远发送；scope 只限制可修改范围，不限制模型阅读。
     trip_brief: buildTripBrief(),
     preferences: String(MONEY.brief || ''),
     transport_gaps: transportGaps(),
+    // 服务端用它校验 ID、锁定/已完成状态和日期，避免模型编造。
+    activity_index: DAYS.flatMap(d => {
+      const done = doneSet(d.date);
+      return d.items.map(it => ({
+        id: it.id, date: d.date, time: it.time, title: it.title,
+        locked: !!it.locked,
+        done: it.status === 'done' || done.has(it.id) || done.has(`${d.date}:${it.id}`)
+      }));
+    }),
     trip: {
       start: ITIN.meta.start, end: ITIN.meta.end, days: DAYS.length,
       hotels: ITIN.hotels.map(h => ({id:h.id, name:h.name, addr:h.addr, checkin:h.checkin, checkout:h.checkout}))
@@ -3954,6 +4110,53 @@ function pickAfterId(day, time) {
     if (m != null && m <= target && m >= bestMin) { bestMin = m; best = it.id; }
   }
   return best || (day.items[0] && day.items[0].id) || '';
+}
+/* 本地模式也尽量回答问题：按日期/关键词查已存行程，而不是只说“我不会”。 */
+function localAskReply(text) {
+  const t = String(text || '');
+  const lines = [];
+  let month = '', dayNum = '';
+  let m = /(?:2026[-\/])?12[\/月-](\d{1,2})/.exec(t);
+  if (m) { month = '12'; dayNum = m[1]; }
+  else {
+    m = /(?:2027[-\/])?0?1[\/月-](\d{1,2})/.exec(t);
+    if (m) { month = '01'; dayNum = m[1]; }
+  }
+  const date = month ? `2026-${month}-${String(dayNum).padStart(2, '0')}` : '';
+  const day = date ? DAYS.find(d => d.date === date) : null;
+  if (day) {
+    lines.push(`**${md(day.date)} · ${day.city} · ${day.title}**`);
+    for (const it of day.items) {
+      lines.push(`- ${it.time} ${it.title}${it.transport ? `（${transportLine(it.transport)}）` : ''}`);
+    }
+    const gaps = transportGaps().filter(g => g.date === day.date);
+    if (gaps.length) lines.push(`交通待补：${gaps.map(g => g.title).join('；')}`);
+  } else if (/(交通|怎么去|怎么走|路线|接驳)/.test(t)) {
+    const gaps = transportGaps().slice(0, 8);
+    lines.push('**当前检测到的交通缺口**');
+    if (!gaps.length) lines.push('- 暂时没有明显缺口；仍以官方时刻表为准。');
+    for (const g of gaps) lines.push(`- ${md(g.date)} ${g.title}`);
+  } else {
+    const hits = [];
+    const seen = new Set();
+    DAYS.forEach(d => {
+      for (const it of d.items) {
+        const key = String(it.title || '').replace(/[（(].*$/, '').slice(0, 4);
+        const hit = (key && t.includes(key)) || (d.city && t.includes(d.city));
+        if (!hit || seen.has(it.id)) continue;
+        seen.add(it.id);
+        hits.push({date:d.date, time:it.time, title:it.title});
+      }
+    });
+    if (hits.length) {
+      lines.push('**行程里相关的安排**');
+      for (const h of hits.slice(0, 8)) lines.push(`- ${md(h.date)} ${h.time} ${h.title}`);
+    }
+  }
+  if (!lines.length) return '';
+  lines.push('');
+  lines.push('（本地模式只查已存行程，不联网；云端模式可以比较班次、耗时和备选。）');
+  return lines.join('\n');
 }
 function localAgentReply(text) {
   const d = agentDayObj();
@@ -3998,19 +4201,21 @@ function localAgentReply(text) {
     ]};
   }
   if (!patch) {
-    return {text:`我现在是本地规则模式，能处理「累了 / 冷 / 下雨 / 不想排队 / 想喝酒 / 想吃甜品」这几类调整。\n\n配好 Supabase Edge Function 和 DeepSeek Key 后就能自由对话，并支持跨日 / 剩余全程重规划；也可以进「规划台」，复制上下文到 DeepSeek 生成方案，再粘回来应用。`};
+    const ask = localAskReply(text);
+    if (ask) return {text:ask, patch:null, mode:'ask'};
+    return {text:`我现在是本地规则模式，能处理「累了 / 冷 / 下雨 / 不想排队 / 想喝酒 / 想吃甜品」这几类调整。\n\n配好 Supabase Edge Function 和 DeepSeek Key 后就能自由问答，并支持跨日 / 剩余全程重规划；也可以进「规划台」，复制上下文到 DeepSeek 生成方案，再粘回来应用。`, patch:null, mode:'ask'};
   }
   const scopeNote = AGENT_SCOPE === 'day' ? `只影响 ${md(d.date)}` : `本地规则先只调整 ${md(d.date)}；跨日请用云端或规划台`;
   patch.scope = 'day';
   patch.target = {date:d.date};
-  return {text:`给你一版「${patch.title}」，${scopeNote}。确认后才写入，随时可撤销。`, patch};
+  return {text:`给你一版「${patch.title}」，${scopeNote}。确认后才写入，随时可撤销。`, patch, mode:'plan'};
 }
 async function callAgentAPI(text, requestId) {
   if (!MONEY.roomCode) {
     throw new Error('云端管家需要房间码：请先在「花销 → 设置」创建或加入共享账本');
   }
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 28000);
+  const timer = setTimeout(() => ctrl.abort(), 48000);
   try {
     const headers = {'Content-Type':'application/json', 'apikey':SYNC.anonKey};
     // sb_publishable_... 不是 JWT，放进 Authorization 会被网关判为无效 JWT；
@@ -4024,13 +4229,14 @@ async function callAgentAPI(text, requestId) {
         member: memberId(),
         request_id: requestId,
         message: text,
+        mode_hint: agentModeHint(text),
         scope: AGENT_SCOPE,
         target: agentTarget(),
         expected_revision: overlayHead(),
         base_version: BASE_VERSION,
         context: agentContext(requestId),
         memories: enabledMemories().map(m => ({text:m.text, type:m.type, scope:m.scope})),
-        history: CHAT.slice(-8).map(m => ({role:m.role, text:String(m.text).slice(0, 500)}))
+        history: CHAT.slice(-8).map(m => ({role:m.role, text:String(m.text).slice(0, 800)}))
       })
     });
     if (!res.ok) {
@@ -4040,8 +4246,9 @@ async function callAgentAPI(text, requestId) {
     }
     const data = await res.json();
     if (data.error) throw new Error(data.error);
-    if (!data.reply) throw new Error('空回复');
-    return {text:String(data.reply).slice(0, 2000), patch:data.patch || data.proposal || null};
+    const result = normalizeAgentResult(data);
+    if (!result.text) throw new Error('空回复');
+    return result;
   } finally { clearTimeout(timer); }
 }
 async function sendAgent(text) {
@@ -4061,30 +4268,37 @@ async function sendAgent(text) {
       try { reply = await callAgentAPI(text, reqId); }
       catch (e) {
         reply = localAgentReply(text);
+        reply.mode = reply.patch ? 'plan' : 'ask';
         reply.text = `云端助手暂时不可用（${e.name === 'AbortError' ? '超时' : e.message}），先用本地规则给你一版：\n\n` + reply.text;
+        reply.warnings = ['本次是本地规则回答，没有读取云端模型'];
       }
     } else {
       await new Promise(r => setTimeout(r, 320));
       reply = localAgentReply(text);
+      reply.mode = reply.patch ? 'plan' : 'ask';
     }
     if (reqNo !== AGENT_REQUEST_SEQ) return; // 已切换范围/日期，丢弃过期结果
     if (reply.patch) {
-      const merged = Object.assign({
-        scope: sendScope, target: sendTarget, expected_revision: sendBaseRev,
-        base_version: BASE_VERSION, proposal_id: reqId, request_id: reqId
-      }, reply.patch);
+      // 注意顺序：scope/target 必须覆盖模型返回值，防止模型自行扩大写入范围。
+      const merged = mergeAgentPatch(reply.patch, sendScope, sendTarget, sendBaseRev, reqId);
       const v = validatePatch(merged);
       if (!v.ok) {
         reply.text += '\n\n（这版方案没有通过校验：' + v.errors.slice(0, 2).join('；') + '）';
         reply.patch = null;
+        reply.mode = 'ask';
+        reply.warnings = (reply.warnings || []).concat(v.errors.slice(0, 4));
       } else {
         reply.patch = v.patch;
-        reply.warnings = v.warnings || [];
+        reply.warnings = (reply.warnings || []).concat(v.warnings || []);
       }
     }
   } finally { AGENT_BUSY = false; }
   if (reqNo !== AGENT_REQUEST_SEQ) return;
   CHAT.push({role:'assistant', text:reply.text, patch:reply.patch || null,
+    mode:reply.mode || (reply.patch ? 'plan' : 'ask'),
+    audit:reply.audit || [], candidates:reply.candidates || [],
+    openTasks:reply.openTasks || [], citations:reply.citations || [],
+    assumptions:reply.assumptions || [], followups:reply.followups || [],
     warnings:reply.warnings || [], at:Date.now()});
   saveChat();
   if (reply.patch) {
@@ -4092,16 +4306,78 @@ async function sendAgent(text) {
     AGENT_PREVIEW = {patch:reply.patch, diff,
       error:diff.errors.length ? diff.errors.slice(0, 2).join('；') : '',
       warnings:(reply.warnings || []).concat(diff.warnings || [])};
+  } else {
+    AGENT_PREVIEW = null;
   }
   renderAgentView();
 }
+function agentAuditHTML(list) {
+  if (!Array.isArray(list) || !list.length) return '';
+  return `<div class="ai-block"><div class="ab-title">行程体检</div>${list.map(a =>
+    `<div class="ai-audit-row ${esc(a.severity || 'info')}"><span class="sev"></span><div class="at">
+      <b>${esc(a.title || '')}${a.date ? ` · ${esc(md(a.date))}` : ''}</b>
+      ${a.detail ? `<span>${esc(a.detail)}</span>` : ''}
+      ${a.action ? `<em>→ ${esc(a.action)}</em>` : ''}
+    </div></div>`).join('')}</div>`;
+}
+function agentCandidatesHTML(list) {
+  if (!Array.isArray(list) || !list.length) return '';
+  const conf = c => c === 'verified' ? '已核实' : c === 'estimated' ? '估算' : '待核实';
+  return `<div class="ai-block"><div class="ab-title">方案对比</div><div class="cand-list">${list.map(c => {
+    c = c && typeof c === 'object' ? c : {};
+    const pros = Array.isArray(c.pros) ? c.pros : [];
+    const cons = Array.isArray(c.cons) ? c.cons : [];
+    const meta = [
+      c.mode, c.duration_min != null ? c.duration_min + ' 分钟' : '',
+      c.cost_jpy != null ? '¥' + Number(c.cost_jpy).toLocaleString() : '',
+      c.transfers != null ? '换乘 ' + c.transfers + ' 次' : '',
+      c.booking
+    ].filter(Boolean).join(' · ');
+    return `<div class="cand-card">
+      <div class="ch"><span class="cn">${esc(c.name || '候选方案')}</span><span class="cc ${esc(c.confidence || 'unknown')}">${esc(conf(c.confidence))}</span></div>
+      ${meta ? `<div class="cm">${esc(meta)}</div>` : ''}
+      ${pros.length || cons.length ? `<div class="cn2">
+        <div><b>优点</b>${pros.length ? pros.map(x => '· ' + esc(x)).join('<br>') : '—'}</div>
+        <div><b>注意</b><span>${cons.length ? cons.map(x => '· ' + esc(x)).join('<br>') : '—'}</span></div>
+      </div>` : ''}
+      ${c.note ? `<div class="cm">${esc(c.note)}</div>` : ''}
+      ${c.booking_url ? `<div class="ai-cite"><a href="${esc(c.booking_url)}" target="_blank" rel="noopener noreferrer">购票/查询入口</a></div>` : ''}
+    </div>`;
+  }).join('')}</div></div>`;
+}
+function agentTasksHTML(list) {
+  if (!Array.isArray(list) || !list.length) return '';
+  return `<div class="ai-block"><div class="ab-title">还需要确认</div>${list.map(t =>
+    `<div class="ai-task">${esc(t)}</div>`).join('')}</div>`;
+}
+function agentCitationsHTML(list) {
+  if (!Array.isArray(list) || !list.length) return '';
+  return `<div class="ai-block"><div class="ab-title">来源</div>${list.map(c =>
+    `<span class="ai-cite">${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.title || c.url)}</a>` : esc(c.title || '')}${c.observed_at ? ' · ' + esc(c.observed_at) : ''}</span>`).join('')}
+    <div class="ai-note">来源由模型提供，本次没有联网核实；购票或出行前请查官方页面。</div></div>`;
+}
 function chatHTML() {
   if (!CHAT.length) {
-    return `<div class="ai-empty"><b>我看得到全部 11 天行程、预订和你的长期说明。</b><br>可以让我补交通、按预算重排、或临时改今天：累了、下雨、不想排队、想喝酒…<br>我会给一版可撤销的方案，你确认后才生效。</div>`;
+    return `<div class="ai-empty"><b>我看得到全部 11 天行程、预订和你的长期说明。</b><br>可以问我“12/26 怎么去河口湖”“哪天最累”“交通还缺哪几段”，也可以让我补交通、按预算重排、或临时改今天。<br>先回答，再决定要不要改；调整确认后才生效，随时可撤销。</div>`;
   }
   return CHAT.map((m, i) => {
     if (m.role === 'user') return `<div class="ai-msg user"><div class="bubble">${esc(m.text)}</div></div>`;
-    return `<div class="ai-msg"><div class="avatar">✦</div><div class="bubble">${esc(m.text)}${m.patch ? `<div style="margin-top:8px"><button class="btn primary" data-preview-msg="${i}" style="padding:8px 11px;font-size:11px">查看调整方案</button></div>` : ''}</div></div>`;
+    const mode = m.mode || (m.patch ? 'plan' : 'ask');
+    const extras = [
+      agentAuditHTML(m.audit),
+      agentCandidatesHTML(m.candidates),
+      agentTasksHTML(m.openTasks),
+      agentCitationsHTML(m.citations),
+      (m.assumptions || []).length ? `<div class="ai-note">假设：${esc(m.assumptions.join('；'))}</div>` : '',
+      (m.followups || []).length ? `<div class="ai-note">下一步：${esc(m.followups.join('；'))}</div>` : '',
+      (m.warnings || []).length ? `<div class="ai-warn">${esc(m.warnings.slice(0, 4).join('；'))}</div>` : ''
+    ].filter(Boolean).join('');
+    return `<div class="ai-msg"><div class="avatar">✦</div><div class="bubble ai-rich">
+      <span class="ai-mode-chip ${esc(mode)}">${esc(agentModeLabel(mode))}</span>
+      <div class="ai-md">${agentMd(m.text)}</div>
+      ${extras}
+      ${m.patch ? `<div style="margin-top:8px"><button class="btn primary" data-preview-msg="${i}" style="padding:8px 11px;font-size:11px">查看调整方案</button></div>` : ''}
+    </div></div>`;
   }).join('');
 }
 function patchScopeText(p) {
@@ -4182,7 +4458,7 @@ function renderChatView() {
     <div class="ai-state-chips">${AGENT_CHIPS.map(c => `<button data-state-chip="${esc(c.text)}" data-chip-scope="${esc(c.scope || '')}">${esc(c.label)}</button>`).join('')}</div>
     <div class="agent-log" id="agentLog">${chatHTML()}</div>
     ${patchPreviewHTML()}`;
-  $('#sheetFoot').innerHTML = `<div class="ai-compose"><textarea id="aiInput" rows="1" placeholder="${AGENT_BUSY ? '正在看行程…' : (AGENT_SCOPE === 'day' ? '想怎么调整今天？' : '想怎么调整这段行程？')}" ${AGENT_BUSY ? 'disabled' : ''}></textarea><button id="aiSend" aria-label="发送" ${AGENT_BUSY ? 'disabled' : ''}>↑</button></div>`;
+  $('#sheetFoot').innerHTML = `<div class="ai-compose"><textarea id="aiInput" rows="1" placeholder="${AGENT_BUSY ? '正在读全量行程、预订与交通缺口…' : (AGENT_SCOPE === 'day' ? '问点什么，或说想怎么调整今天…' : '问点什么，或说想怎么调整这段行程…')}" ${AGENT_BUSY ? 'disabled' : ''}></textarea><button id="aiSend" aria-label="发送" ${AGENT_BUSY ? 'disabled' : ''}>↑</button></div>`;
   const send = $('#aiSend');
   if (send) send.onclick = () => { const el = $('#aiInput'); if (el) sendAgent(el.value); };
   const scopeSel = $('#agentScope');
