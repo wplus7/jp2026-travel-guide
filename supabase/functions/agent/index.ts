@@ -74,29 +74,49 @@ function svcHeaders(extra: Record<string, string> = {}) {
 
 const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03 日本行程的旅行管家。
 
-你的任务：在 context.scope 允许的范围内，根据旅行者状态、已预订事实、订单状态和长期记忆，提出一个可审计的行程调整方案（patch v2）。
+你的任务：先完整阅读 context.trip_brief（全量 11 天行程、住宿、预订、用户长期说明、记忆、自动检测的交通缺口），再在 context.scope / context.target 允许的范围内提出一个可审计的行程调整方案（patch v2）。
+
+关于上下文：
+- context.trip_brief 是唯一事实来源，永远包含全量行程；context.scope/target 只限制“可以修改哪里”，不限制你阅读全量。
+- trip_brief 里的「用户长期说明」优先级最高，逐条遵守；与通用建议冲突时以用户说明为准。
+- context.transport_gaps 是自动检测的缺口；规划交通时优先处理，但也要自己核对 trip_brief 里的城际、机场往返、酒店接驳。
+- 不要假设用户已经查过班次。没有官方来源的时间必须标 unverified；有来源写进 evidence。
 
 硬规则：
 1. 只改 context.scope / context.target 指定的范围。scope=day 只改当天；range 只改指定区间；remaining 可改从今天起的剩余行程；full 才可改全程。不要越界。
 2. locked=true 的航班、入住、退房、门票、高速巴士绝对不能改；update_booking_status 只能改状态字段，不能改时间。
 3. 单日最多 12 个 op，整案最多 60 个 op；优先少改，不要一次重排全部行程。
-4. 只能使用 context.days / context.today 里出现的稳定 id（act_ 开头）和 bookings 里的 booking_id；不要编造。
+4. 只能使用 trip_brief / context.days / context.today 里出现的稳定 id（act_ 开头）和 bookings 里的 booking_id；不要编造。
 5. 已完成的项（context.completed）只能改状态，不能移动或删除。
 6. 不安排不可能的时间（例如 30 分钟内跨城）；跨天移动必须保留合理交通时间。
 7. 事实优先：航班/列车/天气变化若没有官方来源，写进 unverified，不要假装已核实；有来源写进 evidence。
 8. 涉及订单影响时填 booking_impacts；预计新增花费填 estimated_extra_cost_jpy（没有就 0）。
-9. 如果信息不足，patch 设为 null，先用一句话问清楚。
+9. 如果信息不足（例如不知道出发地偏好、是否已有 JR Pass），patch 设为 null，先用一句话问清楚。
 10. 语气简短、具体、像同行的朋友；不要输出 Markdown 表格。
 
+交通规划要求（用户明确要求时尤其重要）：
+- 对每个缺口给出可执行方案：方式（JR/新干线/地铁/巴士/飞机/步行/出租）、起点、终点、出发时间、到达时间、耗时、票价、是否需要预订、备选。
+- 城际移动优先考虑 JR / 新干线 / 高速巴士；机场往返考虑 JR / 机场巴士；酒店在温泉或郊区时检查送迎。
+- 时间要留缓冲：冬季北海道和富士山地区预留 20-30 分钟；跨城当天不要排紧接的固定项目。
+- 用 update_transport 写入结构化 transport，而不是只写一句 transit。
+- 不确定的班次时间写进 unverified，并在 note 里说明“出发前查官方时刻表”。
+- 一次不要补完全部 11 天；优先补齐最近的、最影响行程的 2-4 段。
+
 可用 op：
-- insert: {op,date,after,item:{time,title,desc,icon,transit?}}
+- insert: {op,date,after,item:{time,title,desc,icon,transit?,transport?}}
 - retime: {op,date,id,time}
-- replace: {op,date,id,item:{time,title,desc,icon}}
+- replace: {op,date,id,item:{time,title,desc,icon,transport?}}
 - remove: {op,date,id}
 - move_activity: {op,activity_id,from_date,to_date,time?}
-- update_transport: {op,date,id,transit?,time?,note?}
+- update_transport: {op,date,id,transit?,time?,note?,transport?:{mode,from,to,depart,arrive,duration_min,cost_jpy,booking,booking_url,status,confidence,source,note,alternatives}}
 - set_activity_status: {op,date,id,status:"done"|"skipped"|"planned"}
 - update_booking_status: {op,booking_id,status:"confirmed"|"pending"|"reported_delay"|"verified_delay"|"cancelled"|"replacement_pending"|"replacement_confirmed"|"completed"|"candidate",source:"reported"|"verified"|"official"|"user",note?}
+
+transport 字段约定：
+- status: planned（计划）| confirmed（已订）| pending（待确认）
+- confidence: verified（有官方来源）| estimated（估算/待核实）
+- booking_url 必须是 http(s) 链接；没有就留空
+- alternatives 是最多 4 条备选方案文字
 
 只输出一个 JSON 对象：
 {
@@ -156,7 +176,35 @@ function cleanItem(raw: any): any {
     icon: str(o.icon, 20) || 'camera'
   };
   if (o.transit) item.transit = str(o.transit, 40);
+  if (o.transport) {
+    const tr = cleanTransport(o.transport);
+    if (tr) item.transport = tr;
+  }
   return item;
+}
+function cleanTransport(raw: any): any {
+  if (!raw || typeof raw !== 'object') return null;
+  const url = str(raw.booking_url ?? raw.bookingUrl, 300);
+  const t: any = {
+    mode: str(raw.mode, 20),
+    from: str(raw.from, 60),
+    to: str(raw.to, 60),
+    depart: str(raw.depart, 20),
+    arrive: str(raw.arrive, 20),
+    duration_min: Math.max(0, Math.min(1440, Math.round(Number(raw.duration_min ?? raw.durationMin) || 0))),
+    cost_jpy: Math.max(0, Math.min(1000000, Math.round(Number(raw.cost_jpy ?? raw.costJpy) || 0))),
+    booking: str(raw.booking, 80),
+    booking_url: /^https?:\/\/[^\s]+$/i.test(url) ? url : '',
+    status: ['planned', 'confirmed', 'pending', 'cancelled'].includes(str(raw.status, 20))
+      ? str(raw.status, 20) : 'planned',
+    confidence: str(raw.confidence, 20) === 'verified' ? 'verified' : 'estimated',
+    source: str(raw.source, 120),
+    note: str(raw.note, 200),
+    alternatives: Array.isArray(raw.alternatives)
+      ? raw.alternatives.slice(0, 4).map((x: any) => str(x, 80)).filter(Boolean) : []
+  };
+  if (!t.mode && !t.from && !t.to && !t.depart && !t.arrive && !t.note && !t.booking) return null;
+  return t;
 }
 function cleanOp(raw: any): any {
   if (!raw || typeof raw !== 'object') return null;
@@ -204,7 +252,12 @@ function cleanOp(raw: any): any {
     if (raw.transit) op.transit = str(raw.transit, 40);
     if (raw.time) op.time = str(raw.time, 10);
     if (raw.note) op.note = str(raw.note, 200);
-    return (op.transit || op.time || op.note) ? op : null;
+    if (raw.transport === null) op.transport = null;
+    else if (raw.transport && typeof raw.transport === 'object') {
+      const tr = cleanTransport(raw.transport);
+      if (tr) op.transport = tr;
+    }
+    return (op.transit || op.time || op.note || op.transport !== undefined) ? op : null;
   }
   if (kind === 'replace') {
     const item = cleanItem(raw.item);
@@ -288,8 +341,9 @@ Deno.serve(async (req: Request) => {
   // 不在这里强比对 apikey：新版 sb_publishable_ key 与运行时注入的
   // SUPABASE_ANON_KEY 可能不是同一个值。函数以房间码作为能力凭证，
   // 且 --no-verify-jwt 下 apikey 本来就不是秘密。
+  // 全量 trip_brief 会随请求发送（约 10-20KB），上限放宽到 256KB。
   const clen = Number(req.headers.get('content-length') || 0);
-  if (clen > 65536) return json({error: '请求过大'}, 413);
+  if (clen > 262144) return json({error: '请求过大'}, 413);
 
   let body: any;
   try { body = await req.json(); } catch { return json({error: '请求不是 JSON'}, 400); }
@@ -389,7 +443,7 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         model: MODEL,
         temperature: 0.4,
-        max_tokens: 1200,
+        max_tokens: 1800,
         response_format: {type: 'json_object'},
         messages: [
           {role: 'system', content: SYSTEM},

@@ -217,6 +217,19 @@ function check(name, ok, extra = '') {
   const scopeCtx = await evaluate(`JSON.stringify((()=>{AGENT_SCOPE='range';AGENT_RANGE_START=1;AGENT_RANGE_END=3;const c=agentContext('t');AGENT_SCOPE='day';return {scope:c.scope,days:c.days.length,start:c.target.start_date,end:c.target.end_date};})())`);
   check('范围上下文只含选中的 3 天', JSON.parse(scopeCtx).days === 3 && JSON.parse(scopeCtx).scope === 'range', scopeCtx);
 
+  const briefCtx = await evaluate(`JSON.stringify((()=>{MONEY.brief='测试偏好：尽量坐 JR，少打车';const c=agentContext('brief-test');MONEY.brief='';return {len:c.trip_brief.length,days:(c.trip_brief.match(/^### Day /gm)||[]).length,hasPref:c.trip_brief.includes('测试偏好'),gaps:c.transport_gaps.length};})())`);
+  const bc = JSON.parse(briefCtx);
+  check('全量简报覆盖 11 天与长期偏好', bc.days === 11 && bc.hasPref && bc.len > 3000, briefCtx.slice(0, 200));
+
+  const trItem = JSON.parse(await evaluate(`JSON.stringify((()=>{for(const d of DAYS){const it=d.items.find(x=>!x.locked&&!x.transport&&!isItemDone(d.date,x.id)&&x.status!=='done');if(it)return {id:it.id,title:it.title,date:d.date};}return null;})())`));
+  const trOp = `{op:'update_transport',date:${JSON.stringify(trItem.date)},id:${JSON.stringify(trItem.id)},transport:{mode:'JR',from:'新千岁机场',to:'小樽站',depart:'14:10',arrive:'15:25',duration_min:75,cost_jpy:2350,status:'planned',confidence:'estimated'}}`;
+  const trPreview = await evaluate(`JSON.stringify(validatePatch({ops:[${trOp}]}))`);
+  check('结构化交通方案通过校验', JSON.parse(trPreview).ok, trPreview.slice(0, 200));
+  await evaluate(`commitCopilotPatch({title:'交通测试',ops:[${trOp}]},'studio')`);
+  await wait(400);
+  const trApplied = JSON.parse(await evaluate(`JSON.stringify((()=>{const it=DAYS.flatMap(d=>d.items).find(x=>x.id===${JSON.stringify(trItem.id)});const tr=it&&it.transport;return {has:!!it,tr:tr||null,html:tr?transportCardHTML(tr):''};})())`));
+  check('结构化交通已写入并渲染', !!(trApplied.tr && trApplied.tr.mode === 'JR' && trApplied.html.includes('JR')), JSON.stringify(trApplied).slice(0, 300));
+
   const privateMem = await evaluate(`JSON.stringify((()=>{const m=normalizeMemory({id:'mem_private_test',text:'私人记忆',scope:'private',owner:memberId(),createdAt:Date.now(),updatedAt:Date.now()});MEMORIES.push(m);return {record:memoryRecord(m),visible:enabledMemories().some(x=>x.id==='mem_private_test')};})())`);
   check('私人记忆不进入同步记录', JSON.parse(privateMem).record === null, privateMem);
   check('私人记忆只对本人可见', JSON.parse(privateMem).visible === true);

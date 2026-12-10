@@ -247,6 +247,17 @@ body:not([data-tab="days"]) #hero{display:none}
   color:var(--cobalt-text);background:var(--cobalt-soft);border-radius:7px;padding:3px 8px;
 }
 .transit:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+.tr-card{margin-top:7px;padding:8px 10px;border-radius:11px;background:var(--cobalt-soft);color:var(--ink);font-size:11px;line-height:1.5}
+.tr-top{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-weight:750}
+.tr-mode{flex:0 0 auto;border-radius:6px;padding:1px 6px;font-size:9.5px;font-weight:800;background:var(--cobalt-bg);color:var(--cobalt-fg)}
+.tr-route{font-weight:800}
+.tr-meta{color:var(--muted);font-size:10px;margin-top:2px;font-variant-numeric:tabular-nums}
+.tr-card a{color:var(--cobalt-text);font-weight:700}
+.tr-note{font-size:10.5px;color:var(--muted);margin-top:2px}
+.tr-alt{font-size:10px;color:var(--muted);margin-top:3px}
+.tr-badge{font-size:9px;border-radius:5px;padding:1px 5px;background:var(--card);color:var(--muted);font-weight:700}
+.tr-badge.ok{background:var(--mint-soft);color:var(--mint-text)}
+.tr-badge.warn{background:var(--amber-soft);color:var(--amber-text)}
 .tipbox{
   margin-top:15px;padding:12px 14px;background:var(--amber-soft);color:var(--ink);
   border-radius:16px;transform:rotate(-.35deg);
@@ -730,6 +741,20 @@ body.sheet-open .ai-fab{display:none}
 .mem-toggle.on{background:var(--mint-bg)}
 .mem-toggle.on:after{left:19px;background:var(--mint-fg)}
 .mem-status{font-size:10.5px;color:var(--muted);margin:2px 0 10px}
+.brief-box{margin:4px 0 14px;padding:12px 13px;border-radius:16px;background:var(--lilac-soft);border:1.5px solid var(--line)}
+.brief-box h4{margin:0 0 4px;font-size:12.5px}
+.brief-box .bh{font-size:10px;color:var(--muted);line-height:1.6;margin-bottom:8px}
+.brief-edit{
+  width:100%;min-height:110px;font-size:12.5px;line-height:1.6;padding:10px 11px;border-radius:12px;
+  background:var(--card);border:1.5px solid var(--line);resize:vertical;
+}
+.brief-actions{display:flex;gap:7px;margin-top:7px}
+.brief-actions .btn{flex:1;padding:9px 5px;font-size:11px}
+.brief-pre{
+  white-space:pre-wrap;word-break:break-word;font-size:10.5px;line-height:1.65;
+  background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px;
+  max-height:360px;overflow:auto;margin:8px 0 0;
+}
 .mem-empty{font-size:12px;color:var(--muted);padding:16px 4px;text-align:center;line-height:1.7}
 .search-bar{display:flex;gap:7px;margin:4px 0 12px}
 .search-bar input{font-size:14px;padding:10px 12px;border-radius:13px}
@@ -1198,6 +1223,7 @@ function defaultMoney() {
     members: DEFAULT_MEMBERS.map(m => ({...m})),
     rates: {...DEFAULT_RATES}, ratesUpdatedAt: '',
     budget: {totalJPY: 0, categories: {}},
+    brief: '',
     expenses: [], settingsUpdatedAt: 0
   };
 }
@@ -1211,6 +1237,7 @@ function migrateMoney(m) {
   out.rates = Object.assign({}, DEFAULT_RATES, m.rates || {});
   out.budget = Object.assign({totalJPY:0, categories:{}}, m.budget || {});
   out.budget.totalJPY = Math.max(0, Math.round(Number(out.budget.totalJPY) || 0));
+  out.brief = String(m.brief || '').slice(0, 6000);
   out.expenses = Array.isArray(m.expenses) ? m.expenses.map(normalizeRecord) : [];
   out.settingsUpdatedAt = Number(out.settingsUpdatedAt) || 0;
   return out;
@@ -1334,6 +1361,30 @@ function mapsUrl(day) {
   return `https://www.google.com/maps/dir/?api=1&origin=${p(ids[0])}&destination=${p(ids[ids.length - 1])}`
     + (wp ? `&waypoints=${encodeURIComponent(wp)}` : '') + '&travelmode=transit';
 }
+function transportCardHTML(t) {
+  if (!t || typeof t !== 'object') return '';
+  const route = (t.from || t.to) ? `${esc(t.from || '出发地')} → ${esc(t.to || '目的地')}` : '';
+  const time = (t.depart || t.arrive)
+    ? `${esc(t.depart || '')}${t.depart && t.arrive ? '–' : ''}${esc(t.arrive || '')}` : '';
+  const meta = [
+    time,
+    t.duration_min ? t.duration_min + ' 分钟' : '',
+    t.cost_jpy ? '¥' + Number(t.cost_jpy).toLocaleString() : ''
+  ].filter(Boolean).join(' · ');
+  const statusLabel = {planned:'待定', confirmed:'已订', pending:'待确认', cancelled:'已取消'}[t.status] || '';
+  const statusBadge = statusLabel
+    ? `<span class="tr-badge ${t.status === 'confirmed' ? 'ok' : t.status === 'cancelled' ? 'warn' : ''}">${statusLabel}</span>` : '';
+  const confBadge = `<span class="tr-badge ${t.confidence === 'verified' ? 'ok' : 'warn'}">${t.confidence === 'verified' ? '已核实' : '待核实'}</span>`;
+  const book = t.booking || t.booking_url
+    ? `<div class="tr-meta">${t.booking ? '预订：' + esc(t.booking) : ''}${t.booking_url ? (t.booking ? ' · ' : '') + `<a href="${esc(t.booking_url)}" target="_blank" rel="noopener">查看</a>` : ''}</div>` : '';
+  return `<div class="tr-card">
+    <div class="tr-top"><span class="tr-mode">${esc(t.mode || '交通')}</span>${route ? `<span class="tr-route">${route}</span>` : ''}${statusBadge}${confBadge}</div>
+    ${meta ? `<div class="tr-meta">${esc(meta)}</div>` : ''}
+    ${t.note ? `<div class="tr-note">${esc(t.note)}</div>` : ''}
+    ${book}
+    ${(t.alternatives || []).length ? `<div class="tr-alt">备选：${esc(t.alternatives.join('；'))}</div>` : ''}
+  </div>`;
+}
 function renderDay(i) {
   state.day = i;
   const d = DAYS[i];
@@ -1357,6 +1408,7 @@ function renderDay(i) {
         </div>
         <p>${esc(it.desc)}</p>
         ${it.transit ? `<span class="transit">${esc(it.transit)}</span>` : ''}
+        ${transportCardHTML(it.transport)}
       </div>
     </div>`;
   }).join('');
@@ -1644,9 +1696,17 @@ function expenseRecord(e) {
 function settingsRecord() {
   return {
     rec_id: 'settings', kind: 'settings',
-    payload: {members: MONEY.members, rates: MONEY.rates, ratesUpdatedAt: MONEY.ratesUpdatedAt, budget: MONEY.budget},
+    payload: {members: MONEY.members, rates: MONEY.rates, ratesUpdatedAt: MONEY.ratesUpdatedAt,
+      budget: MONEY.budget, brief: MONEY.brief || ''},
     deleted: false, updated_at: MONEY.settingsUpdatedAt || Date.now(), updated_by: memberId()
   };
+}
+function saveBrief(text) {
+  MONEY.brief = String(text || '').replace(/\r\n/g, '\n').slice(0, 6000);
+  MONEY.settingsUpdatedAt = Date.now() + CLOCK_OFFSET;
+  saveMoney();
+  if (MONEY.roomCode) queueRecord(settingsRecord());
+  return MONEY.brief;
 }
 function queueRecord(rec) {
   if (!rec) return;
@@ -2382,6 +2442,7 @@ function applyRecords(rows) {
         if (p.members) MONEY.members = migrateMoney({members:p.members, expenses:[]}).members;
         if (p.rates) MONEY.rates = Object.assign({}, DEFAULT_RATES, p.rates);
         if (p.budget) MONEY.budget = Object.assign({totalJPY:0, categories:{}}, p.budget);
+        if (p.brief != null) MONEY.brief = String(p.brief).slice(0, 6000);
         MONEY.settingsUpdatedAt = u;
       }
       continue;
@@ -2885,6 +2946,7 @@ let AGENT_RANGE_START = 0;
 let AGENT_RANGE_END = 0;
 let AGENT_REQUEST_SEQ = 0;
 let AGENT_QUERY = '';
+let AGENT_BRIEF_OPEN = false;
 
 const AGENT_CHIPS = [
   {label:'今天累了', text:'今天走累了，想放慢一点。'},
@@ -2892,7 +2954,8 @@ const AGENT_CHIPS = [
   {label:'下雨了', text:'今天下雨了，想改成室内备选。'},
   {label:'不想排队', text:'不想排长队，帮我错峰安排。'},
   {label:'想喝酒', text:'晚上想去居酒屋喝一杯。'},
-  {label:'想吃甜品', text:'下午想吃甜品、坐一会儿。'}
+  {label:'想吃甜品', text:'下午想吃甜品、坐一会儿。'},
+  {label:'帮我补交通', text:'我的交通还没规划完。请先看全量行程和交通缺口，优先补齐城际、机场往返和酒店接驳，给出可执行的交通方案。'}
 ];
 const OP_ICONS = new Set(Object.keys(ICONS));
 const PATCH_SCOPES = new Set(['item','day','range','remaining','full']);
@@ -3015,7 +3078,16 @@ function normalizePatchRecord(p, updatedAt) {
     reason: String(p.reason || '').slice(0, 300),
     title: String(p.title || '行程调整').slice(0, 60),
     summary: String(p.summary || '').slice(0, 300),
-    ops: rawOps.filter(o => o && typeof o === 'object').slice(0, MAX_PATCH_OPS_TOTAL).map(migrateOpIds),
+    ops: rawOps.filter(o => o && typeof o === 'object').slice(0, MAX_PATCH_OPS_TOTAL).map((op, i) => {
+      const m = migrateOpIds(op);
+      // 旧 patch 的新增项可能没存 id；用 patch id + 序号生成确定 id，
+      // 保证每次重建、同步到对方手机后都指向同一个活动。
+      if (m.op === 'insert' && m.item && typeof m.item === 'object' && !m.item.id && !m.item.uid) {
+        const seed = String(p.id || p.proposal_id || 'patch').replace(/[^a-zA-Z0-9]/g, '').slice(0, 20);
+        m.item.id = 'act_' + seed + i;
+      }
+      return m;
+    }),
     inverse: (Array.isArray(p.inverse) ? p.inverse : []).filter(o => o && typeof o === 'object').map(migrateOpIds),
     bookingImpacts: Array.isArray(p.booking_impacts) ? p.booking_impacts.slice(0, 20) : [],
     evidence: Array.isArray(p.evidence) ? p.evidence.slice(0, 20) : [],
@@ -3176,6 +3248,43 @@ function isoDate(s) {
 function opDate(op) {
   return String(op.date || op.from_date || isoDate(op.start) || '');
 }
+/* 结构化交通：补全一段移动的方式、时间、票价与可信度。
+   旧字段 transit 仍作为一句话徽章保留，transport 才是可编辑的交通方案。 */
+function normalizeTransport(raw) {
+  if (raw == null || raw === false) return null;
+  const o = raw && typeof raw === 'object' ? raw : {};
+  const safeUrl = String(o.booking_url || o.bookingUrl || '');
+  const out = {
+    mode: String(o.mode || '').trim().slice(0, 20),
+    from: String(o.from || '').trim().slice(0, 60),
+    to: String(o.to || '').trim().slice(0, 60),
+    depart: String(o.depart || '').trim().slice(0, 20),
+    arrive: String(o.arrive || '').trim().slice(0, 20),
+    duration_min: Math.max(0, Math.min(1440, Math.round(Number(o.duration_min ?? o.durationMin) || 0))),
+    cost_jpy: Math.max(0, Math.min(1000000, Math.round(Number(o.cost_jpy ?? o.costJpy) || 0))),
+    booking: String(o.booking || '').trim().slice(0, 80),
+    booking_url: /^https?:\/\/[^\s]+$/i.test(safeUrl) ? safeUrl.slice(0, 300) : '',
+    status: ['planned','confirmed','pending','cancelled'].includes(o.status) ? o.status : 'planned',
+    confidence: o.confidence === 'verified' ? 'verified' : 'estimated',
+    source: String(o.source || '').trim().slice(0, 120),
+    note: String(o.note || '').trim().slice(0, 200),
+    alternatives: Array.isArray(o.alternatives)
+      ? o.alternatives.slice(0, 4).map(x => String(x).trim().slice(0, 80)).filter(Boolean) : []
+  };
+  if (!out.mode && !out.from && !out.to && !out.depart && !out.arrive && !out.note && !out.booking) return null;
+  return out;
+}
+function transportLine(t) {
+  if (!t || typeof t !== 'object') return '';
+  const parts = [];
+  if (t.mode) parts.push(t.mode);
+  if (t.from || t.to) parts.push(`${t.from || '?'} → ${t.to || '?'}`);
+  if (t.depart || t.arrive) parts.push([t.depart, t.arrive].filter(Boolean).join('–'));
+  if (t.duration_min) parts.push(t.duration_min + ' 分钟');
+  if (t.cost_jpy) parts.push('¥' + Number(t.cost_jpy).toLocaleString());
+  if (t.booking) parts.push('预订 ' + t.booking);
+  return parts.join(' · ');
+}
 function normalizeItem(raw, forInsert = false) {
   const o = raw && typeof raw === 'object' ? raw : {};
   const item = {
@@ -3189,6 +3298,8 @@ function normalizeItem(raw, forInsert = false) {
   if (o.uid) item.uid = stableId(o.uid);
   if (o.legacyId) item.legacyId = String(o.legacyId);
   if (o.transit) item.transit = String(o.transit).trim().slice(0, 40);
+  const tr = normalizeTransport(o.transport);
+  if (tr) item.transport = tr;
   if (o.status && ['done','skipped','planned'].includes(o.status)) item.status = o.status;
   if (!forInsert && o.locked) item.locked = true;
   if (!forInsert && o.optional) item.optional = true;
@@ -3299,11 +3410,21 @@ function applyPatchToDays(days, patch) {
       cur.time = t;
     } else if (kind === 'update_transport') {
       if (op.transit != null) cur.transit = String(op.transit).trim().slice(0, 40);
+      if (op.transport === null) delete cur.transport;
+      else if (op.transport && typeof op.transport === 'object') {
+        const tr = normalizeTransport(Object.assign({}, cur.transport || {}, op.transport));
+        if (tr) cur.transport = tr;
+      }
       const t = normTime(op.time) || isoTime(op.start);
       if (t) cur.time = t;
       if (op.note) cur.desc = (String(cur.desc || '') + ' ' + String(op.note)).trim().slice(0, 400);
     } else if (kind === 'replace') {
-      const merged = normalizeItem(Object.assign({}, cur, op.item || {}));
+      const rawMerged = Object.assign({}, cur, op.item || {});
+      // replace 里只给部分 transport 字段时，与现有交通方案合并，避免丢字段。
+      if (cur.transport && op.item && op.item.transport && typeof op.item.transport === 'object') {
+        rawMerged.transport = Object.assign({}, cur.transport, op.item.transport);
+      }
+      const merged = normalizeItem(rawMerged);
       if (!merged.title || !merged.time) { errors.push('替换后缺少时间或标题'); continue; }
       day.items[idx] = Object.assign({}, cur, merged, {
         id: cur.id, uid: cur.uid || cur.id, legacyId: cur.legacyId,
@@ -3431,6 +3552,7 @@ function diffPatch(patch) {
       else if (a.date !== b.date) rows.push({type:'move', date:b.date, toDate:a.date, text:`${b.item.title}：${md(b.date)} → ${md(a.date)}`});
       else if (b.item.time !== a.item.time || b.item.title !== a.item.title ||
                b.item.desc !== a.item.desc || b.item.transit !== a.item.transit ||
+               JSON.stringify(b.item.transport || null) !== JSON.stringify(a.item.transport || null) ||
                b.item.status !== a.item.status) {
         rows.push({type:'chg', date:a.date, text:`${a.item.title}：${b.item.time} → ${a.item.time}`});
       }
@@ -3474,7 +3596,17 @@ function inverseOpsFor(patch) {
   return ops;
 }
 async function commitCopilotPatch(patch, source) {
-  const v = validatePatch(patch);
+  // 新增项必须在入库前拿到稳定 id：否则每次 rebuild 都会重新生成，
+  // 后续 patch / 撤销 / 对方手机都会对不上同一个活动。
+  const prepared = patch && typeof patch === 'object' ? JSON.parse(JSON.stringify(patch)) : patch;
+  const prepOps = prepared && (Array.isArray(prepared.ops) ? prepared.ops : prepared.operations);
+  if (Array.isArray(prepOps)) {
+    for (const op of prepOps) {
+      if (!op || op.op !== 'insert' || !op.item || typeof op.item !== 'object') continue;
+      if (!op.item.id && !op.item.uid) op.item.id = 'act_' + uid();
+    }
+  }
+  const v = validatePatch(prepared);
   if (!v.ok) { toast(v.errors[0] || '方案无效'); return false; }
   if (!v.patch.ops.length) { toast('方案没有可执行的操作'); return false; }
   const now = Date.now();
@@ -3605,6 +3737,145 @@ function agentScopeLabel() {
   const t = agentTarget();
   return AGENT_SCOPE === 'day' ? md(t.date) : `${md(t.start_date)} – ${md(t.end_date)}`;
 }
+/* ---- 全量行程简报：让 AI 每次都看到完整 11 天 + 偏好，而不只看当前 scope ---- */
+const MOVE_WORDS = /(出发|前往|乘车|搭乘|换乘|机场|空港|车站|码头|返回|回酒店|移动|抵达|到达|新干线|JR|地铁|巴士|出租|打车|步行|接驳|转场|去往|到站|坐车)/;
+function anaDayInfo(date) { return (ANA.days || []).find(x => x.date === date) || null; }
+function transportGaps() {
+  const gaps = [], seen = new Set();
+  const push = g => {
+    const k = [g.date, g.type, g.to || '', g.title].join('|');
+    if (seen.has(k)) return;
+    seen.add(k); gaps.push(g);
+  };
+  DAYS.forEach((d, di) => {
+    const legs = (anaDayInfo(d.date) || {}).legs || [];
+    const prevDay = di > 0 ? DAYS[di - 1] : null;
+    if (prevDay && prevDay.city !== d.city) {
+      const first = d.items[0];
+      push({date:d.date, type:'intercity', from:prevDay.city, to:d.city,
+        title:`${prevDay.city} → ${d.city}`,
+        detail:first ? `当天第一项：${first.time} ${first.title}` : ''});
+    }
+    d.items.forEach((it, j) => {
+      if (it.transport || it.transit) return;
+      const text = `${it.title || ''} ${it.desc || ''}`;
+      const prev = j > 0 ? d.items[j - 1] : null;
+      const leg = legs[j - 1] || legs.find(l => l.to && it.title &&
+        (String(l.to).includes(String(it.title).slice(0, 4)) || String(it.title).includes(String(l.to).slice(0, 4))));
+      const km = leg ? Number(leg.km) || 0 : 0;
+      const moving = MOVE_WORDS.test(text);
+      if (!prev) {
+        if (moving) push({date:d.date, type:'leg', to:it.id, from:'', km,
+          title:`前往「${it.title}」`, detail:'当天第一段移动，没有记录交通方式'});
+      } else if (moving || km >= 2) {
+        push({date:d.date, type:'leg', to:it.id, from:prev.title, km,
+          title:`${prev.title} → ${it.title}`,
+          detail:km ? `路线距离约 ${km} km（步行估算，仅作参考）` : '没有记录交通方式'});
+      }
+    });
+  });
+  for (const b of effectiveBookings()) {
+    if (!['pending','candidate','reported_delay','replacement_pending'].includes(b.status)) continue;
+    push({date:b.date, type:'booking', to:b.booking_id, from:'',
+      title:`${b.title}（订单 ${b.booking_id}）`, detail:`状态 ${b.status}，需要确认或补订`});
+  }
+  return gaps.slice(0, 40);
+}
+function buildTripBrief() {
+  const L = [];
+  const cities = [...new Set(DAYS.map(d => d.city))];
+  L.push('# 日本行程总览');
+  L.push(`- 日期：${ITIN.meta.start} 至 ${ITIN.meta.end}，共 ${DAYS.length} 天，2 人同行`);
+  L.push(`- 城市顺序：${cities.join(' → ')}`);
+  L.push(`- 行程版本：${ITIN.meta.version || '—'} · 基线 ${BASE_VERSION} · 当前 revision ${overlayHead()}`);
+  L.push(`- 地面移动参考：约 ${Math.round(Number(ANA.total_planned_km) || 0)} km（按坐标估算，不等于乘车时间）`);
+  L.push('');
+  L.push('## 用户长期说明（优先级最高，逐条遵守）');
+  const brief = String(MONEY.brief || '').trim();
+  L.push(brief || '（还没有填写。可在「行程管家 → 记忆」里补充：交通偏好、预算、体力、必去/不去、预约约束等。）');
+  L.push('');
+  L.push('## 已确认的偏好与硬约束');
+  const mems = enabledMemories();
+  if (!mems.length) L.push('- （暂无记忆）');
+  for (const m of mems) {
+    const kind = m.type === 'constraint' ? '硬约束' : m.type === 'fact' ? '事实' : '偏好';
+    L.push(`- [${kind}] ${m.text}${m.scope === 'private' ? '（私人，仅本机）' : ''}`);
+  }
+  L.push('');
+  L.push('## 住宿');
+  for (const h of ITIN.hotels) {
+    L.push(`- ${h.checkin} 至 ${h.checkout} · ${h.name}（${h.id}）· ${h.addr}` +
+      `${h.phone && h.phone !== '—' ? ' · ' + h.phone : ''}${h.note ? ' · ' + h.note : ''}`);
+  }
+  L.push('');
+  L.push('## 预订与票券（locked 表示不能改时间，只能改状态）');
+  for (const b of effectiveBookings()) {
+    const bits = [b.type || '', b.date || '', [b.start, b.end].filter(Boolean).join('–'),
+      '状态 ' + b.status, b.locked ? '锁定' : '', b.statusNote ? '备注 ' + b.statusNote : ''].filter(Boolean);
+    L.push(`- ${b.booking_id} · ${b.title} · ${bits.join(' · ')}`);
+  }
+  L.push('');
+  L.push('## 逐日行程（修改时必须使用这里的 activity_id）');
+  DAYS.forEach((d, i) => {
+    const a = anaDayInfo(d.date) || {};
+    const hotel = d.hotel ? HOTELS[d.hotel] : null;
+    L.push('');
+    L.push(`### Day ${i + 1} · ${d.date} ${d.weekday || ''} · ${d.city} · ${d.title}`);
+    if (hotel) L.push(`住宿：${hotel.name}（${hotel.id}）`);
+    if ((d.route || []).length) {
+      L.push(`路线：${d.route.map(id => (PLACES[id] && PLACES[id].name) || id).join(' → ')}` +
+        `${a.planned_km ? ` · 约 ${a.planned_km} km` : ''}`);
+    }
+    d.items.forEach((it, j) => {
+      const flags = [it.flex === 'fixed' ? '固定' : it.flex === 'optional' ? '可选' : '灵活'];
+      if (it.locked) flags.push('锁定');
+      if (it.status === 'skipped') flags.push('已跳过');
+      else if (it.status === 'done' || isItemDone(d.date, it.id)) flags.push('已完成');
+      L.push(`${j + 1}. ${it.time || '—'} ${it.title} ｜ id=${it.id} ｜ ${flags.join(' · ')}`);
+      if (it.desc) L.push(`   说明：${it.desc}`);
+      if (it.transit) L.push(`   交通备注：${it.transit}`);
+      if (it.transport) {
+        const t = it.transport;
+        L.push(`   交通方案：${transportLine(t)}`);
+        L.push(`   交通状态：${t.status || 'planned'} · 可信度 ${t.confidence === 'verified' ? '已核实' : '待核实'}` +
+          `${t.source ? ' · 来源 ' + t.source : ''}${t.note ? ' · ' + t.note : ''}`);
+        if ((t.alternatives || []).length) L.push(`   备选：${t.alternatives.join('；')}`);
+      } else if (!it.transit) {
+        L.push('   交通方案：未记录');
+      }
+      const leg = (a.legs || [])[j];
+      if (leg && Number(leg.km) >= 1) {
+        L.push(`   下一段参考：${leg.from} → ${leg.to} 约 ${leg.km} km（步行估算 ${leg.min} 分钟，非乘车时间）`);
+      }
+    });
+    if ((d.tips || []).length) L.push(`当天提示：${d.tips.join('；')}`);
+  });
+  L.push('');
+  L.push('## 待确认事项');
+  const pend = (ITIN.meta.pending || []).map(p => p.text || p).filter(Boolean);
+  if (!pend.length) L.push('- （暂无）');
+  for (const p of pend) L.push(`- ${p}`);
+  L.push('');
+  const gaps = transportGaps();
+  L.push('## 交通缺口（自动检测，规划时优先处理）');
+  if (!gaps.length) L.push('- 目前没有检测到明显缺口；仍应以官方时刻表为准。');
+  for (const g of gaps) {
+    L.push(`- ${g.date} · ${g.title}${g.detail ? ' · ' + g.detail : ''}` +
+      `${g.type === 'intercity' ? ' · 城际移动，需要完整交通方案' : ''}`);
+  }
+  L.push('');
+  L.push('## 给 AI 的使用说明');
+  L.push('- 本简报是全量事实来源；scope/target 只限制“可以修改哪里”，不影响阅读全量。');
+  L.push('- 规划交通时必须给出：方式、起点、终点、出发/到达时间、耗时、票价、是否需要预订、可信度。');
+  L.push('- 没有官方时刻表依据的时间写 unverified；不要编造班次。');
+  return L.join('\n').slice(0, 30000);
+}
+function agentItem(it) {
+  const o = {id:it.id, time:it.time, title:it.title, desc:it.desc,
+    transit:it.transit || '', status:it.status || '', locked:!!it.locked, flex:it.flex || 'flexible'};
+  if (it.transport) o.transport = it.transport;
+  return o;
+}
 function agentContext(requestId) {
   const idx = scopeDayIndices();
   const d = DAYS[clampDay(AGENT_TARGET_DAY)];
@@ -3612,8 +3883,7 @@ function agentContext(requestId) {
     const x = DAYS[i];
     return {
       date:x.date, title:x.title, city:x.city, weekday:x.weekday, hotel:x.hotel || '',
-      items: x.items.map(it => ({id:it.id, time:it.time, title:it.title, desc:it.desc,
-        transit:it.transit || '', status:it.status || '', locked:!!it.locked, flex:it.flex || 'flexible'}))
+      items: x.items.map(agentItem)
     };
   });
   const completed = [];
@@ -3631,14 +3901,17 @@ function agentContext(requestId) {
     request_id: requestId || '',
     scope: AGENT_SCOPE,
     target: agentTarget(),
+    // 全量简报永远发送；scope 只限制可修改范围，不限制模型阅读。
+    trip_brief: buildTripBrief(),
+    preferences: String(MONEY.brief || ''),
+    transport_gaps: transportGaps(),
     trip: {
       start: ITIN.meta.start, end: ITIN.meta.end, days: DAYS.length,
-      hotels: ITIN.hotels.map(h => ({id:h.id, name:h.name, checkin:h.checkin, checkout:h.checkout}))
+      hotels: ITIN.hotels.map(h => ({id:h.id, name:h.name, addr:h.addr, checkin:h.checkin, checkout:h.checkout}))
     },
     today: {
       date:d.date, title:d.title, city:d.city, hotel:d.hotel || '',
-      items: d.items.map(it => ({id:it.id, time:it.time, title:it.title, desc:it.desc,
-        transit:it.transit || '', status:it.status || '', locked:!!it.locked, flex:it.flex || 'flexible'}))
+      items: d.items.map(agentItem)
     },
     days,
     completed,
@@ -3801,7 +4074,7 @@ async function sendAgent(text) {
 }
 function chatHTML() {
   if (!CHAT.length) {
-    return `<div class="ai-empty"><b>我可以帮你临时改行程。</b><br>说说现在的状态：累了、下雨、不想排队、想喝酒…<br>我会给一版可撤销的方案，你确认后才生效。</div>`;
+    return `<div class="ai-empty"><b>我看得到全部 11 天行程、预订和你的长期说明。</b><br>可以让我补交通、按预算重排、或临时改今天：累了、下雨、不想排队、想喝酒…<br>我会给一版可撤销的方案，你确认后才生效。</div>`;
   }
   return CHAT.map((m, i) => {
     if (m.role === 'user') return `<div class="ai-msg user"><div class="bubble">${esc(m.text)}</div></div>`;
@@ -3940,7 +4213,18 @@ function renderStudioView() {
 }
 function renderMemoryView() {
   $('#sheetFoot').innerHTML = '';
+  const brief = String(MONEY.brief || '');
   $('#agentBody').innerHTML = `
+    <div class="brief-box">
+      <h4>给 AI 的长期说明</h4>
+      <div class="bh">会随房间同步给另一半，AI 每次对话都会读到。写交通偏好、预算、体力、必去/不去、预约限制等；护照号、银行卡不要写。</div>
+      <textarea class="brief-edit" id="briefInput" maxlength="6000" placeholder="例如：\n- 尽量用 JR / 地铁，少打车；大城市买 24/48 小时券\n- 每天最多 2 个重点景点，午后留 1 小时坐咖啡馆\n- 12/28 必须 18:00 前到新宿酒店\n- 不吃生鱼，每天餐饮预算 ¥8000 以内">${esc(brief)}</textarea>
+      <div class="brief-actions">
+        <button class="btn primary" data-brief-save>保存说明</button>
+        <button class="btn" data-brief-view>${AGENT_BRIEF_OPEN ? '收起全量简报' : '查看全量简报'}</button>
+      </div>
+      ${AGENT_BRIEF_OPEN ? `<pre class="brief-pre">${esc(buildTripBrief())}</pre>` : ''}
+    </div>
     <p class="studio-note">记忆会进入 AI 上下文，只保存在这台手机上。适合记录口味、体力、预算和硬约束；护照号、银行卡这类敏感信息不要写。</p>
     <div class="mem-add"><input id="memInput" maxlength="200" placeholder="例如：她不吃生鱼；每天最多 2 个景点"><button data-mem-add>记住</button></div>
     <div class="mem-status">${MEMORIES.length} 条 · 开启 ${enabledMemories().length} 条</div>
@@ -4048,7 +4332,7 @@ function openCopilot(view, opts = {}) {
 async function copyAgentContext() {
   const idx = scopeDayIndices();
   const payload = {
-    role:'你是 Japan Trip Agent 的行程规划器。根据 context 和 memories，只输出一个 patch v2 JSON 对象，不要解释。',
+    role:'你是 Japan Trip Agent 的行程规划器。先读 context.trip_brief（全量行程 + 偏好 + 交通缺口），再按 scope 输出一个 patch v2 JSON 对象，不要解释。',
     format:{
       schema_version:2,
       proposal_id:'proposal-uuid',
@@ -4060,12 +4344,16 @@ async function copyAgentContext() {
       summary:'一句话说明',
       reason:'为什么调整',
       operations:[
-        {op:'insert', date:'YYYY-MM-DD', after:'已有 activity_id', item:{id:'新稳定 id 可省略', time:'HH:MM', title:'', desc:'', icon:'food', transit:''}},
+        {op:'insert', date:'YYYY-MM-DD', after:'已有 activity_id', item:{id:'新稳定 id 可省略', time:'HH:MM', title:'', desc:'', icon:'food', transit:'',
+          transport:{mode:'', from:'', to:'', depart:'', arrive:'', duration_min:0, cost_jpy:0, confidence:'estimated'}}},
         {op:'retime', date:'YYYY-MM-DD', id:'activity_id', time:'HH:MM'},
         {op:'replace', date:'YYYY-MM-DD', id:'activity_id', item:{time:'HH:MM', title:'', desc:'', icon:'food'}},
         {op:'remove', date:'YYYY-MM-DD', id:'activity_id'},
         {op:'move_activity', activity_id:'activity_id', from_date:'YYYY-MM-DD', to_date:'YYYY-MM-DD', start:'YYYY-MM-DDTHH:MM:00+09:00'},
-        {op:'update_transport', date:'YYYY-MM-DD', id:'activity_id', transit:'', note:''},
+        {op:'update_transport', date:'YYYY-MM-DD', id:'activity_id', transit:'',
+          transport:{mode:'JR|地铁|巴士|飞机|步行|出租', from:'', to:'', depart:'HH:MM', arrive:'HH:MM',
+            duration_min:0, cost_jpy:0, booking:'', booking_url:'', status:'planned|confirmed|pending',
+            confidence:'estimated|verified', source:'', note:'', alternatives:[]}},
         {op:'set_activity_status', date:'YYYY-MM-DD', id:'activity_id', status:'done|skipped|planned'},
         {op:'update_booking_status', booking_id:'booking_id', status:'reported_delay|verified_delay|cancelled|replacement_pending|replacement_confirmed|confirmed', source:'reported|official|user', note:''}
       ],
@@ -4075,11 +4363,13 @@ async function copyAgentContext() {
       estimated_extra_cost_jpy:null
     },
     rules:[
+      '先读 context.trip_brief：它是全量 11 天、住宿、预订、偏好和交通缺口的唯一事实来源；scope 只限制可以修改哪里。',
       '只能使用 context.days[].items[].id 和 context.bookings[].booking_id；不要编造。',
       'locked=true 的航班/入住/退房/门票/高速巴士不能改活动，只能通过 update_booking_status 记录用户确认的订单状态。',
       '单日最多 12 个操作，整案最多 60 个；整案必须一次原子提交。',
       '已完成活动（context.completed）不可移动或删除；过去日期默认不改。',
       '保留吃饭和休息，不要排得过满；交通变更留缓冲。',
+      '补交通时用 update_transport 的 transport 对象写清方式/起终点/出发到达/耗时/票价/是否需预订/可信度；没有官方时刻表依据的时间写 unverified，不要编造班次。',
       '无法核实的营业/交通写入 unverified，并在 reply 里说明；不要假装已核实。',
       '只输出 JSON。'
     ],
@@ -4189,6 +4479,22 @@ function initCopilot() {
       setAgentPreview(raw);
       return;
     }
+    if (e.target.closest('[data-brief-save]')) {
+      const ta = $('#briefInput');
+      if (ta) saveBrief(ta.value);
+      toast(MONEY.roomCode ? '说明已保存，稍后同步' : '说明已保存');
+      renderMemoryView();
+      return;
+    }
+    if (e.target.closest('[data-brief-view]')) {
+      if (!AGENT_BRIEF_OPEN) {
+        const ta = $('#briefInput');
+        if (ta) saveBrief(ta.value); // 先落盘，避免查看简报后丢失输入
+      }
+      AGENT_BRIEF_OPEN = !AGENT_BRIEF_OPEN;
+      renderMemoryView();
+      return;
+    }
     if (e.target.closest('[data-mem-add]')) {
       const input = $('#memInput');
       if (input) addMemory(input.value);
@@ -4234,6 +4540,10 @@ function initCopilot() {
         MEMORIES = []; saveMemories(); renderMemoryView(); toast('记忆已清空');
       }
     }
+  });
+  $('#sheet').addEventListener('change', e => {
+    // 离开输入框也保存，避免切标签后丢掉刚写的长期说明。
+    if (e.target.id === 'briefInput') saveBrief(e.target.value);
   });
   $('#sheet').addEventListener('keydown', e => {
     if (e.target.id === 'aiInput' && e.key === 'Enter' && !e.shiftKey) {
