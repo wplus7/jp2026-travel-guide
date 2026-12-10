@@ -15,7 +15,7 @@
 - 页面内联脚本 `node --check` 通过；构建后无 `__DATA_JSON__` / `__SYNC_JSON__` / `__PREFERENCES_MD__` 残留。
 
 ### 部署
-- 需重新部署 Edge Function 才能启用 `official_links` 与提示词变更；Vercel 静态页需重新构建上传。
+- Edge Function 已重新部署（`agent` version 9，ACTIVE），启用 `official_links` 与提示词变更；Vercel 生产已上传（`dpl_55Mcqb66T1DzEiPQXDLyD1GNQzjG`，线上含 `0.6.4`）。
 - `PREFERENCES.md` 只是种子，不含密钥、护照号、银行卡；页面运行时偏好仍以「记忆」里的内容为准。
 
 ## v0.6.3 — 2026-12-10（DeepSeek 官方 tool calling 工具循环 + 证据引用）
