@@ -5,7 +5,7 @@
     "traveler": "王嘉琪",
     "start": "2026-12-24",
     "end": "2027-01-03",
-    "version": "0.6.1",
+    "version": "0.6.2",
     "source": "TravelItinerary.pdf (签证行程单)",
     "updated": "2026-12-10",
     "pending": [
@@ -377,7 +377,8 @@
           "id": "d03-04",
           "flex": "flexible",
           "uid": "act_2cbc06a3f50143a8b72a57fc7ade8fb5",
-          "legacyId": "d03-04"
+          "legacyId": "d03-04",
+          "locked": true
         },
         {
           "time": "12:30",

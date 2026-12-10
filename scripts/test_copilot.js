@@ -84,7 +84,7 @@ function check(name, ok, extra = '') {
   });
   await send('Page.navigate', {url: BASE + '#days'});
   await wait(900);
-  await evaluate(`['jp2026.overlay.v2','jp2026.overlay.v2','jp2026.memories.v1','jp2026.agent.chat.v1'].forEach(k=>localStorage.removeItem(k))`);
+  await evaluate(`['jp2026.overlay.v2','jp2026.overlay.v2','jp2026.memories.v1','jp2026.agent.chat.v1','jp2026.locks.v1'].forEach(k=>localStorage.removeItem(k))`);
   await send('Page.reload');
   await wait(900);
 
@@ -99,7 +99,9 @@ function check(name, ok, extra = '') {
   await evaluate(`document.querySelector('#aiFab').click()`);
   await wait(600);
   check('管家弹层打开', await evaluate(`document.querySelector('#sheet').classList.contains('agent') && document.querySelector('#sheet').classList.contains('open')`));
-  check('四个页签', await evaluate(`document.querySelectorAll('[data-agent-view]').length===4`));
+  check('五个页签', await evaluate(`document.querySelectorAll('[data-agent-view]').length===5`));
+  check('聊天输入框 16px（iOS 不放大）', await evaluate(`getComputedStyle(document.querySelector('#aiInput')).fontSize==='16px'`));
+  check('视口禁止自动缩放', await evaluate(`/maximum-scale=1/.test(document.querySelector('meta[name="viewport"]').content)`));
   await shot('v040-agent-chat');
   await evaluate(`document.querySelectorAll('[data-state-chip]')[0].click()`);
   await wait(900);
@@ -171,6 +173,46 @@ function check(name, ok, extra = '') {
   await evaluate(`document.querySelector('[data-mem-toggle]').click()`);
   await wait(200);
   check('记忆可停用', await evaluate(`enabledMemories().length===0`));
+
+  console.log('\n[6b] 锁定：房主可改 / 邮件识别');
+  const lockFlow = await evaluate(`JSON.stringify((()=>{
+    const it = DAYS[2].items.find(x => !x.locked && String(x.title).includes('河口湖站'));
+    const op = {op:'retime', date:DAYS[2].date, id:it.id, time:'16:20'};
+    const before = validatePatch({scope:'day', target:{date:DAYS[2].date}, ops:[op]});
+    setLockMany([it.id], true);
+    const locked = !!(DAYS[2].items.find(x=>x.id===it.id)||{}).locked;
+    const after = validatePatch({scope:'day', target:{date:DAYS[2].date}, ops:[op]});
+    setLockMany([it.id], false);
+    const reopened = validatePatch({scope:'day', target:{date:DAYS[2].date}, ops:[op]});
+    return {before:before.ok, locked, after:after.ok, reopened:reopened.ok};
+  })())`);
+  const lf = JSON.parse(lockFlow);
+  check('房主锁定后不能改', lf.before && lf.locked && !lf.after, lockFlow.slice(0, 200));
+  check('解除锁定后可再修改', lf.reopened, lockFlow.slice(0, 200));
+  check('锁定写入本机', await evaluate(`!!JSON.parse(localStorage.getItem('jp2026.locks.v1')||'{}').map`));
+  await evaluate(`openCopilot('locks')`);
+  await wait(400);
+  check('锁定页可逐项切换', await evaluate(`document.querySelectorAll('[data-lock-toggle]').length>50`));
+  const btnBefore = await evaluate(`document.querySelectorAll('[data-lock-toggle]')[0].className`);
+  await evaluate(`document.querySelectorAll('[data-lock-toggle]')[0].click()`);
+  await wait(300);
+  check('点击锁定开关即时生效', btnBefore !== await evaluate(`document.querySelectorAll('[data-lock-toggle]')[0].className`));
+  await shot('v062-agent-locks');
+
+  const scanned = await evaluate(`JSON.stringify(scanBookingText('高速巴士 预订确认\\n2026-12-26 羽田机场 → 河口湖 高速巴士\\n确认号 AB123456'))`);
+  check('邮件识别出对应行程', JSON.parse(scanned).items.some(x => String(x.title).includes('羽田机场')), scanned.slice(0, 240));
+  check('不误锁本地巴士', !JSON.parse(scanned).items.some(x => String(x.title).includes('周游巴士')), scanned.slice(0, 240));
+
+  await evaluate(`openCopilot('chat')`);
+  await wait(300);
+  await evaluate(`sendAgent('这是高速巴士的预订确认邮件\\n2026-12-26 羽田机场 → 河口湖 高速巴士\\n确认号 AB123456')`);
+  await wait(1200);
+  check('对话里给出锁定提案', await evaluate(`!!document.querySelector('[data-lock-accept]')`));
+  await shot('v062-agent-lock-offer');
+  await evaluate(`document.querySelector('[data-lock-accept]').click()`);
+  await wait(400);
+  check('确认后对应行程已锁定', await evaluate(`DAYS[2].items.some(x=>String(x.title).includes('羽田机场')&&x.locked)`));
+  check('锁定提案标记为已处理', await evaluate(`CHAT.some(m=>m.lockDone)`));
 
   console.log('\n[7] 刷新后持久化');
   await send('Page.reload');

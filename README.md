@@ -40,8 +40,10 @@
 - **DeepSeek 模式**：部署 `supabase/functions/agent` 并在 `data/sync.json` 设 `"agent": true` 后启用；Key 只存在 Supabase Secrets。
 - **双人 revision**：`"revisions": true` 并运行 v0.5 SQL 后，调整走服务端 revision CAS；两人同时改同一天时后到者收到版本冲突，不会静默覆盖；撤销写独立 revision，历史可审计。
 - **记忆**：偏好 / 事实 / 硬约束，可启用、停用、删除；支持共享 / 私人、已确认 / 推断、过期时间。私人记忆不同步给另一台手机。
+- **锁定由房主决定**：「锁定」页按天列出全部安排，房主可逐项切换「已锁定 / 可共同修改」，可撤销；设置随房间同步给另一半，锁定后两人和 AI 都不能改。
+- **订单邮件锁定**：把 Agoda / 航司 / 高速巴士确认邮件粘进对话，本机识别航班号、酒店和日期，给出「锁定这几项」提案；确认后生效，原文不上传也不保存。
 - **订单与应急**：贴士页显示订单状态（已确认 / 延误 / 取消 / 替代待定等），并提供航班、JR、住宿、证件医疗的应急流程。
-- **安全边界**：只有**已订/已购**的内容锁定——航班、酒店入住退房、门票、已买票的交通；未购票的城际/地面交通（如 12/26 羽田→河口湖）可以用 `update_transport` 改方式、改时间。AI 不能直接执行，必须经用户确认。当前没有联网工具，来源会标注“未联网核实”。
+- **安全边界**：默认只锁**已订/已购**——航班、酒店入住退房、门票、已买票的交通；未购票的城际/地面交通（如 12/26 羽田→河口湖）可以用 `update_transport` 改方式、改时间。哪些锁死由房主在「锁定」页最终决定。AI 不能直接执行，必须经用户确认。当前没有联网工具，来源会标注“未联网核实”。
 
 ### 开启 v0.5 revision（双人协作）
 
@@ -82,7 +84,7 @@ scripts/package.py      打包源码 zip 与 website zip → ../交付/
 scripts/test_money.js   账本纯函数单测
 scripts/test_ui.js      hash / 记账 / 删除撤销 / 结算 / 离线回归
 scripts/test_sync.js    双 Chrome profile + mock Supabase 的同步联调（含记忆 / 调整）
-scripts/test_copilot.js CDP 真浏览器：AI 对话、patch 校验、跨日 / 订单 / 范围 / 私人记忆 / 安全 Markdown / 本地问答（55 项）
+scripts/test_copilot.js CDP 真浏览器：AI 对话、patch 校验、跨日 / 订单 / 范围 / 私人记忆 / 安全 Markdown / 本地问答 / 锁定与邮件识别（68 项）
 scripts/test_agent_server.js Edge Function 服务端校验单测（16 项，Deno 打桩）
 analysis/route_analysis.md  路线分析报告
 docs/                   需求、对话、决策、同步设置、部署
@@ -106,9 +108,9 @@ node --experimental-strip-types scripts/test_agent_server.js  # 无需浏览器�
 git add -A && git commit -m "feat: ..."
 ```
 
-版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.6.0`）。
+版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.6.2`）。
 
-账本数据存在手机浏览器 `localStorage`（`jp2026.money.v1`）；行程调整在 `jp2026.overlay.v1`，记忆在 `jp2026.memories.v1`，AI 对话在 `jp2026.agent.chat.v1`。未配置同步也能完整使用；配置方法与故障排查见 `docs/同步设置.md`。换手机或清缓存前，先在「花销 → 设置 → 导出 JSON」备份。
+账本数据存在手机浏览器 `localStorage`（`jp2026.money.v1`）；行程调整在 `jp2026.overlay.v1`，记忆在 `jp2026.memories.v1`，AI 对话在 `jp2026.agent.chat.v1`，房主的锁定覆盖在 `jp2026.locks.v1`。未配置同步也能完整使用；配置方法与故障排查见 `docs/同步设置.md`。换手机或清缓存前，先在「花销 → 设置 → 导出 JSON」备份。
 
 ## 数据与免责
 
