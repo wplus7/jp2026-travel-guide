@@ -5,7 +5,7 @@
     "traveler": "王嘉琪",
     "start": "2026-12-24",
     "end": "2027-01-03",
-    "version": "0.6.4",
+    "version": "0.6.5",
     "source": "TravelItinerary.pdf (签证行程单)",
     "updated": "2026-12-10",
     "pending": [
@@ -1076,7 +1076,11 @@
       "status": "confirmed",
       "locked": true,
       "source": "行程单",
-      "booking_id": "flight-hb2882"
+      "booking_id": "flight-hb2882",
+      "from": "HKG 香港国际机场",
+      "to": "CTS 新千岁机场",
+      "from_place": "hkg",
+      "to_place": "cts"
     },
     {
       "id": "flight-jl502",
@@ -1088,7 +1092,11 @@
       "status": "pending",
       "locked": true,
       "source": "行程单未写时间",
-      "booking_id": "flight-jl502"
+      "booking_id": "flight-jl502",
+      "from": "CTS 新千岁机场",
+      "to": "HND 羽田机场",
+      "from_place": "cts",
+      "to_place": "hnd"
     },
     {
       "id": "flight-uo857",
@@ -1100,7 +1108,11 @@
       "status": "confirmed",
       "locked": true,
       "source": "行程单",
-      "booking_id": "flight-uo857"
+      "booking_id": "flight-uo857",
+      "from": "NRT 成田机场",
+      "to": "HKG 香港国际机场",
+      "from_place": "nrt",
+      "to_place": "hkg"
     },
     {
       "id": "hotel-otaru",
@@ -1111,7 +1123,9 @@
       "status": "confirmed",
       "locked": true,
       "source": "酒店确认单",
-      "booking_id": "hotel-otaru"
+      "booking_id": "hotel-otaru",
+      "place_id": "otaru_korakuen",
+      "addr": "北海道小樽市新光5-18-2（朝里川温泉）"
     },
     {
       "id": "hotel-haostay",
@@ -1122,7 +1136,9 @@
       "status": "confirmed",
       "locked": true,
       "source": "酒店确认单",
-      "booking_id": "hotel-haostay"
+      "booking_id": "hotel-haostay",
+      "place_id": "haostay",
+      "addr": "2793 Kawaguchi, Fujikawaguchiko, Yamanashi"
     },
     {
       "id": "hotel-via-inn",
@@ -1133,7 +1149,9 @@
       "status": "confirmed",
       "locked": true,
       "source": "酒店确认单",
-      "booking_id": "hotel-via-inn"
+      "booking_id": "hotel-via-inn",
+      "place_id": "via_inn",
+      "addr": "5-11-16 Shinjuku, Shinjuku-ku, Tokyo"
     },
     {
       "id": "hotel-ginnan",
@@ -1144,7 +1162,9 @@
       "status": "planned",
       "locked": true,
       "source": "待确认改住筑地",
-      "booking_id": "hotel-ginnan"
+      "booking_id": "hotel-ginnan",
+      "place_id": "hotel_ginnan",
+      "addr": "2-15-4 Tsukiji, Chuo-ku, Tokyo"
     },
     {
       "id": "bus-kawaguchiko",
@@ -1156,7 +1176,9 @@
       "status": "pending",
       "locked": true,
       "source": "待确认预约",
-      "booking_id": "bus-kawaguchiko"
+      "booking_id": "bus-kawaguchiko",
+      "from": "河口湖站",
+      "to": "新宿站（Busta）"
     },
     {
       "id": "disney-land",
@@ -1166,7 +1188,8 @@
       "status": "pending",
       "locked": true,
       "source": "待确认指定日期票",
-      "booking_id": "disney-land"
+      "booking_id": "disney-land",
+      "place_id": "disneyland"
     },
     {
       "id": "disney-sea",
@@ -1176,7 +1199,8 @@
       "status": "pending",
       "locked": true,
       "source": "待确认指定日期票",
-      "booking_id": "disney-sea"
+      "booking_id": "disney-sea",
+      "place_id": "disneysea"
     }
   ]
 }

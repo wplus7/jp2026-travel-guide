@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.6.5 — 2026-12-10（记账不再假称已写入 + 机酒信息与地图链接）
+
+### 修正：管家不再谎称“已经记好”
+- **根因**：管家没有任何账本写权限，却会在回答里直接说“已记入共同账本”。它既没有写入本机 `localStorage`，也没有调用同步 RPC，用户看到的是假完成。
+- **结构化草稿**：Edge Function 的输出 schema 新增 `expense_drafts`（最多 3 笔），字段含 `title / amount / currency / category / payer / split / split_amount_jpy / date / note`；服务端 `cleanExpenseDrafts` 校验金额、币种、分类、分摊方式和日期，非法草稿直接丢弃。
+- **服务端兜底改写**：识别到记账意图时，`scrubExpenseClaims` 会把“已记好 / 已记入 / 已记账 / 已同步 / 已写到共同账本”等说法替换为“还没有写入”；没有草稿时补一段明确说明；有草稿时在正文末尾追加「记账状态：待确认（还没有写入账本）」。
+- **提示词**：明确管家没有账本写权限，禁止声称已记账；必须先给草稿，由用户点确认；`context.ledger.shared=false` 时还要提醒“当前是本机账本，不会同步给对方”。
+- **客户端确认卡**：回答下方渲染「记账确认 · 还没有写入账本」，每笔显示金额、付款人、分摊方式、日期和写入目标。待确认行标「未写入」；确认后才写本机并标记「已保存 · 待同步」（共享）或「已写入本机」（未共享）。
+- **共享 / 本机说清楚**：加入房间且同步开启时提示“点确认后会写入本机并排队同步给对方”；未加入时提示“这笔不会同步给对方”。确认后的 toast 只说“正在同步”，不冒充服务端已完成。
+- **可改再记**：草稿支持「改一下」→ 打开预填好的记账表单（金额、币种、分类、付款人、分摊、日期），保存后标记为已应用；不会重复写入。
+- **ledger 上下文**：页面把 `shared / member_id / member_name / members / rates / budget_jpy / spent_jpy / today / recent_expenses / categories` 发给管家，但**不发送房间码**；服务端 `cleanContext` 保留该字段（v0.6.4 的清洗会把它整段丢掉）。
+
+### 新增：机票 / 酒店 / 交通的完整信息与一键地图
+- **每日卡片直接展示订单**：航班显示航班号、航司、起降机场与时间、航站楼、确认号、座位、状态与来源；酒店显示名称、地址、电话、入住/退房、晚数、订单状态与来源；巴士 / 门票显示上下车点或使用日期。
+- **Google Maps 一键跳转**：
+  - 地点搜索：`https://www.google.com/maps/search/?api=1&query=...`
+  - 起终点路线：`https://www.google.com/maps/dir/?api=1&origin=...&destination=...`
+  - 机场用城市名 + IATA 代码查询，酒店优先用 `place_id` 对应的经纬度，缺失时退回“名称 + 地址”。
+- **每日时间线**也补了地图入口；跨日移动会同时给“从哪来 / 到哪去”，退房项自动指向**前一晚**的酒店（12/26 只指小樽，12/31 同时指 VIA INN 与 Hotel Ginnan），不再错误链到当天入住的新酒店。
+- **数据补全**：三个航班补 `from / to / from_place / to_place`（HKG→CTS、CTS→HND、NRT→HKG），酒店与门票补 `place_id`、`addr`，河口湖巴士补上下车点。`data/itinerary.json` 版本 → 0.6.5。
+
+### 测试
+- `scripts/test_money.js` **36/36**：新增草稿金额解析、付款人按姓名匹配、HKD 换算 + “对方全付”、整数日元、非法金额拒绝。
+- `scripts/test_agent_harness.mjs` **26/26** 通过；`npx deno check supabase/functions/agent/index.ts` 通过；页面内联脚本 `node --check` 通过。
+- 无头浏览器（CDP）核对：版本 0.6.5；首日航班 HB2882 与香港/新千岁机场地图链接；12/26 JL502 与两座机场；退房项只指向前一晚酒店；记账卡待确认文案、本机确认写入 3200 JPY（payer m1，1600/1600）、共享模拟写入并排队 1 条 `scope:'shared'`；无运行时错误。
+
+### 部署
+- **必须重新部署 Edge Function**：`expense_drafts`、`scrubExpenseClaims` 与 ledger 上下文都在服务端。
+- 网页重新构建并部署 Vercel；不需要跑新 SQL。
+
 ## v0.6.4 — 2026-12-10（工具不可用时给官方蓝色链接 + 偏好 Markdown）
 
 ### 新增

@@ -19,7 +19,7 @@ vm.createContext(ctx);
 vm.runInContext(code + `
 globalThis.__T = {parseAmount, toBaseMinor, splitShares, computeBalances, categoryTotals,
   recordWins, mergeExpenses, normalizeRecord, dedupeQueue, moneyCsv, csvCell, DEC, CATS,
-  DEFAULT_RATES, DEFAULT_MEMBERS};
+  DEFAULT_RATES, DEFAULT_MEMBERS, draftAmountString, draftPayerId, draftSplitMode, draftExpenseData};
 `, ctx);
 const T = ctx.__T;
 
@@ -159,6 +159,38 @@ test('CSV 转义逗号、引号与换行', () => {
 test('CSV 排除已删除记录', () => {
   const csv = T.moneyCsv([exp({id:'a'}), exp({id:'b', deleted:true})]);
   eq(csv.split('\n').length, 2);
+});
+
+console.log('管家记账草稿');
+const draftOpts = {members:T.DEFAULT_MEMBERS, currentId:'m1', rates:T.DEFAULT_RATES, defaultDate:'2026-12-24'};
+test('JPY 草稿：金额、付款人、平分', () => {
+  const r = T.draftExpenseData({title:'拉面', amount:3200, currency:'JPY', category:'food', payer:'嘉琪', split:'equal', date:'2026-12-25'}, draftOpts);
+  assert.ok(r.ok);
+  eq(r.values.amount, 3200);
+  eq(r.values.payer, 'm1');
+  eq(r.values.split, {mode:'equal', aMinor:1600, bMinor:1600});
+  eq(r.values.date, '2026-12-25');
+});
+test('草稿按成员姓名识别付款人', () => {
+  const r = T.draftExpenseData({title:'咖啡', amount:'800', currency:'JPY', payer:'旅伴'}, draftOpts);
+  assert.ok(r.ok);
+  eq(r.values.payer, 'm2');
+});
+test('HKD 草稿换算并按“对方全承担”分摊', () => {
+  const r = T.draftExpenseData({title:'甜品', amount:'100.5', currency:'HKD', payer:'m2', split:'other'}, draftOpts);
+  assert.ok(r.ok);
+  eq(r.values.baseMinor, 1950);
+  eq(r.values.split, {mode:'custom', aMinor:1950, bMinor:0});
+});
+test('JPY 数字 3200.0 视为整数', () => {
+  const r = T.draftExpenseData({title:'门票', amount:'3200.0', currency:'JPY'}, draftOpts);
+  assert.ok(r.ok);
+  eq(r.values.amount, 3200);
+});
+test('草稿金额无效时拒绝写入', () => {
+  const r = T.draftExpenseData({title:'未知', amount:'abc', currency:'JPY'}, draftOpts);
+  eq(r.ok, false);
+  assert.ok(r.error);
 });
 
 console.log(`\n${passed} 项通过${process.exitCode ? '，有失败' : ''}`);

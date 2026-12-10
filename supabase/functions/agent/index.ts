@@ -120,6 +120,7 @@ const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03
 - context.trip_brief：全量 11 天行程、住宿、预订、用户长期说明、记忆、自动检测的交通缺口。它是唯一事实来源。
 - context.activity_index：全部活动的稳定 id、日期、时间、标题、是否锁定、是否完成。写方案时只能用这里的 id。
 - context.preferences：用户长期说明；优先级最高，与通用建议冲突时以它为准。
+- context.ledger：两人账本的成员、付款人、币种汇率、预算和最近花销。它只是上下文，不代表你有写入权限。
 - context.transport_gaps：自动检测的交通缺口；规划交通时优先处理，但也要自己核对城际、机场往返、酒店接驳。
 - context.scope / context.target：你“可以写入”的上限；不影响你阅读全量资料。
 - context.history / memories：最近对话与已确认偏好；不要重复问已经回答过的事。
@@ -144,6 +145,15 @@ const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03
 9. 保护隐私：不要输出房间码、密钥、护照号、银行卡、私人电话。
 10. 用户说“累了/下雨了/不想排队”时，先给一个轻量调整建议；如果用户没要求写回，proposal 可以为 null。
 ${TOOLS_SECTION}
+
+## 记账（只识别，绝对不能声称已写入）
+- 你没有任何账本写权限，也没有记账工具。用户说“记一笔 / 帮我记账 / 刚才花了 / 这顿 AA”时，只解析成 expense_drafts，由页面弹出确认。
+- 你绝对不能说“已记好 / 已记入 / 已记账 / 已同步 / 已经记到共同账本”。reply_markdown 必须明确说“我先识别到一笔，还没有写入账本；请在下方核对后点确认”。
+- 如果 context.ledger.shared=false，必须提醒：当前是本机账本，尚未加入共享账本，对方看不到；不要承诺“已经同步给对方”。
+- payer 使用 context.ledger.members 中的完整名字；不确定就填 context.ledger.member_name。
+- split 只能是 equal（平分）、payer（付款人全承担）、other（另一位全承担）、m1、m2、custom（配合 split_amount_jpy）。
+- date 用 YYYY-MM-DD；用户说“今天”就用 context.ledger.today。金额只写数字，不带货币符号。
+- 一次最多识别 3 笔；金额、付款人、日期不确定时先问，不要猜。没有识别到金额就不要生成 expense_drafts。
 
 ## 写入规则（只有 proposal 非 null 时）
 1. 只能改 context.scope / context.target 指定的范围。scope=day 只改当天；range 只改区间；remaining 只改从目标日起；full 才可改全程；item 只改指定活动。不要越界。
@@ -194,6 +204,7 @@ citations 可以放两类：
   "reply_markdown": "给旅行者看的中文回答。先结论后理由，可用短标题、列表、加粗；不要输出 HTML。",
   "audit": [{"severity":"info|warn|critical","date":"YYYY-MM-DD","title":"问题标题","detail":"具体说明","action":"建议动作"}],
   "candidates": [{"name":"方案名","mode":"JR/巴士/飞机/步行/出租","duration_min":null,"cost_jpy":null,"transfers":null,"pros":["优点"],"cons":["缺点"],"confidence":"verified|estimated|unknown","booking":"是否需要预订","booking_url":"","note":""}],
+  "expense_drafts": [{"title":"花销名称","amount":0,"currency":"JPY|HKD|USD|CNY","category":"food|transit|stay|ticket|shop|onsen|other","payer":"付款人姓名","split":"equal|payer|other|m1|m2|custom","split_amount_jpy":null,"date":"YYYY-MM-DD","note":""}],
   "open_tasks": ["还需要用户确认或出发前处理的事项"],
   "citations": [{"evidence_id":"ev_...","title":"来源标题","url":"","source":"official|user|provider","observed_at":""}],
   "assumptions": ["你做出的合理假设"],
@@ -323,6 +334,7 @@ function cleanContext(raw: any): any {
   const trip = obj(c.trip);
   const bookings = Array.isArray(c.bookings) ? c.bookings.slice(0, 60) : [];
   const activityIndex = Array.isArray(c.activity_index) ? c.activity_index.slice(0, 260) : [];
+  const ledger = obj(c.ledger);
   return {
     base_version: str(c.base_version, 100),
     expected_revision: c.expected_revision ?? null,
@@ -331,6 +343,21 @@ function cleanContext(raw: any): any {
     target: obj(c.target),
     trip_brief: String(c.trip_brief || '').slice(0, TAIL),
     preferences: String(c.preferences || '').slice(0, 6000),
+    // 只给识别记账所需的成员/汇率/预算；房间码永远不进入模型上下文。
+    ledger: {
+      shared: ledger.shared === true,
+      member_id: str(ledger.member_id, 20),
+      member_name: str(ledger.member_name, 40),
+      members: (Array.isArray(ledger.members) ? ledger.members : []).slice(0, 4).map((m: any) => ({
+        id: str(m?.id, 20), name: str(m?.name, 40)
+      })).filter((m: any) => m.name),
+      rates: obj(ledger.rates),
+      budget_jpy: Number(ledger.budget_jpy) || 0,
+      spent_jpy: Number(ledger.spent_jpy) || 0,
+      today: isoDate(ledger.today),
+      recent_expenses: (Array.isArray(ledger.recent_expenses) ? ledger.recent_expenses : []).slice(-10),
+      categories: (Array.isArray(ledger.categories) ? ledger.categories : []).slice(0, 12)
+    },
     transport_gaps: Array.isArray(c.transport_gaps) ? c.transport_gaps.slice(0, 40) : [],
     trip: {
       start: str(trip.start, 20), end: str(trip.end, 20),
@@ -352,7 +379,10 @@ function cleanContext(raw: any): any {
       booking_id: str(b.booking_id, 100), title: str(b.title, 120), type: str(b.type, 30),
       date: isoDate(b.date), endDate: isoDate(b.endDate), start: str(b.start, 20),
       end: str(b.end, 20), status: str(b.status, 30),
-      statusSource: str(b.statusSource, 20), locked: !!b.locked
+      statusSource: str(b.statusSource, 20), locked: !!b.locked,
+      from: str(b.from, 120), to: str(b.to, 120),
+      from_place: str(b.from_place, 40), to_place: str(b.to_place, 40),
+      place_id: str(b.place_id, 60), addr: str(b.addr, 200)
     })),
     pending: list(c.pending, 30, 200),
     appliedPatches: Array.isArray(c.appliedPatches) ? c.appliedPatches.slice(-8) : [],
@@ -629,6 +659,48 @@ function cleanCandidates(raw: any): any[] {
       note: str(o.note, 300)
     };
   }).filter((c: any) => c.name || c.note);
+}
+
+function scrubExpenseClaims(text: string): string {
+  return String(text || '')
+    .replace(/我(已经?|刚刚)?(帮你)?(记好|记入|记到|记账|写入|添加|同步)(了)?(到)?(共享账本|共同账本|账本)?/g,
+      '我先识别到一笔待确认记录')
+    .replace(/(已经?|已)(记好|记入|记到|记账|写入|同步)(了)?(到)?(共享账本|共同账本|账本)?/g,
+      '我先识别到一笔待确认记录');
+}
+
+function cleanExpenseDrafts(raw: any): any[] {
+  const src = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? [raw] : []);
+  return src.slice(0, 3).map((x: any) => {
+    const o = obj(x);
+    let amount: number | null = null;
+    if (typeof o.amount === 'number' && Number.isFinite(o.amount) && o.amount > 0) {
+      amount = Math.round(o.amount * 100) / 100;
+    } else {
+      const n = Number(String(o.amount ?? '').replace(/[^\d.]/g, ''));
+      if (Number.isFinite(n) && n > 0) amount = Math.round(n * 100) / 100;
+    }
+    if (!amount || amount > 10000000) return null;
+    const currency = ['JPY', 'HKD', 'USD', 'CNY'].includes(str(o.currency, 8))
+      ? str(o.currency, 8) : 'JPY';
+    const category = ['food', 'transit', 'stay', 'ticket', 'shop', 'onsen', 'other'].includes(str(o.category, 20))
+      ? str(o.category, 20) : 'other';
+    const split = ['equal', 'payer', 'other', 'm1', 'm2', 'custom'].includes(str(o.split, 20))
+      ? str(o.split, 20) : 'equal';
+    return {
+      title: str(o.title, 60),
+      amount,
+      currency,
+      category,
+      payer: str(o.payer, 40),
+      split,
+      split_amount_jpy: finiteOrNull(o.split_amount_jpy, 0, 10000000),
+      date: isoDate(o.date),
+      note: str(o.note, 120),
+      confidence: ['verified', 'estimated', 'unknown'].includes(str(o.confidence, 20))
+        ? str(o.confidence, 20) : 'estimated'
+    };
+  }).filter((x: any) => x && (x.title || x.amount));
 }
 
 /**
@@ -1001,6 +1073,7 @@ Deno.serve(async (req: Request) => {
       mode: 'ask',
       audit: [],
       candidates: [],
+      expense_drafts: [],
       open_tasks: [],
       citations: [],
       official_links: officialLinksFor([message, String(content || '')].join('\n'), {limit: 4}),
@@ -1041,8 +1114,21 @@ Deno.serve(async (req: Request) => {
     || (Array.isArray(parsed.audit) && parsed.audit.length))
     ? buildAudit(context) : [];
 
-  const reply = String(parsed.reply_markdown ?? parsed.reply ?? parsed.text ?? '').slice(0, 6000)
+  let reply = String(parsed.reply_markdown ?? parsed.reply ?? parsed.text ?? '').slice(0, 6000)
     || '我读完了全量行程，但这次没有生成回答。可以换个更具体的问法，或直接说想调整哪一天。';
+  const expenseDrafts = cleanExpenseDrafts(parsed.expense_drafts ?? parsed.expenseDraft ?? parsed.expense);
+  const wantsExpense = /(记一笔|记账|记到|账本|花了|付了|付款|AA|分摊|账单)/i.test(message);
+  if (wantsExpense) {
+    const before = reply;
+    reply = scrubExpenseClaims(reply);
+    if (expenseDrafts.length) {
+      const shared = context?.ledger?.shared === true;
+      reply += `\n\n**记账状态：待确认（还没有写入账本）**。请在下方核对金额、付款人与分摊；` +
+        (shared ? '确认后会写入共享账本并排队同步给对方。' : '确认后只写入本机账本；当前还没有加入共享账本，对方看不到。');
+    } else if (/(已经?|已)(记好|记入|记账|写入|同步)/.test(before)) {
+      reply += '\n\n**记账状态：没有写入**。我这次没有识别出完整金额，请直接告诉我金额和付款人。';
+    }
+  }
 
   const grounded = groundProposal(validation.proposal, executor.evidence);
   if (grounded.warnings.length) warnings.push(...grounded.warnings);
@@ -1064,6 +1150,7 @@ Deno.serve(async (req: Request) => {
     proposal: finalProposal,
     audit: cleanAudit(parsed.audit, computedAudit),
     candidates: cleanCandidates(parsed.candidates),
+    expense_drafts: expenseDrafts,
     open_tasks: list(parsed.open_tasks, 12, 160),
     citations,
     official_links: officialLinks,

@@ -870,6 +870,37 @@ body.sheet-open .ai-fab{display:none}
 .lo-reason{font-size:10.5px;color:var(--muted)}
 .lo-actions{display:flex;gap:7px;margin-top:8px}
 .lo-actions .btn{flex:1;padding:9px 6px;font-size:11.5px}
+
+/* 管家识别的记账草稿：只有点确认才写入账本 */
+.exp-drafts{border-top-color:var(--coral-bg)}
+.exp-drafts .ab-title{color:var(--coral-text)}
+.exp-row{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line)}
+.exp-row:first-of-type{border-top:0}
+.exp-ico{flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--paper);font-size:13px}
+.exp-main{flex:1;min-width:0;font-size:11.5px;line-height:1.5}
+.exp-main b{display:block;font-size:12.5px;color:var(--ink)}
+.exp-main small{display:block;color:var(--muted);font-size:10.5px;margin-top:1px}
+.exp-note{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.exp-note.err{color:var(--coral-text)}
+.exp-state{flex:0 0 auto;border-radius:999px;padding:2px 7px;font-size:9px;font-weight:800;background:var(--amber-soft);color:var(--amber-text);white-space:nowrap}
+.exp-state.done{background:var(--mint-soft);color:var(--mint-text)}
+.exp-btns{display:flex;gap:6px;margin-top:6px}
+.exp-btns .btn{flex:1;padding:6px 8px;font-size:10.5px;border-radius:9px}
+
+/* 行程里的机票 / 订单详情卡 */
+.trip-doc{margin-top:9px;padding:9px 11px;border-radius:13px;background:var(--paper);border:1px solid var(--line);font-size:11px;line-height:1.55}
+.doc-head{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
+.doc-head .doc-status{margin-left:auto;border-radius:999px;padding:2px 7px;font-size:9px;background:var(--mint-soft);color:var(--mint-text);letter-spacing:0;text-transform:none}
+.doc-head .doc-status.pending{background:var(--amber-soft);color:var(--amber-text)}
+.doc-head .doc-status.warn{background:var(--coral-soft);color:var(--coral-text)}
+.doc-title{font-size:13px;font-weight:750;color:var(--ink);margin-top:3px}
+.doc-meta{font-size:10.5px;color:var(--muted);margin-top:2px}
+.doc-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.doc-actions a{display:inline-flex;align-items:center;gap:3px;border-radius:8px;padding:4px 8px;background:var(--cobalt-soft);color:var(--cobalt-text);font-size:10px;font-weight:750;text-decoration:none}
+.tl-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tl-links a{display:inline-flex;align-items:center;gap:3px;border-radius:7px;padding:3px 7px;background:var(--sky-soft);color:var(--cobalt-text);font-size:10px;font-weight:700;text-decoration:none}
+.stay-card{margin-top:0}
+.stay-card .doc-actions{margin-top:5px}
 </style>
 </head>
 <body data-tab="days">
@@ -1242,6 +1273,71 @@ function moneyCsv(expenses) {
   ].map(csvCell).join(','));
   return [head.join(','), ...rows].join('\n');
 }
+
+/* 管家只负责“识别”花销；这里把模型给的草稿变成账本记录。
+   纯函数，便于单测；真正写入仍由页面确认按钮触发。 */
+function draftAmountString(value, cur) {
+  let s = String(value ?? '').trim().replace(/[,\s]/g, '');
+  s = s.replace(/^(HK\$|US\$|CN¥|¥)/i, '');
+  if (cur === 'JPY' && /^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, '');
+  return s;
+}
+function draftPayerId(name, members, currentId) {
+  const q = String(name || '').trim().toLowerCase();
+  const cur = currentId === 'm2' ? 'm2' : 'm1';
+  const other = cur === 'm1' ? 'm2' : 'm1';
+  if (!q || q === 'me' || q === 'self' || q === '我' || q === '自己' || q === cur) return cur;
+  if (q === 'm1' || q === 'a') return 'm1';
+  if (q === 'm2' || q === 'b') return 'm2';
+  const list = Array.isArray(members) ? members : [];
+  const exact = list.find(m => String(m.name || '').trim().toLowerCase() === q);
+  if (exact) return exact.id === 'm2' ? 'm2' : 'm1';
+  if (q === 'partner' || q === 'other' || q === '对方' || q === '旅伴' || q === other) return other;
+  const partial = list.find(m => {
+    const n = String(m.name || '').trim().toLowerCase();
+    return n && (q.includes(n) || n.includes(q));
+  });
+  return partial ? (partial.id === 'm2' ? 'm2' : 'm1') : cur;
+}
+function draftSplitMode(value) {
+  const q = String(value || '').trim().toLowerCase();
+  if (!q || /equal|half|split|平分|均分|对半/.test(q)) return 'equal';
+  if (/payer|付款人|付款者|me|我|自己/.test(q)) return 'payer';
+  if (/other|partner|对方|旅伴/.test(q)) return 'other';
+  if (/m1|^a$|first|member1/.test(q)) return 'm1';
+  if (/m2|^b$|second|member2/.test(q)) return 'm2';
+  if (/custom|自定/.test(q)) return 'custom';
+  return 'equal';
+}
+function draftExpenseData(draft, opts = {}) {
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const cur = DEC[d.currency] !== undefined ? d.currency : 'JPY';
+  const amount = parseAmount(draftAmountString(d.amount, cur), cur);
+  if (!amount) return {ok:false, error:`金额无法识别（${cur}）`, values:null};
+  const rate = cur === 'JPY' ? 1 : Number(opts.rates && opts.rates[cur]) || DEFAULT_RATES[cur];
+  const baseMinor = toBaseMinor(amount, cur, rate);
+  if (!baseMinor) return {ok:false, error:'金额太小或无效', values:null};
+  const payer = draftPayerId(d.payer, opts.members, opts.currentId || 'm1');
+  const mode = draftSplitMode(d.split);
+  let split;
+  if (mode === 'payer') split = splitShares(baseMinor, payer === 'm1' ? 'a' : 'b');
+  else if (mode === 'other') split = splitShares(baseMinor, payer === 'm1' ? 'b' : 'a');
+  else if (mode === 'm1') split = splitShares(baseMinor, 'a');
+  else if (mode === 'm2') split = splitShares(baseMinor, 'b');
+  else if (mode === 'custom') {
+    const a = parseAmount(draftAmountString(d.split_amount_jpy ?? d.a_amount, 'JPY'), 'JPY');
+    split = a === null ? splitShares(baseMinor, 'equal') : splitShares(baseMinor, 'custom', a);
+  } else split = splitShares(baseMinor, 'equal');
+  const dateRaw = String(d.date || '').slice(0, 10);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(dateRaw) ? dateRaw : (opts.defaultDate || '');
+  const category = CAT_BY_ID[d.category] ? d.category : 'other';
+  const title = String(d.title || '').trim().slice(0, 40) || CAT_BY_ID[category].name;
+  return {
+    ok: true, error: '',
+    values: {amount, currency:cur, rate, baseMinor, category, payer, split, date, title,
+      note: String(d.note || '').trim().slice(0, 120)}
+  };
+}
 /* MONEY_PURE_END */
 
 const MONEY_KEY = 'jp2026.money.v1';
@@ -1439,6 +1535,125 @@ function mapsUrl(day) {
   return `https://www.google.com/maps/dir/?api=1&origin=${p(ids[0])}&destination=${p(ids[ids.length - 1])}`
     + (wp ? `&waypoints=${encodeURIComponent(wp)}` : '') + '&travelmode=transit';
 }
+function mapSearchUrl(q) {
+  const s = String(q || '').trim();
+  return s ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s)}` : '';
+}
+function placeMapUrl(id) {
+  const p = id ? PLACES[id] : null;
+  return p ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}` : '';
+}
+function hotelMapUrl(hotel) {
+  if (!hotel) return '';
+  return placeMapUrl(hotel.id) || mapSearchUrl([hotel.name, hotel.addr].filter(Boolean).join(' '));
+}
+function bookingStatus(b) {
+  const label = BOOKING_STATUS_TEXT[b.status] || b.status || '未知';
+  const cls = /cancel|delay|replacement_pending/.test(b.status) ? 'warn' :
+    /pending|candidate/.test(b.status) ? 'pending' : '';
+  return {label, cls};
+}
+function airportCode(label) {
+  const m = /^([A-Z]{3})\s+(.+)$/.exec(String(label || '').trim());
+  if (m) return {code:m[1], name:m[2]};
+  const s = String(label || '');
+  const hit = [['HKG','香港国际机场','香港'],['CTS','新千岁机场','新千岁'],['HND','羽田机场','羽田'],['NRT','成田机场','成田']]
+    .find(x => s.includes(x[0]) || s.includes(x[2]));
+  return hit ? {code:hit[0], name:hit[1]} : {code:'', name:s};
+}
+function airportMapLink(a) {
+  if (!a || !(a.code || a.name)) return '';
+  const url = placeMapUrl(a.code.toLowerCase()) || mapSearchUrl(`${a.name || a.code} 机场`);
+  return url ? `<a href="${esc(url)}" target="_blank" rel="noopener">📍 ${esc(a.name || a.code)}地图</a>` : '';
+}
+function flightForBooking(b) {
+  if (!b || b.type !== 'flight') return null;
+  return (ITIN.flights || []).find(f => f.date === b.date && String(b.title || '').includes(f.no)) || null;
+}
+function flightDocHTML(b) {
+  const f = flightForBooking(b);
+  const from = airportCode(f ? f.from : b.from);
+  const to = airportCode(f ? f.to : b.to);
+  const st = bookingStatus(b);
+  const times = f
+    ? `${f.dep && f.dep !== '—' ? f.dep : (b.start || '时间待确认')} → ${f.arr && f.arr !== '—' ? f.arr : (b.end || '时间待确认')}`
+    : [b.start, b.end].filter(Boolean).join(' → ');
+  const links = [airportMapLink(from), airportMapLink(to)].filter(Boolean).join('');
+  return `<div class="trip-doc">
+    <div class="doc-head"><span>✈️ 机票</span><span class="doc-status ${st.cls}">${esc(st.label)}</span></div>
+    <div class="doc-title">${esc(b.title)}</div>
+    <div class="doc-meta">${esc(md(b.date))}${times ? ' · ' + esc(times) : ''}${b.statusSource || b.source ? ' · ' + esc(b.statusSource || b.source) : ''}</div>
+    ${f && f.note ? `<div class="doc-meta">${esc(f.note)}</div>` : ''}
+    ${links ? `<div class="doc-actions">${links}</div>` : ''}
+  </div>`;
+}
+function bookingMapPlace(b) {
+  if (b.place_id && PLACES[b.place_id]) return b.place_id;
+  const s = String(b.title || '') + ' ' + String(b.booking_id || '');
+  if (/disney.*(sea|海洋)|disneysea|迪士尼海洋/.test(s)) return 'disneysea';
+  if (/disney|迪士尼乐园/.test(s)) return 'disneyland';
+  return '';
+}
+function genericBookingDocHTML(b) {
+  if (!b || b.type === 'hotel') return '';
+  if (b.type === 'flight') return flightDocHTML(b);
+  const st = bookingStatus(b);
+  const icon = b.type === 'bus' ? '🚌' : b.type === 'ticket' ? '🎫' : '📌';
+  const kind = b.type === 'bus' ? '交通订单' : b.type === 'ticket' ? '门票 / 预约' : '订单';
+  const time = [b.start, b.end].filter(x => x && x !== '—').join(' → ');
+  const pid = bookingMapPlace(b);
+  const link = pid ? placeMapUrl(pid)
+    : (b.from_place ? placeMapUrl(b.from_place)
+    : (b.from ? mapSearchUrl(b.from) : (b.to ? mapSearchUrl(b.to) : '')));
+  return `<div class="trip-doc">
+    <div class="doc-head"><span>${icon} ${kind}</span><span class="doc-status ${st.cls}">${esc(st.label)}</span></div>
+    <div class="doc-title">${esc(b.title)}</div>
+    <div class="doc-meta">${esc(md(b.date))}${time ? ' · ' + esc(time) : ''}${b.statusSource || b.source ? ' · ' + esc(b.statusSource || b.source) : ''}</div>
+    ${link ? `<div class="doc-actions"><a href="${esc(link)}" target="_blank" rel="noopener">📍 打开地图</a></div>` : ''}
+  </div>`;
+}
+function dayDocsHTML(d) {
+  const list = effectiveBookings().filter(b => b.date === d.date && b.type !== 'hotel');
+  return list.map(genericBookingDocHTML).filter(Boolean).join('');
+}
+function previousHotelFor(d) {
+  const i = DAYS.findIndex(x => x.date === d.date);
+  for (let k = i - 1; k >= 0; k--) {
+    if (DAYS[k].hotel && HOTELS[DAYS[k].hotel]) return HOTELS[DAYS[k].hotel];
+  }
+  return null;
+}
+function itemMapLinksHTML(it, d) {
+  const links = [];
+  const seen = new Set();
+  const add = (label, url) => {
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    links.push(`<a href="${esc(url)}" target="_blank" rel="noopener">📍 ${esc(label)}</a>`);
+  };
+  if (it.place && PLACES[it.place]) add('地点地图', placeMapUrl(it.place));
+  const title = String(it.title || '');
+  const flight = (ITIN.flights || []).find(f => f.date === d.date && title.includes(f.no));
+  if (flight) {
+    [airportCode(flight.from), airportCode(flight.to)].forEach(a => {
+      if (a.code || a.name) add(`${a.name || a.code}地图`, placeMapUrl(a.code.toLowerCase()) || mapSearchUrl(`${a.name} 机场`));
+    });
+  } else if (it.icon === 'plane' || /机场/.test(title)) {
+    [['HKG','香港国际机场'],['CTS','新千岁机场'],['HND','羽田机场'],['NRT','成田机场']].forEach(([code, name]) => {
+      if (title.includes(name) || title.toUpperCase().includes(code)) add(`${name}地图`, placeMapUrl(code.toLowerCase()) || mapSearchUrl(`${name} 机场`));
+    });
+  }
+  // 退房指向昨晚的酒店；入住 / 寄存指向当天酒店。避免 12/26 退房误跳到晚上才入住的 HAOSTAY。
+  if (/退房/.test(title)) {
+    const prev = previousHotelFor(d);
+    if (prev) add(`${prev.name}地图`, hotelMapUrl(prev));
+  }
+  if (/入住|酒店|旅馆|住宿|寄存/.test(title)) {
+    const hotel = d.hotel ? HOTELS[d.hotel] : null;
+    if (hotel) add(`${hotel.name}地图`, hotelMapUrl(hotel));
+  }
+  return links.length ? `<div class="tl-links">${links.join('')}</div>` : '';
+}
 function transportCardHTML(t) {
   if (!t || typeof t !== 'object') return '';
   const route = (t.from || t.to) ? `${esc(t.from || '出发地')} → ${esc(t.to || '目的地')}` : '';
@@ -1468,7 +1683,8 @@ function renderDay(i) {
   const d = DAYS[i];
   const pal = paletteFor(i);
   const hotel = d.hotel ? HOTELS[d.hotel] : null;
-  const hp = d.hotel ? PLACES[d.hotel] : null;
+  const stayBooking = d.hotel ? effectiveBookings().find(b => b.type === 'hotel'
+    && (b.place_id === d.hotel || !!(hotel && String(b.title || '').includes(hotel.name)))) : null;
   const done = doneSet(d.date);
   const note = localStorage.getItem('jp2026.note.' + d.date) || '';
   const gmap = mapsUrl(d);
@@ -1488,6 +1704,7 @@ function renderDay(i) {
         <p>${esc(it.desc)}</p>
         ${it.transit ? `<span class="transit">${esc(it.transit)}</span>` : ''}
         ${transportCardHTML(it.transport)}
+        ${itemMapLinksHTML(it, d)}
       </div>
     </div>`;
   }).join('');
@@ -1504,11 +1721,12 @@ function renderDay(i) {
     </div>
     <div class="day-body">
       ${patchBanner(d.date)}
-      ${hotel ? `<div class="hotel-row">
+      ${hotel ? `<div class="hotel-row stay-card">
         <span class="hi">🏨</span>
-        <div><b>${esc(hotel.name)}</b><span>${esc(hotel.addr)}${hotel.phone && hotel.phone !== '—' ? ' · ' + esc(hotel.phone) : ''}</span></div>
-        ${hp ? `<a href="https://www.google.com/maps/search/?api=1&query=${hp.lat},${hp.lon}" target="_blank" rel="noopener">地图</a>` : ''}
+        <div><b>${esc(hotel.name)}</b><span>${esc(hotel.addr)}${hotel.phone && hotel.phone !== '—' ? ' · ' + esc(hotel.phone) : ''}<br>入住 ${esc(md(hotel.checkin))} → 退房 ${esc(md(hotel.checkout))}${hotel.nights ? ' · ' + hotel.nights + ' 晚' : ''}${stayBooking ? ' · ' + esc(BOOKING_STATUS_TEXT[stayBooking.status] || stayBooking.status) : ''}${stayBooking && (stayBooking.statusSource || stayBooking.source) ? '（' + esc(stayBooking.statusSource || stayBooking.source) + '）' : ''}</span></div>
+        ${hotelMapUrl(hotel) ? `<a href="${esc(hotelMapUrl(hotel))}" target="_blank" rel="noopener">地图</a>` : ''}
       </div>` : ''}
+      ${dayDocsHTML(d)}
       <div class="timeline">${items}</div>
       ${d.tips && d.tips.length ? `<div class="tipbox"><div class="th">当天提示</div><ul>${d.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       <div class="day-ai-row"><button class="btn" data-agent-day="${i}">✦ 今天累了 / 下雨？让行程管家调整</button></div>
@@ -2023,13 +2241,30 @@ function segButtons(id, items, active) {
   return `<div class="seg-mini" id="${id}">` + items.map(([v, label]) =>
     `<button type="button" data-value="${v}" class="${String(active) === String(v) ? 'active' : ''}">${esc(label)}</button>`).join('') + `</div>`;
 }
-function openExpenseSheet(id) {
+function openExpenseSheet(id, opts) {
+  opts = opts && typeof opts === 'object' ? opts : {};
   const existing = id ? MONEY.expenses.find(x => x.id === id) : null;
-  const e = existing ? {...existing, split:{...existing.split}} : {
-    id: '', kind: 'expense', category: 'food', currency: 'JPY', amountMinor: 0,
-    rate: 1, baseMinor: 0, payer: memberId(), split: splitShares(0, 'equal'),
-    date: defaultExpenseDate(), title: '', note: '', deleted: false
-  };
+  let e;
+  if (existing) {
+    e = {...existing, split:{...existing.split}};
+  } else if (opts.draft) {
+    const p = draftPreview(opts.draft);
+    const v = p.ok ? p.values : null;
+    e = {
+      id: '', kind: 'expense', category: v ? v.category : (opts.draft.category || 'other'),
+      currency: v ? v.currency : (opts.draft.currency || 'JPY'),
+      amountMinor: v ? v.amount : 0, rate: v ? v.rate : 1, baseMinor: v ? v.baseMinor : 0,
+      payer: v ? v.payer : memberId(), split: v ? v.split : splitShares(0, 'equal'),
+      date: (v && v.date) || localISO(new Date()),
+      title: (v && v.title) || opts.draft.title || '', note: opts.draft.note || '', deleted: false
+    };
+  } else {
+    e = {
+      id: '', kind: 'expense', category: 'food', currency: 'JPY', amountMinor: 0,
+      rate: 1, baseMinor: 0, payer: memberId(), split: splitShares(0, 'equal'),
+      date: defaultExpenseDate(), title: '', note: '', deleted: false
+    };
+  }
   if (existing) e.date = existing.date || defaultExpenseDate();
   const cur = e.currency || 'JPY';
   const rate = cur === 'JPY' ? 1 : Number(MONEY.rates[cur]) || DEFAULT_RATES[cur];
@@ -2041,7 +2276,7 @@ function openExpenseSheet(id) {
   const customA = splitMode === 'custom' ? plainAmount(e.split.aMinor, 'JPY') : plainAmount(splitShares(base, 'equal').aMinor, 'JPY');
 
   openSheet({
-    title: existing ? '编辑花销' : '记一笔',
+    title: existing ? '编辑花销' : (opts.draft ? '确认管家识别到的花销' : '记一笔'),
     body: `<form id="expenseForm" novalidate>
       <div class="amount-wrap"><span class="sym" id="exSym">${CUR_SYMBOL[cur] || '¥'}</span><input id="exAmount" inputmode="decimal" autocomplete="off" placeholder="0" value="${amountVal}" aria-label="金额"></div>
       <div class="amount-hint" id="exRateHint">${cur === 'JPY' ? '日元' : `1 ${cur} = ¥${rate}（可在设置修改）`}</div>
@@ -2061,10 +2296,10 @@ function openExpenseSheet(id) {
       <button type="submit" class="btn primary wide">保存</button>
       ${existing ? '<button type="button" class="btn danger wide" id="exDelete" style="margin-top:8px">删除这笔</button>' : ''}
     </form>`,
-    onMount: () => bindExpenseSheet(existing, e)
+    onMount: () => bindExpenseSheet(existing, e, opts.onSaved)
   });
 }
-function bindExpenseSheet(existing, base) {
+function bindExpenseSheet(existing, base, onSaved) {
   const form = $('#expenseForm');
   let currency = base.currency || 'JPY';
   let category = base.category || 'food';
@@ -2125,13 +2360,16 @@ function bindExpenseSheet(existing, base) {
       const cur = MONEY.expenses.find(x => x.id === existing.id);
       if (cur && cur.updatedAt > baseUpdatedAt) {
         openConflictSheet(cur, () => applyExpenseSave(existing, {amount, currency, rate, baseMinor, category, payer, split, date, title, note}), () => {
-          applyExpenseSave(existing, {amount, currency, rate, baseMinor, category, payer, split, date, title, note}, true);
+          const saved = applyExpenseSave(existing, {amount, currency, rate, baseMinor, category, payer, split, date, title, note}, true);
+          if (saved && onSaved) onSaved(saved);
         });
         return;
       }
-      applyExpenseSave(existing, {amount, currency, rate, baseMinor, category, payer, split, date, title, note}, true);
+      const saved = applyExpenseSave(existing, {amount, currency, rate, baseMinor, category, payer, split, date, title, note}, true);
+      if (saved && onSaved) onSaved(saved);
     } else {
-      applyExpenseSave(null, {amount, currency, rate, baseMinor, category, payer, split, date, title, note}, true);
+      const saved = applyExpenseSave(null, {amount, currency, rate, baseMinor, category, payer, split, date, title, note}, true);
+      if (saved && onSaved) onSaved(saved);
     }
   });
 
@@ -2141,12 +2379,12 @@ function bindExpenseSheet(existing, base) {
     removeExpense(base.id);
   });
 }
-function applyExpenseSave(existing, data, close) {
+function applyExpenseSave(existing, data, close, silent) {
   const now = Date.now() + CLOCK_OFFSET;
   let e;
   if (existing) {
     e = MONEY.expenses.find(x => x.id === existing.id);
-    if (!e) return;
+    if (!e) return null;
     Object.assign(e, {
       amountMinor: data.amount, currency: data.currency, rate: data.rate, baseMinor: data.baseMinor,
       category: data.category, payer: data.payer, split: data.split, date: data.date,
@@ -2166,7 +2404,8 @@ function applyExpenseSave(existing, data, close) {
   queueRecord(expenseRecord(e));
   if (close) closeSheet();
   renderMoney();
-  toast(existing ? '已更新' : '已记一笔');
+  if (!silent) toast(existing ? '已更新' : '已记一笔');
+  return e;
 }
 function openConflictSheet(current, keepMine, useMine) {
   openSheet({
@@ -4192,6 +4431,31 @@ function agentMd(text) {
 function agentStrList(v, count, len) {
   return Array.isArray(v) ? v.slice(0, count).map(x => String(x || '').trim().slice(0, len)).filter(Boolean) : [];
 }
+function normalizeExpenseDraft(o) {
+  const d = o && typeof o === 'object' ? o : {};
+  const cur = DEC[d.currency] !== undefined ? d.currency : 'JPY';
+  const amount = d.amount === 0 || d.amount ? String(d.amount).trim().slice(0, 20) : '';
+  return {
+    title: String(d.title || '').slice(0, 60),
+    amount,
+    currency: cur,
+    category: CAT_BY_ID[d.category] ? d.category : 'other',
+    payer: String(d.payer || '').slice(0, 40),
+    split: String(d.split || 'equal').slice(0, 24),
+    split_amount_jpy: d.split_amount_jpy != null ? String(d.split_amount_jpy).slice(0, 20) : '',
+    date: String(d.date || '').slice(0, 10),
+    note: String(d.note || '').slice(0, 120),
+    confidence: ['verified','estimated','unknown'].includes(d.confidence) ? d.confidence : 'estimated',
+    applied: false,
+    appliedAt: 0,
+    scope: ''
+  };
+}
+function normalizeExpenseDrafts(raw) {
+  const src = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? [raw] : []);
+  return src.slice(0, 3).map(normalizeExpenseDraft)
+    .filter(d => d.title || d.amount);
+}
 function normalizeAgentResult(data) {
   const d = data && typeof data === 'object' ? data : {};
   const patch = d.proposal || d.patch || null;
@@ -4260,9 +4524,10 @@ function normalizeAgentResult(data) {
       error: String(o.error || '').slice(0, 120)
     };
   }) : [];
+  const expenseDrafts = normalizeExpenseDrafts(d.expense_drafts ?? d.expenseDraft ?? d.expense);
   return {
     text: String(d.reply_markdown ?? d.reply ?? d.text ?? '').slice(0, 6000),
-    patch, mode, audit, candidates, citations, officialLinks, evidence, toolTrace,
+    patch, mode, audit, candidates, citations, officialLinks, expenseDrafts, evidence, toolTrace,
     toolTraceSummary: String(d.tool_trace_summary || '').slice(0, 160),
     usage: d.usage && typeof d.usage === 'object' ? d.usage : null,
     openTasks: agentStrList(d.open_tasks, 12, 160),
@@ -4321,6 +4586,27 @@ function agentContext(requestId) {
     // 全量简报永远发送；scope 只限制可修改范围，不限制模型阅读。
     trip_brief: buildTripBrief(),
     preferences: String(MONEY.brief || ''),
+    // 账本上下文：帮助管家识别付款人、币种和预算。绝不发送房间码。
+    ledger: (() => {
+      const totals = computeBalances(MONEY.expenses);
+      const recent = MONEY.expenses.filter(e => e && !e.deleted).slice(-10).map(e => ({
+        date:e.date, title:e.title, category:e.category, currency:e.currency,
+        amountMinor:e.amountMinor, baseMinor:e.baseMinor, payer:e.payer,
+        split:e.split && e.split.mode ? e.split.mode : 'equal'
+      }));
+      return {
+        shared: !!(MONEY.roomCode && SYNC_ON),
+        member_id: memberId(),
+        member_name: memberName(memberId()),
+        members: MONEY.members.map(m => ({id:m.id, name:m.name})),
+        rates: {...MONEY.rates},
+        budget_jpy: Number(MONEY.budget.totalJPY) || 0,
+        spent_jpy: totals.spent,
+        today: localISO(new Date()),
+        recent_expenses: recent,
+        categories: CATS.filter(c => c.id !== 'settle').map(c => ({id:c.id, name:c.name}))
+      };
+    })(),
     transport_gaps: transportGaps(),
     // 服务端用它校验 ID、锁定/已完成状态和日期，避免模型编造。
     activity_index: DAYS.flatMap(d => {
@@ -4343,7 +4629,9 @@ function agentContext(requestId) {
     completed,
     bookings: effectiveBookings().map(b => ({booking_id:b.booking_id, title:b.title, type:b.type,
       date:b.date, endDate:b.endDate || '', start:b.start, end:b.end, status:b.status,
-      statusSource:b.statusSource || b.source || '', locked:b.locked})),
+      statusSource:b.statusSource || b.source || '', locked:b.locked,
+      from:b.from || '', to:b.to || '', from_place:b.from_place || '', to_place:b.to_place || '',
+      place_id:b.place_id || '', addr:b.addr || ''})),
     pending: (ITIN.meta.pending || []).map(p => p.text),
     appliedPatches: activePatches().slice(-8).map(p => ({rev:p.rev, title:p.title, scope:p.scope, at:p.createdAt}))
   };
@@ -4578,7 +4866,7 @@ async function sendAgent(text) {
     mode:reply.mode || (reply.patch ? 'plan' : 'ask'),
     audit:reply.audit || [], candidates:reply.candidates || [],
     openTasks:reply.openTasks || [], citations:reply.citations || [],
-    officialLinks:reply.officialLinks || [],
+    officialLinks:reply.officialLinks || [], expenseDrafts:reply.expenseDrafts || [],
     evidence:reply.evidence || [], toolTrace:reply.toolTrace || [],
     toolTraceSummary:reply.toolTraceSummary || '',
     assumptions:reply.assumptions || [], followups:reply.followups || [],
@@ -4678,6 +4966,100 @@ function lockOfferHTML(list, idx, done) {
         : '<div class="ai-note">只有房主可以锁定，把这段内容发给房主确认。</div>'}`}
   </div>`;
 }
+function ledgerScope() {
+  if (MONEY.roomCode && SYNC_ON) {
+    return {id:'shared', label:'共享账本',
+      note:'当前已加入共享账本；点确认后会写入本机并排队同步给对方。'};
+  }
+  if (MONEY.roomCode) {
+    return {id:'local', label:'本机账本',
+      note:'有房间码但云端同步未配置，这笔只会留在本机。'};
+  }
+  return {id:'local', label:'本机账本',
+    note:'当前还没有加入共享账本，这笔不会同步给对方。'};
+}
+function draftOptions() {
+  return {members:MONEY.members, currentId:memberId(), rates:MONEY.rates,
+    defaultDate:localISO(new Date())};
+}
+function draftPreview(d) {
+  return draftExpenseData(d, draftOptions());
+}
+function draftSplitText(d, p) {
+  if (!p.ok) return '分摊待确认';
+  const s = p.values.split;
+  if (s.mode === 'equal') return '平分';
+  if (!s.aMinor) return `${memberName('m2')} 承担`;
+  if (!s.bMinor) return `${memberName('m1')} 承担`;
+  return `${memberName('m1')} ${fmtJPY(s.aMinor)} / ${memberName('m2')} ${fmtJPY(s.bMinor)}`;
+}
+function expenseDraftsHTML(list, msgIdx) {
+  if (!Array.isArray(list) || !list.length) return '';
+  const scope = ledgerScope();
+  const rows = list.map((d, j) => {
+    const p = draftPreview(d);
+    const cat = CAT_BY_ID[d.category] || CAT_BY_ID.other;
+    const amount = p.ok ? fmtMoney(p.values.amount, p.values.currency) : '金额待核对';
+    const date = p.ok && p.values.date ? md(p.values.date) : '日期待定';
+    const payer = p.ok ? memberName(p.values.payer) : (d.payer || '付款人待定');
+    const title = (p.ok && p.values.title) || d.title || cat.name;
+    const state = d.applied
+      ? `<span class="exp-state done">${d.scope === 'shared' ? '已保存 · 待同步' : '已写入本机'}</span>`
+      : `<span class="exp-state">未写入</span>`;
+    const actions = d.applied ? '' : `<div class="exp-btns">
+      <button class="btn primary" data-expense-confirm="${msgIdx}" data-expense-draft="${j}" ${p.ok ? '' : 'disabled'}>确认记账</button>
+      <button class="btn" data-expense-edit="${msgIdx}" data-expense-draft="${j}">改一下</button>
+    </div>`;
+    return `<div class="exp-row ${d.applied ? 'done' : ''}">
+      <span class="exp-ico">${cat.icon}</span>
+      <div class="exp-main">
+        <b>${esc(title)}</b>
+        <small>${esc(amount)} · ${esc(date)} · ${esc(payer)} 付 · ${esc(draftSplitText(d, p))}</small>
+        ${d.note ? `<span class="exp-note">${esc(d.note)}</span>` : ''}
+        ${p.ok ? '' : `<span class="exp-note err">${esc(p.error)}；请点「改一下」手动补全。</span>`}
+        ${actions}
+      </div>
+      ${state}
+    </div>`;
+  }).join('');
+  return `<div class="ai-block exp-drafts">
+    <div class="ab-title">记账确认 · 还没有写入账本</div>
+    ${rows}
+    <div class="ai-note">${esc(scope.note)}</div>
+  </div>`;
+}
+function confirmExpenseDraft(msgIdx, draftIdx) {
+  const m = CHAT[msgIdx];
+  const d = m && Array.isArray(m.expenseDrafts) ? m.expenseDrafts[draftIdx] : null;
+  if (!d || d.applied) return;
+  const p = draftPreview(d);
+  if (!p.ok) { toast(p.error + '，请点「改一下」'); return; }
+  const scope = ledgerScope();
+  const saved = applyExpenseSave(null, p.values, false, true);
+  if (!saved) { toast('记账失败，请重试'); return; }
+  d.applied = true;
+  d.appliedAt = Date.now();
+  d.scope = scope.id;
+  saveChat();
+  renderAgentView();
+  toast(scope.id === 'shared' ? '已保存，正在同步到共享账本' : '已写入本机账本（未加入共享）');
+}
+function editExpenseDraft(msgIdx, draftIdx) {
+  const m = CHAT[msgIdx];
+  const d = m && Array.isArray(m.expenseDrafts) ? m.expenseDrafts[draftIdx] : null;
+  if (!d || d.applied) return;
+  openExpenseSheet(null, {
+    draft: d,
+    onSaved: () => {
+      d.applied = true;
+      d.appliedAt = Date.now();
+      d.scope = ledgerScope().id;
+      saveChat();
+      renderAgentView();
+      toast(d.scope === 'shared' ? '已保存，正在同步到共享账本' : '已写入本机账本（未加入共享）');
+    }
+  });
+}
 function chatHTML() {
   if (!CHAT.length) {
     return `<div class="ai-empty"><b>我看得到全部 11 天行程、预订和你的长期说明。</b><br>可以问我“12/26 怎么去河口湖”“哪天最累”“交通还缺哪几段”，也可以让我补交通、按预算重排、或临时改今天。<br>把 Agoda、航司或高速巴士的确认邮件粘进来，我会认出对应安排，确认后帮你锁死。<br>先回答，再决定要不要改；调整确认后才生效，随时可撤销。</div>`;
@@ -4687,6 +5069,7 @@ function chatHTML() {
     const mode = m.mode || (m.patch ? 'plan' : 'ask');
     const extras = [
       lockOfferHTML(m.lockOffer, i, m.lockDone),
+      expenseDraftsHTML(m.expenseDrafts, i),
       agentAuditHTML(m.audit),
       agentCandidatesHTML(m.candidates),
       agentTasksHTML(m.openTasks),
@@ -5191,6 +5574,16 @@ function initCopilot() {
     if (e.target.closest('[data-mem-add]')) {
       const input = $('#memInput');
       if (input) addMemory(input.value);
+      return;
+    }
+    const ec = e.target.closest('[data-expense-confirm]');
+    if (ec) {
+      confirmExpenseDraft(+ec.dataset.expenseConfirm, +ec.dataset.expenseDraft);
+      return;
+    }
+    const ee = e.target.closest('[data-expense-edit]');
+    if (ee) {
+      editExpenseDraft(+ee.dataset.expenseEdit, +ee.dataset.expenseDraft);
       return;
     }
     const la = e.target.closest('[data-lock-accept]');
