@@ -703,7 +703,7 @@ body.sheet-open .ai-fab{display:none}
 .ai-md li{margin:2px 0}
 .ai-md strong{font-weight:800}
 .ai-md code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:var(--sky-soft);border-radius:5px;padding:1px 4px}
-.ai-md a{color:var(--cobalt-text);font-weight:700;text-decoration:underline}
+.ai-md a{color:var(--cobalt-text);font-weight:700;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
 .ai-mode-chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 8px;font-size:9px;font-weight:800;letter-spacing:.04em;background:var(--sky-soft);color:var(--sky-text);margin-bottom:6px}
 .ai-mode-chip.plan{background:var(--mint-soft);color:var(--mint-text)}
 .ai-mode-chip.emergency{background:var(--coral-soft);color:var(--coral-text)}
@@ -733,7 +733,12 @@ body.sheet-open .ai-fab{display:none}
 .ai-task{display:flex;gap:6px;font-size:11.5px;line-height:1.55;padding:3px 0}
 .ai-task:before{content:"□";flex:0 0 auto;color:var(--muted)}
 .ai-cite{display:block;font-size:10.5px;line-height:1.55;color:var(--muted);padding:2px 0;word-break:break-all}
-.ai-cite a{color:var(--cobalt-text);font-weight:700}
+.ai-cite a{color:var(--cobalt-text);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.ai-official{display:grid;gap:6px}
+.ai-official-link{display:block;padding:8px 10px;border:1.5px solid var(--line);border-radius:11px;background:var(--paper);color:var(--cobalt-text);font-size:11.5px;font-weight:750;line-height:1.45;text-decoration:none;word-break:break-all}
+.ai-official-link b{text-decoration:underline;text-underline-offset:2px}
+.ai-official-link span{display:block;margin-top:2px;color:var(--muted);font-size:9.5px;font-weight:500;text-decoration:none}
+.ai-official-link:after{content:" ↗";font-size:10px;font-weight:800}
 .ai-note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:4px}
 .ai-warn{font-size:10.5px;color:var(--coral-text);line-height:1.55;margin-top:5px;font-weight:650}
 
@@ -792,8 +797,8 @@ body.sheet-open .ai-fab{display:none}
   width:100%;min-height:110px;font-size:12.5px;line-height:1.6;padding:10px 11px;border-radius:12px;
   background:var(--card);border:1.5px solid var(--line);resize:vertical;
 }
-.brief-actions{display:flex;gap:7px;margin-top:7px}
-.brief-actions .btn{flex:1;padding:9px 5px;font-size:11px}
+.brief-actions{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}
+.brief-actions .btn{flex:1 1 30%;padding:9px 5px;font-size:11px}
 .brief-pre{
   white-space:pre-wrap;word-break:break-word;font-size:10.5px;line-height:1.65;
   background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px;
@@ -1078,6 +1083,7 @@ body.sheet-open .ai-fab{display:none}
 <script>
 const DATA = __DATA_JSON__;
 const SYNC = __SYNC_JSON__;
+const PREFERENCES_SEED = __PREFERENCES_MD__;
 const ITIN = DATA.itinerary, PLACES = DATA.places, ANA = DATA.analysis, GUIDE = DATA.guide;
 const DAYS = ITIN.days, HOTELS = Object.fromEntries(ITIN.hotels.map(h => [h.id, h]));
 const BASE_VERSION = String(ITIN.meta.base_version || ITIN.meta.version || 'base');
@@ -1780,6 +1786,19 @@ function saveBrief(text) {
   saveMoney();
   if (MONEY.roomCode) queueRecord(settingsRecord());
   return MONEY.brief;
+}
+function briefMarkdown(text) {
+  const body = String(text || '').replace(/\r\n/g, '\n').trim();
+  const today = new Date().toISOString().slice(0, 10);
+  return [
+    '# PREFERENCES.md — 日本行程 2026',
+    '',
+    `> 导出自 Japan Trip Agent · ${today}`,
+    '> 仅供行程管家读取；不要写护照号、银行卡、房间码或私人电话。',
+    '',
+    body || '（暂无偏好）',
+    ''
+  ].join('\n');
 }
 function queueRecord(rec) {
   if (!rec) return;
@@ -4133,11 +4152,20 @@ const AGENT_MODE_LABELS = {ask:'回答', audit:'行程体检', research:'方案�
 function agentModeLabel(mode) { return AGENT_MODE_LABELS[mode] || '回答'; }
 function agentMd(text) {
   const raw = String(text || '').slice(0, 6000);
-  const inline = s => s
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  const inline = s => {
+    let out = s
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+        '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    // 模型有时直接贴裸 URL；也转成可点击的蓝色链接。
+    // 只匹配前面是空白 / 括号的 URL，避免碰已经生成的 href="..."。
+    return out.replace(/(^|[\s（(])(https?:\/\/[^\s<）)]+)/g, (m, pre, url) => {
+      const trail = (url.match(/[.,;:!?，。；：！？]+$/) || [''])[0];
+      const clean = trail ? url.slice(0, -trail.length) : url;
+      return pre + `<a href="${clean}" target="_blank" rel="noopener noreferrer">${clean}</a>` + trail;
+    });
+  };
   const lines = esc(raw).split('\n');
   const out = [];
   let list = null;
@@ -4203,6 +4231,14 @@ function normalizeAgentResult(data) {
       verified: o.verified === true
     };
   }).filter(c => c.title || c.url || c.evidence_id) : [];
+  const officialLinks = Array.isArray(d.official_links) ? d.official_links.slice(0, 6).map(l => {
+    const o = l && typeof l === 'object' ? l : {};
+    return {
+      title: String(o.title || '').slice(0, 120),
+      url: /^https?:\/\//i.test(String(o.url || '')) ? String(o.url).slice(0, 500) : '',
+      note: String(o.note || '').slice(0, 160)
+    };
+  }).filter(l => l.title && l.url) : [];
   const evidence = Array.isArray(d.evidence) ? d.evidence.slice(0, 20).map(e => {
     const o = e && typeof e === 'object' ? e : {};
     return {
@@ -4226,7 +4262,7 @@ function normalizeAgentResult(data) {
   }) : [];
   return {
     text: String(d.reply_markdown ?? d.reply ?? d.text ?? '').slice(0, 6000),
-    patch, mode, audit, candidates, citations, evidence, toolTrace,
+    patch, mode, audit, candidates, citations, officialLinks, evidence, toolTrace,
     toolTraceSummary: String(d.tool_trace_summary || '').slice(0, 160),
     usage: d.usage && typeof d.usage === 'object' ? d.usage : null,
     openTasks: agentStrList(d.open_tasks, 12, 160),
@@ -4323,6 +4359,24 @@ function pickAfterId(day, time) {
   return best || (day.items[0] && day.items[0].id) || '';
 }
 /* 本地模式也尽量回答问题：按日期/关键词查已存行程，而不是只说“我不会”。 */
+function localOfficialLinks(text) {
+  const s = String(text || '').toLowerCase();
+  const out = [];
+  const add = (title, url, note) => {
+    if (!out.some(x => x.url === url)) out.push({title, url, note});
+  };
+  if (/羽田|haneda|hnd/.test(s)) add('羽田机场（航班 / 交通）', 'https://tokyo-haneda.com/', '航班动态、航站楼与机场交通');
+  if (/成田|narita|nrt/.test(s)) add('成田机场（航班 / 交通）', 'https://www.narita-airport.jp/', '航班动态、航站楼与机场交通');
+  if (/河口湖|富士|kawaguchiko|fujikyu/.test(s)) add('富士急行巴士（河口湖 / 富士山）', 'https://bus.fujikyu.co.jp/', '高速巴士与当地巴士时刻、预约');
+  if (/北海道|札幌|小樽|新千岁|sapporo|otaru|cts/.test(s)) add('JR 北海道（时刻表 / 运休）', 'https://www.jrhokkaido.co.jp/', '新千岁机场、小樽、札幌间列车');
+  if (/天气|气温|下雪|降雪|气象|weather|snow/.test(s)) add('日本气象厅（天气 / 警报）', 'https://www.jma.go.jp/bosai/forecast/', '官方天气预报表、降雪与气象警报');
+  if (/迪士尼|disney|舞滨|舞浜/.test(s)) add('东京迪士尼度假区（运营时间）', 'https://www.tokyodisneyresort.jp/', '开园时间、演出与票务官方入口');
+  if (/航班|jal|ana|jl\d|nh\d|uo\d|hb\d/.test(s)) {
+    add('日本航空 JAL（航班状态）', 'https://www.jal.co.jp/', '航班动态、延误与改签入口');
+    add('全日空 ANA（航班状态）', 'https://www.ana.co.jp/', '航班动态、延误与改签入口');
+  }
+  return out.slice(0, 4);
+}
 function localAskReply(text) {
   const t = String(text || '');
   const lines = [];
@@ -4481,6 +4535,7 @@ async function sendAgent(text) {
       catch (e) {
         reply = localAgentReply(text);
         reply.mode = reply.patch ? 'plan' : 'ask';
+        reply.officialLinks = localOfficialLinks(text);
         reply.text = `云端助手暂时不可用（${e.name === 'AbortError' ? '超时' : e.message}），先用本地规则给你一版：\n\n` + reply.text;
         reply.warnings = ['本次是本地规则回答，没有读取云端模型'];
       }
@@ -4488,6 +4543,7 @@ async function sendAgent(text) {
       await new Promise(r => setTimeout(r, 320));
       reply = localAgentReply(text);
       reply.mode = reply.patch ? 'plan' : 'ask';
+      reply.officialLinks = localOfficialLinks(text);
     }
     if (reqNo !== AGENT_REQUEST_SEQ) return; // 已切换范围/日期，丢弃过期结果
     if (reply.patch) {
@@ -4522,6 +4578,7 @@ async function sendAgent(text) {
     mode:reply.mode || (reply.patch ? 'plan' : 'ask'),
     audit:reply.audit || [], candidates:reply.candidates || [],
     openTasks:reply.openTasks || [], citations:reply.citations || [],
+    officialLinks:reply.officialLinks || [],
     evidence:reply.evidence || [], toolTrace:reply.toolTrace || [],
     toolTraceSummary:reply.toolTraceSummary || '',
     assumptions:reply.assumptions || [], followups:reply.followups || [],
@@ -4589,6 +4646,12 @@ function agentCitationsHTML(list) {
     `<span class="ai-cite">${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.title || c.url)}</a>` : esc(c.title || '')}${c.observed_at ? ' · ' + esc(c.observed_at) : ''}${c.verified ? ' · 已核实' : ''}</span>`).join('')}
     <div class="ai-note">${verified ? `其中 ${verified} 条已由本次联网工具核实。` : '来源由模型提供，本次没有联网核实；'}购票或出行前请再查官方页面。</div></div>`;
 }
+function agentOfficialLinksHTML(list) {
+  if (!Array.isArray(list) || !list.length) return '';
+  return `<div class="ai-block ai-official"><div class="ab-title">官方查询入口 · 可直接打开</div>${list.map(l =>
+    `<a class="ai-official-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(l.title)}</b>${l.note ? `<span>${esc(l.note)}</span>` : ''}</a>`).join('')}
+    <div class="ai-note">这些是官方页面，不是本次实时查询结果；打开后以页面显示为准。</div></div>`;
+}
 function agentToolTraceHTML(trace, summary) {
   if (!Array.isArray(trace) || !trace.length) return '';
   const ok = trace.filter(t => t.ok).length;
@@ -4629,6 +4692,7 @@ function chatHTML() {
       agentTasksHTML(m.openTasks),
       agentEvidenceHTML(m.evidence),
       agentCitationsHTML(m.citations),
+      agentOfficialLinksHTML(m.officialLinks),
       agentToolTraceHTML(m.toolTrace, m.toolTraceSummary),
       (m.assumptions || []).length ? `<div class="ai-note">假设：${esc(m.assumptions.join('；'))}</div>` : '',
       (m.followups || []).length ? `<div class="ai-note">下一步：${esc(m.followups.join('；'))}</div>` : '',
@@ -4800,13 +4864,17 @@ function renderMemoryView() {
   const brief = String(MONEY.brief || '');
   $('#agentBody').innerHTML = `
     <div class="brief-box">
-      <h4>给 AI 的长期说明</h4>
-      <div class="bh">会随房间同步给另一半，AI 每次对话都会读到。写交通偏好、预算、体力、必去/不去、预约限制等；护照号、银行卡不要写。</div>
-      <textarea class="brief-edit" id="briefInput" maxlength="6000" placeholder="例如：\n- 尽量用 JR / 地铁，少打车；大城市买 24/48 小时券\n- 每天最多 2 个重点景点，午后留 1 小时坐咖啡馆\n- 12/28 必须 18:00 前到新宿酒店\n- 不吃生鱼，每天餐饮预算 ¥8000 以内">${esc(brief)}</textarea>
+      <h4>偏好 Markdown（PREFERENCES.md）</h4>
+      <div class="bh">会随房间同步给另一半，AI 每次对话都会读到。可直接写 Markdown（标题、列表、加粗）；写交通偏好、预算、体力、必去/不去、预约限制等。护照号、银行卡不要写。</div>
+      <textarea class="brief-edit" id="briefInput" maxlength="6000" placeholder="例如：\n## 交通\n- 尽量用 JR / 地铁，少打车；大城市买 24/48 小时券\n\n## 节奏\n- 每天最多 2 个重点景点，午后留 1 小时坐咖啡馆\n- 12/28 必须 18:00 前到新宿酒店\n\n## 饮食\n- 不吃生鱼，每天餐饮预算 ¥8000 以内">${esc(brief)}</textarea>
       <div class="brief-actions">
-        <button class="btn primary" data-brief-save>保存说明</button>
+        <button class="btn primary" data-brief-save>保存</button>
+        <button class="btn" data-brief-export>导出 .md</button>
+        <button class="btn" data-brief-import>导入 .md</button>
+        ${PREFERENCES_SEED.trim() ? '<button class="btn" data-brief-seed>载入仓库版</button>' : ''}
         <button class="btn" data-brief-view>${AGENT_BRIEF_OPEN ? '收起全量简报' : '查看全量简报'}</button>
       </div>
+      <input type="file" id="briefFile" accept=".md,.markdown,text/markdown,text/plain" hidden>
       ${AGENT_BRIEF_OPEN ? `<pre class="brief-pre">${esc(buildTripBrief())}</pre>` : ''}
     </div>
     <p class="studio-note">记忆会进入 AI 上下文，只保存在这台手机上。适合记录口味、体力、预算和硬约束；护照号、银行卡这类敏感信息不要写。</p>
@@ -5079,6 +5147,38 @@ function initCopilot() {
       renderMemoryView();
       return;
     }
+    if (e.target.closest('[data-brief-export]')) {
+      const ta = $('#briefInput');
+      if (ta) saveBrief(ta.value);
+      const blob = new Blob([briefMarkdown(MONEY.brief)], {type:'text/markdown;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'PREFERENCES.md';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+      toast('已导出 PREFERENCES.md');
+      return;
+    }
+    if (e.target.closest('[data-brief-import]')) {
+      const file = $('#briefFile');
+      if (file) file.click();
+      return;
+    }
+    if (e.target.closest('[data-brief-seed]')) {
+      const ta = $('#briefInput');
+      const current = ta ? ta.value : MONEY.brief;
+      if (current.trim() && current.trim() !== PREFERENCES_SEED.trim()
+          && !confirm('用仓库里的 PREFERENCES.md 替换当前偏好？当前内容会丢失。')) return;
+      const next = PREFERENCES_SEED.trim().slice(0, 6000);
+      if (ta) ta.value = next;
+      saveBrief(next);
+      renderMemoryView();
+      toast('已载入仓库版偏好');
+      return;
+    }
     if (e.target.closest('[data-brief-view]')) {
       if (!AGENT_BRIEF_OPEN) {
         const ta = $('#briefInput');
@@ -5176,6 +5276,26 @@ function initCopilot() {
     }
   });
   $('#sheet').addEventListener('change', e => {
+    if (e.target.id === 'briefFile') {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        let text = String(reader.result || '').replace(/\r\n/g, '\n');
+        // 去掉 YAML frontmatter 和导出时自动加的标题，避免重复嵌套。
+        text = text.replace(/^---\n[\s\S]*?\n---\n/, '')
+          .replace(/^#\s+PREFERENCES[^\n]*\n?/i, '')
+          .trim();
+        const ta = $('#briefInput');
+        if (ta) ta.value = text;
+        saveBrief(text);
+        renderMemoryView();
+        toast('已导入 ' + file.name);
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+      return;
+    }
     // 离开输入框也保存，避免切标签后丢掉刚写的长期说明。
     if (e.target.id === 'briefInput') saveBrief(e.target.value);
   });

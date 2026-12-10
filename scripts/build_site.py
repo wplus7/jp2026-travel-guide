@@ -23,6 +23,7 @@ FILES = {
     "guide": BASE / "data" / "guide.json",
 }
 SYNC_FILE = BASE / "data" / "sync.json"
+PREFERENCES_FILE = BASE / "PREFERENCES.md"
 
 
 def load_sync() -> dict:
@@ -69,14 +70,28 @@ def main() -> None:
 
     sync_cfg = load_sync()
 
+    # 仓库里的 PREFERENCES.md 作为种子偏好注入页面；用户可在「记忆」里
+    # 一键载入，再按自己的实际情况修改。它不包含密钥或支付资料。
+    try:
+        preferences_md = PREFERENCES_FILE.read_text(encoding="utf-8")
+    except OSError:
+        preferences_md = ""
+    preferences_payload = json.dumps(
+        preferences_md, ensure_ascii=False
+    ).replace("</", "<\\/")
+
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     sync_payload = json.dumps(sync_cfg, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     template = TEMPLATE.read_text(encoding="utf-8")
-    if "__DATA_JSON__" not in template or "__SYNC_JSON__" not in template:
-        raise SystemExit("模板缺少 __DATA_JSON__ 或 __SYNC_JSON__ 占位符")
-    html = template.replace("__DATA_JSON__", payload).replace("__SYNC_JSON__", sync_payload)
-    if "__DATA_JSON__" in html or "__SYNC_JSON__" in html:
-        raise SystemExit("占位符替换失败")
+    for name in ("__DATA_JSON__", "__SYNC_JSON__", "__PREFERENCES_MD__"):
+        if name not in template:
+            raise SystemExit(f"模板缺少 {name} 占位符")
+    html = (template.replace("__PREFERENCES_MD__", preferences_payload)
+            .replace("__DATA_JSON__", payload)
+            .replace("__SYNC_JSON__", sync_payload))
+    for name in ("__DATA_JSON__", "__SYNC_JSON__", "__PREFERENCES_MD__"):
+        if name in html:
+            raise SystemExit(f"{name} 占位符替换失败")
     OUT.write_text(html, encoding="utf-8")
     FRIENDLY.write_text(html, encoding="utf-8")  # 方便直接发到手机的中文文件名副本
 

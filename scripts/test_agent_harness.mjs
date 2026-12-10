@@ -8,6 +8,7 @@ import {
   evidenceList,
   groundProposal,
   isSafePublicUrl,
+  officialLinksFor,
   runToolLoop,
   validateFetchArgs,
   validateSearchArgs,
@@ -367,6 +368,36 @@ await check('proposal：有本次证据时保留 verified', () => {
   assert.equal(out.proposal.ops[0].transport.confidence, 'verified');
   assert.equal(out.proposal.evidence[0].verified, true);
   assert.equal(out.warnings.length, 0);
+});
+
+await check('officialLinksFor：羽田 → 河口湖给出富士急与羽田官网', () => {
+  const links = officialLinksFor('12/26 从羽田机场到河口湖，12:30 巴士售空怎么走？');
+  const urls = links.map(l => l.url);
+  assert.ok(urls.includes('https://bus.fujikyu.co.jp/'));
+  assert.ok(urls.includes('https://tokyo-haneda.com/'));
+  assert.ok(links.every(l => l.source === 'official' && /^https:\/\//.test(l.url)));
+});
+
+await check('officialLinksFor：北海道问题给 JR 北海道', () => {
+  const urls = officialLinksFor('12/26 清晨从小樽到新千岁机场坐 JR 来得及吗').map(l => l.url);
+  assert.ok(urls.includes('https://www.jrhokkaido.co.jp/'));
+});
+
+await check('officialLinksFor：无关键词时给通用官方入口，且能排除已引用 URL', () => {
+  const generic = officialLinksFor('帮我看看这个安排合不合理');
+  assert.ok(generic.length >= 1);
+  assert.ok(generic.every(l => l.source === 'official'));
+  const filtered = officialLinksFor('羽田到河口湖', {
+    exclude: ['https://bus.fujikyu.co.jp/', 'https://tokyo-haneda.com/']
+  });
+  assert.ok(!filtered.some(l => l.url === 'https://bus.fujikyu.co.jp/'));
+  assert.ok(!filtered.some(l => l.url === 'https://tokyo-haneda.com/'));
+});
+
+await check('officialLinksFor：limit 生效且不重复', () => {
+  const links = officialLinksFor('羽田 成田 河口湖 札幌 迪士尼 天气', {limit: 3});
+  assert.equal(links.length, 3);
+  assert.equal(new Set(links.map(l => l.url)).size, 3);
 });
 
 await check('describeTrace 生成简短说明', () => {

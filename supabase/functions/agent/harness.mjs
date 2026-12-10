@@ -596,3 +596,124 @@ export function describeTrace(trace) {
   const names = [...new Set(list.map(t => t.name))].join(' / ');
   return `联网工具 ${ok}/${list.length} 次成功${names ? '（' + names + '）' : ''}`;
 }
+
+// ---------------------------------------------------------------------------
+// Official query pages
+// ---------------------------------------------------------------------------
+// The model is told never to invent URLs. When tools are off, fail, or return
+// nothing, the Edge Function still attaches a small deterministic set of
+// official pages so the UI can always offer a blue, clickable fallback.
+// These are pages to check, not live results; the UI labels them accordingly.
+const OFFICIAL_LINKS = [
+  {
+    id: 'jreast',
+    title: 'JR 东日本（时刻表 / 运休）',
+    url: 'https://www.jreast.co.jp/',
+    note: '关东 JR 路线、特急、NEX 与运行信息',
+    keywords: ['jr东日本', 'jreast', '东京', '新宿', '上野', '品川', '涩谷', '山手线', 'nex', '成田特快', 'tokyo', 'shinjuku']
+  },
+  {
+    id: 'jrhokkaido',
+    title: 'JR 北海道（时刻表 / 运休）',
+    url: 'https://www.jrhokkaido.co.jp/',
+    note: '新千岁机场、小樽、札幌间列车与冬季运行信息',
+    keywords: ['jr北海道', 'jrhokkaido', '北海道', '札幌', '小樽', '新千岁', 'sapporo', 'otaru', 'cts']
+  },
+  {
+    id: 'fujikyu',
+    title: '富士急行巴士（河口湖 / 富士山）',
+    url: 'https://bus.fujikyu.co.jp/',
+    note: '羽田 / 新宿 / 河口湖高速巴士与当地巴士时刻、预约',
+    keywords: ['富士急', 'fujikyu', '河口湖', '富士山', 'kawaguchiko', 'fuji', '山中湖', '下吉田']
+  },
+  {
+    id: 'haneda',
+    title: '羽田机场（航班 / 交通）',
+    url: 'https://tokyo-haneda.com/',
+    note: '航班动态、航站楼与机场交通',
+    keywords: ['羽田', 'haneda', 'hnd']
+  },
+  {
+    id: 'narita',
+    title: '成田机场（航班 / 交通）',
+    url: 'https://www.narita-airport.jp/',
+    note: '航班动态、航站楼与机场交通',
+    keywords: ['成田', 'narita', 'nrt']
+  },
+  {
+    id: 'newchitose',
+    title: '新千岁机场（航班 / 交通）',
+    url: 'https://www.new-chitose-airport.jp/',
+    note: '北海道门户机场的航班与 JR / 巴士接驳',
+    keywords: ['新千岁机场', 'new chitose', 'newchitose', 'cts']
+  },
+  {
+    id: 'jal',
+    title: '日本航空 JAL（航班状态）',
+    url: 'https://www.jal.co.jp/',
+    note: '航班动态、延误与改签入口',
+    keywords: ['jal', '日本航空', '日航', 'jl502', 'jl']
+  },
+  {
+    id: 'ana',
+    title: '全日空 ANA（航班状态）',
+    url: 'https://www.ana.co.jp/',
+    note: '航班动态、延误与改签入口',
+    keywords: ['ana', '全日空', 'nh']
+  },
+  {
+    id: 'jma',
+    title: '日本气象厅（天气 / 警报）',
+    url: 'https://www.jma.go.jp/bosai/forecast/',
+    note: '官方天气预报表、降雪与气象警报',
+    keywords: ['天气', '气温', '下雪', '降雪', '台风', '大雨', '气象', 'weather', 'snow']
+  },
+  {
+    id: 'disney',
+    title: '东京迪士尼度假区（运营时间）',
+    url: 'https://www.tokyodisneyresort.jp/',
+    note: '开园时间、演出与票务官方入口',
+    keywords: ['迪士尼', 'disney', '舞滨', '舞浜', 'disneyland', 'disneysea']
+  },
+  {
+    id: 'jnto',
+    title: '日本国家旅游局 JNTO',
+    url: 'https://www.jnto.go.jp/',
+    note: '官方旅行信息与地区指南',
+    keywords: ['日本旅行', '旅游', '景点', 'jnto']
+  }
+];
+
+const GENERIC_OFFICIAL_IDS = ['jreast', 'jma'];
+
+/**
+ * Pick relevant official query pages from free text.
+ * Returns [{title,url,note,source:'official'}]. These links are not evidence
+ * and must not be presented as live query results.
+ */
+export function officialLinksFor(text, options = {}) {
+  const limit = Math.max(1, Math.min(6, Number(options.limit) || 4));
+  const haystack = String(text || '').toLowerCase();
+  const exclude = new Set((Array.isArray(options.exclude) ? options.exclude : [])
+    .map(u => String(u || '').toLowerCase().replace(/\/+$/, '')));
+  const scored = OFFICIAL_LINKS
+    .map(link => ({
+      link,
+      score: link.keywords.reduce((n, kw) => n + (haystack.includes(kw.toLowerCase()) ? 1 : 0), 0)
+    }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  const picked = [];
+  const add = link => {
+    if (!link || picked.length >= limit) return;
+    const key = link.url.toLowerCase().replace(/\/+$/, '');
+    if (exclude.has(key) || picked.some(x => x.url === link.url)) return;
+    picked.push({ title: link.title, url: link.url, note: link.note, source: 'official' });
+  };
+  for (const { link } of scored) add(link);
+  if (!picked.length) {
+    for (const id of GENERIC_OFFICIAL_IDS) add(OFFICIAL_LINKS.find(x => x.id === id));
+  }
+  return picked;
+}

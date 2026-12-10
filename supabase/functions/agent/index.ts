@@ -27,6 +27,7 @@ import {
   describeTrace,
   evidenceList,
   groundProposal,
+  officialLinksFor,
   runToolLoop,
   verifyCitations
 } from './harness.mjs';
@@ -104,10 +105,12 @@ const TOOLS_SECTION = TOOLS_ENABLED ? `
 - 每次回答最多做 2–4 次检索，先官方后聚合；不要把整段网页复制给用户。
 - 具体班次/票价/余量必须有本次工具证据：citations 或 proposal.evidence 里带 evidence_id；没有证据就写进 unverified，confidence 用 estimated/unknown。
 - 工具失败、无结果或余额不足时，明确说“本次未查到”，再用已有资料给保守建议；不要用记忆补全成确定事实。
+- 工具失败、无结果或余额不足时，必须在 citations 里补 1–3 个与问题直接相关的官方查询页面（title + url + source:"official"，不要带 evidence_id），让用户能直接点开蓝色链接自行核对。没有可靠官方 URL 就只写渠道名称，绝不编造链接。
 - 余票和指定席没有官方 API 时，只能引用官方购票页并说明“以页面实时显示为准”；不要把搜索摘要当成余票确认。
 ` : `
 ## 联网状态
 本次没有开启联网工具。所有网络信息（时刻、票价、余票、天气、航班状态）都标“未联网核实”，并告诉用户出发前查哪个官方渠道；不要编造班次或价格。
+本次必须在 citations 里给 1–3 个与问题直接相关的官方查询页面（title + url + source:"official"），让用户能直接点开蓝色链接自行核对。没有可靠官方 URL 就只写渠道名称，绝不编造链接。
 `;
 
 const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03 日本行程的旅行管家。
@@ -134,7 +137,7 @@ const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03
 2. 能算就算：用 trip_brief 里的时间、距离、订单和预算做推算；假设写进 assumptions。
 3. 交通/方案比较给 2-3 个候选，用 candidates 输出：耗时、费用、换乘、优缺点、可信度。不要只给一句模糊建议。
 4. 不知道就说不知道：没有官方时刻表、余票、营业时间时，confidence 用 unknown 或 estimated，并说明出发前查哪个官方渠道。
-5. 不要编造班次、价格、URL、营业时间。citations 只放你确有依据的来源；没有就留空。
+5. 不要编造班次、价格、URL、营业时间。citations 只放你确有依据的来源；没有就留空。需要用户自己去查时，把官方页面放进 citations（title + url），不要只写“请查官网”四个字。
 6. 不要假装实时。涉及余票、天气、延误时，按下面的联网规则处理。
 7. 用中文，具体、可执行、像同行朋友。可以用短标题和列表，但不要长篇大论；先给结论，再给理由。
 8. 最多问 2 个澄清问题；能合理假设就先给方案，并写进 assumptions。
@@ -179,6 +182,10 @@ transport 字段约定：
 - 只有 citations / proposal.evidence 引用了本次工具返回的 evidence_id，才能写 verified
 - booking_url 必须是 http(s) 链接；没有就留空
 - alternatives 是最多 4 条备选方案文字
+
+citations 可以放两类：
+1. 本次工具证据：带 evidence_id，服务端会核对并标“已核实”；
+2. 官方查询入口：没有 evidence_id，只给 title + url + source:"official"，用于工具不可用时让用户直接点开。第二类不要伪装成本次查询结果。
 
 ## 只输出一个 JSON 对象
 先完成必要的工具调用，再输出下面这个 JSON；最后一轮不要再调用工具。
@@ -624,6 +631,27 @@ function cleanCandidates(raw: any): any[] {
   }).filter((c: any) => c.name || c.note);
 }
 
+/**
+ * Even when the model returns no citation (tools off, failed, or no result),
+ * the UI should still have an official page to open. These are hand-picked
+ * operator pages, not live query results, and are labelled that way.
+ */
+function buildOfficialLinks(message: string, reply: string, parsed: any = {}, evidence: any[] = []): any[] {
+  const citations = Array.isArray(parsed.citations) ? parsed.citations : [];
+  const exclude = [
+    ...citations.map((c: any) => String(c?.url || '')),
+    ...(Array.isArray(evidence) ? evidence.map((e: any) => String(e?.url || '')) : [])
+  ].filter(Boolean);
+  const corpus = [
+    message,
+    reply,
+    JSON.stringify(parsed.candidates || []),
+    JSON.stringify(parsed.open_tasks || []),
+    JSON.stringify(parsed.unverified || [])
+  ].join('\n');
+  return officialLinksFor(corpus, {limit: 4, exclude});
+}
+
 function cleanCitations(raw: any): any[] {
   if (!Array.isArray(raw)) return [];
   return raw.slice(0, 12).map((c: any) => {
@@ -975,6 +1003,7 @@ Deno.serve(async (req: Request) => {
       candidates: [],
       open_tasks: [],
       citations: [],
+      official_links: officialLinksFor([message, String(content || '')].join('\n'), {limit: 4}),
       assumptions: [],
       followups: [],
       warnings: [...warnings, '模型没有返回结构化 JSON，已按纯文本回答处理'],
@@ -1018,6 +1047,12 @@ Deno.serve(async (req: Request) => {
   const grounded = groundProposal(validation.proposal, executor.evidence);
   if (grounded.warnings.length) warnings.push(...grounded.warnings);
   const finalProposal = grounded.proposal;
+  const evidence = evidenceList(executor.evidence);
+  const citations = verifyCitations(cleanCitations(parsed.citations), executor.evidence);
+  // 工具正常且有可点来源时不重复塞官方首页；工具关闭 / 失败 / 零来源时
+  // 才附加确定性官方入口，保证用户至少有一个蓝色链接可以自己核对。
+  const officialLinks = (!TOOLS_ENABLED || evidence.length === 0 || !citations.some((c: any) => c.url))
+    ? buildOfficialLinks(message, reply, {...parsed, citations}, evidence) : [];
 
   return json({
     schema_version: 3,
@@ -1030,11 +1065,12 @@ Deno.serve(async (req: Request) => {
     audit: cleanAudit(parsed.audit, computedAudit),
     candidates: cleanCandidates(parsed.candidates),
     open_tasks: list(parsed.open_tasks, 12, 160),
-    citations: verifyCitations(cleanCitations(parsed.citations), executor.evidence),
+    citations,
+    official_links: officialLinks,
     assumptions: list(parsed.assumptions, 8, 200),
     followups: list(parsed.followups, 3, 200),
     warnings: [...warnings, ...list(parsed.warnings, 8, 200)],
-    evidence: evidenceList(executor.evidence),
+    evidence,
     tool_trace: loopResult.trace,
     tool_trace_summary: describeTrace(loopResult.trace),
     validation_status: validation.status,

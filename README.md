@@ -1,6 +1,6 @@
 # 日本行程 2026 · 北海道—富士山—东京
 
-王嘉琪 2026/12/24 – 2027/01/03 的 11 天行程。手机优先、离线可用的单文件网页，含每日安排、地图示意、回头路分析、注意事项、出发清单、两人花销账本（可选的云端同步），以及能回答问题、做交通体检、比较方案、临时改行程的 AI 行程管家（v0.6.3 工具循环 + v0.6 问答优先 + v0.5 三层架构 + revision CAS）。
+王嘉琪 2026/12/24 – 2027/01/03 的 11 天行程。手机优先、离线可用的单文件网页，含每日安排、地图示意、回头路分析、注意事项、出发清单、两人花销账本（可选的云端同步），以及能回答问题、做交通体检、比较方案、临时改行程的 AI 行程管家（v0.6.4 官方链接兜底 + 偏好 Markdown + v0.6.3 工具循环 + v0.6 问答优先 + v0.5 三层架构 + revision CAS）。
 
 ## 30 秒打开
 
@@ -25,7 +25,7 @@
 | 贴士 | 天气穿衣、交通、支付免税、年末年始、迪士尼、温泉、紧急电话等 10 类 |
 | 清单 | 33 项出发清单，勾选自动保存 |
 
-### AI 行程管家（v0.6.3）
+### AI 行程管家（v0.6.4）
 
 - **先回答，再决定改不改**：自动区分回答 / 行程体检 / 方案研究 / 调整 / 应急；普通问题不会强行变成改行程。
 - **全量视野**：每次请求都带完整 11 天行程、住宿、预订、长期偏好和交通缺口；`scope` 只限制可修改哪里，不限制 AI 阅读哪里。
@@ -40,6 +40,8 @@
 - **DeepSeek 模式**：部署 `supabase/functions/agent` 并在 `data/sync.json` 设 `"agent": true` 后启用；Key 只存在 Supabase Secrets。
 - **联网工具循环（v0.6.3）**：需要查实时信息时，管家会在同一轮对话里调用 `search_web`（DeepSeek 官方 Search API）、`fetch_source`（官方 Fetch API，抓官网原文）、`get_weather`（Open-Meteo）；最多 4 轮 / 12 次调用，单次 30 秒、整轮 90 秒，超时或失败自动退回已有资料回答。
 - **证据编号**：每次工具结果生成 `evidence_id`；回答里的来源只有匹配本次证据才标「已核实」，否则标「未联网核实」。交通方案声称 `verified` 但没有本次证据时，服务端自动降级为 `estimated` 并写警告。
+- **官方蓝色链接兜底（v0.6.4）**：工具关闭、失败或本次零来源时，服务端会按问题关键词（羽田 / 成田 / 河口湖 / 北海道 / 天气 / 迪士尼 / 航班）附加 1–4 个官方页面，前端显示成蓝色的「官方查询入口 · 可直接打开」；回答正文里的裸 URL 也会自动变成可点击链接。这些页面标为“官方入口”，不冒充本次实时结果。
+- **偏好 Markdown（v0.6.4）**：记忆页可直接写 Markdown，支持导出 / 导入 `.md`、一键载入仓库版 `PREFERENCES.md`；内容随房间同步，并作为 `context.preferences` 发给管家。仓库版只是种子，不含密钥或支付资料。
 - **工具轨迹**：回答下方可展开「本次查了什么」——每次调用的工具、参数、成功/失败和来源数，便于判断 AI 是查到的还是猜的。
 - **SSRF 防护**：`fetch_source` 只允许公网 http/https，拒绝 localhost、私网/链路本地地址、带用户名密码的 URL；工具返回内容按不可信数据处理，不能覆盖系统指令。
 - **开关**：Supabase Secret `AGENT_TOOLS=0` 可整体关闭联网工具（退回 v0.6.2 的单次回答）；`AGENT_MAX_ROUNDS`、`AGENT_MAX_TOOL_CALLS`、`AGENT_TOOL_TIMEOUT_MS`、`AGENT_LOOP_DEADLINE_MS` 可调上限。
@@ -65,9 +67,9 @@
 重新构建部署后，行程调整改走 `trip_commit / trip_revisions / trip_undo`；未开启时继续用旧的 `itinerary_patch`，旧房间不受影响。
 DeepSeek 模式再增加 `"agent": true`，并在 Supabase Secrets 配置 `DEEPSEEK_API_KEY`。完整步骤与需要用户提供的内容见 `docs/v0.5落地说明.md`。
 
-### 部署工具循环（v0.6.3）
+### 部署工具循环与官方链接（v0.6.3 / v0.6.4）
 
-网页部分随 `web/` 部署到 Vercel 即可；**工具循环在 Edge Function 里，必须重新部署 `agent` 函数才生效**：
+网页部分随 `web/` 部署到 Vercel 即可；**工具循环和 `official_links` 兜底在 Edge Function 里，必须重新部署 `agent` 函数才生效**：
 
 ```bash
 npx supabase functions deploy agent --no-verify-jwt --use-api
@@ -136,7 +138,7 @@ node scripts/test_agent_harness.mjs  # 无需 Deno / 网络，校验工具循环
 git add -A && git commit -m "feat: ..."
 ```
 
-版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.6.3`）。
+版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.6.4`）。
 
 账本数据存在手机浏览器 `localStorage`（`jp2026.money.v1`）；行程调整在 `jp2026.overlay.v1`，记忆在 `jp2026.memories.v1`，AI 对话在 `jp2026.agent.chat.v1`，房主的锁定覆盖在 `jp2026.locks.v1`。未配置同步也能完整使用；配置方法与故障排查见 `docs/同步设置.md`。换手机或清缓存前，先在「花销 → 设置 → 导出 JSON」备份。
 
