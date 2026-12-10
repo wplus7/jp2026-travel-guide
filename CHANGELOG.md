@@ -27,7 +27,9 @@
 ### 部署
 - **需要重新部署 Edge Function**：`npx supabase functions deploy agent --no-verify-jwt --use-api`。系统提示、v3 响应、整案校验、384KB 上限都在函数里。
 - 不需要重新跑 SQL；网页随 GitHub / Netlify 自动部署。
-- **部署方式确定（2026-12-10）**：线上 `jp2026-wjq-7f3a` 当时仍是 v0.5.1 拖拽版，push 不会自动上线。改为在 Netlify 面板把站点连到 `wplus7/jp2026-travel-guide`、生产分支 `master`、publish=`web`，之后 push 即部署；每次 push 后用 `curl` 核对线上版本号。新增 `scripts/deploy_netlify.py` 作为连仓库不可用时的 Deploy API 兜底（token 只放本机 `%USERPROFILE%\.netlify-token`，不进仓库）。
+- **部署方式变更（2026-12-10）**：Netlify 团队免费额度用尽，production deploys 被暂停，站点虽已连仓库但从 `ac6cef9` 起全部 `Skipped`，线上停在 v0.5.1。改迁 **Vercel**：`scripts/deploy_vercel.py` 把 `web/` 直传生产环境（不走构建，100 次/天免费），每次部署后轮询 `READY` 并 curl 核对版本号。token 只放 `%USERPROFILE%\.vercel-token`，不进仓库。
+- 新增 `web/vercel.json` 提供 `X-Robots-Tag` 等响应头；`scripts/deploy_netlify.py` 保留为 Netlify 额度恢复后的回退。
+- **换域名后需同步更新 Supabase Secret `ALLOW_ORIGIN`**，否则浏览器 CORS 会拦截管家请求。
 
 ## 2026-12-10 — 全量行程简报 + 可编辑长期偏好 + 结构化交通
 

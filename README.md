@@ -7,7 +7,7 @@
 - **手机**：把项目根目录的 `日本行程-2026.html` 发到微信「文件传输助手」/ 邮件 / AirDrop，用手机浏览器打开。
   - iPhone Safari：分享 → 添加到主屏幕
   - Android Chrome：菜单 → 添加到主屏幕
-- **在线版**：在个人设备上按 `docs/部署.md` 自行部署到 Netlify，得到一个固定网址。
+- **在线版**：在个人设备上按 `docs/部署.md` 部署（当前用 Vercel 直传；Netlify 因免费额度暂停保留作回退），得到一个固定网址。
 - **电脑预览**：双击 `web/index.html`，或
   ```bash
   cd web && python -m http.server 8000
