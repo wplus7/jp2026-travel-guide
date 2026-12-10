@@ -1,6 +1,6 @@
 # 日本行程 2026 · 北海道—富士山—东京
 
-王嘉琪 2026/12/24 – 2027/01/03 的 11 天行程。手机优先、离线可用的单文件网页，含每日安排、地图示意、回头路分析、注意事项、出发清单、两人花销账本（可选的云端同步），以及能回答问题、做交通体检、比较方案、临时改行程的 AI 行程管家（v0.6 问答优先 + v0.5 三层架构 + revision CAS）。
+王嘉琪 2026/12/24 – 2027/01/03 的 11 天行程。手机优先、离线可用的单文件网页，含每日安排、地图示意、回头路分析、注意事项、出发清单、两人花销账本（可选的云端同步），以及能回答问题、做交通体检、比较方案、临时改行程的 AI 行程管家（v0.6.3 工具循环 + v0.6 问答优先 + v0.5 三层架构 + revision CAS）。
 
 ## 30 秒打开
 
@@ -25,7 +25,7 @@
 | 贴士 | 天气穿衣、交通、支付免税、年末年始、迪士尼、温泉、紧急电话等 10 类 |
 | 清单 | 33 项出发清单，勾选自动保存 |
 
-### AI 行程管家（v0.6）
+### AI 行程管家（v0.6.3）
 
 - **先回答，再决定改不改**：自动区分回答 / 行程体检 / 方案研究 / 调整 / 应急；普通问题不会强行变成改行程。
 - **全量视野**：每次请求都带完整 11 天行程、住宿、预订、长期偏好和交通缺口；`scope` 只限制可修改哪里，不限制 AI 阅读哪里。
@@ -38,12 +38,17 @@
 - **本地模式**：不配置任何后端也能按日期/关键词查已存行程，并覆盖 6 类高频临时调整（只改当天）。
 - **规划台**：把当前行程、预订、待确认和记忆打包成上下文，复制到 DeepSeek 等外部 AI，再把返回的 JSON 粘回来校验、预览、应用；网页里不需要放 API Key。
 - **DeepSeek 模式**：部署 `supabase/functions/agent` 并在 `data/sync.json` 设 `"agent": true` 后启用；Key 只存在 Supabase Secrets。
+- **联网工具循环（v0.6.3）**：需要查实时信息时，管家会在同一轮对话里调用 `search_web`（DeepSeek 官方 Search API）、`fetch_source`（官方 Fetch API，抓官网原文）、`get_weather`（Open-Meteo）；最多 4 轮 / 12 次调用，单次 30 秒、整轮 90 秒，超时或失败自动退回已有资料回答。
+- **证据编号**：每次工具结果生成 `evidence_id`；回答里的来源只有匹配本次证据才标「已核实」，否则标「未联网核实」。交通方案声称 `verified` 但没有本次证据时，服务端自动降级为 `estimated` 并写警告。
+- **工具轨迹**：回答下方可展开「本次查了什么」——每次调用的工具、参数、成功/失败和来源数，便于判断 AI 是查到的还是猜的。
+- **SSRF 防护**：`fetch_source` 只允许公网 http/https，拒绝 localhost、私网/链路本地地址、带用户名密码的 URL；工具返回内容按不可信数据处理，不能覆盖系统指令。
+- **开关**：Supabase Secret `AGENT_TOOLS=0` 可整体关闭联网工具（退回 v0.6.2 的单次回答）；`AGENT_MAX_ROUNDS`、`AGENT_MAX_TOOL_CALLS`、`AGENT_TOOL_TIMEOUT_MS`、`AGENT_LOOP_DEADLINE_MS` 可调上限。
 - **双人 revision**：`"revisions": true` 并运行 v0.5 SQL 后，调整走服务端 revision CAS；两人同时改同一天时后到者收到版本冲突，不会静默覆盖；撤销写独立 revision，历史可审计。
 - **记忆**：偏好 / 事实 / 硬约束，可启用、停用、删除；支持共享 / 私人、已确认 / 推断、过期时间。私人记忆不同步给另一台手机。
 - **锁定由房主决定**：「锁定」页按天列出全部安排，房主可逐项切换「已锁定 / 可共同修改」，可撤销；设置随房间同步给另一半，锁定后两人和 AI 都不能改。
-- **订单邮件锁定**：把 Agoda / 航司 / 高速巴士确认邮件粘进对话，本机识别航班号、酒店和日期，给出「锁定这几项」提案；确认后生效，原文不上传也不保存。
+- **订单邮件锁定**：把 Agoda / 航司 / 高速巴士确认邮件粘进对话，本机规则先识别航班号、酒店和日期，给出「锁定这几项」提案；确认后生效。识别本身在浏览器完成，但**启用云端管家时，粘贴的整段文字会作为对话发给 DeepSeek**；护照号、银行卡等敏感信息请先删掉或打码。
 - **订单与应急**：贴士页显示订单状态（已确认 / 延误 / 取消 / 替代待定等），并提供航班、JR、住宿、证件医疗的应急流程。
-- **安全边界**：默认只锁**已订/已购**——航班、酒店入住退房、门票、已买票的交通；未购票的城际/地面交通（如 12/26 羽田→河口湖）可以用 `update_transport` 改方式、改时间。哪些锁死由房主在「锁定」页最终决定。AI 不能直接执行，必须经用户确认。当前没有联网工具，来源会标注“未联网核实”。
+- **安全边界**：默认只锁**已订/已购**——航班、酒店入住退房、门票、已买票的交通；未购票的城际/地面交通（如 12/26 羽田→河口湖）可以用 `update_transport` 改方式、改时间。哪些锁死由房主在「锁定」页最终决定。AI 不能直接执行，必须经用户确认。联网工具只读公开网页，不能下单、付款、发邮件或改机票；未拿到本次工具证据的来源仍标“未联网核实”。
 
 ### 开启 v0.5 revision（双人协作）
 
@@ -59,6 +64,26 @@
 
 重新构建部署后，行程调整改走 `trip_commit / trip_revisions / trip_undo`；未开启时继续用旧的 `itinerary_patch`，旧房间不受影响。
 DeepSeek 模式再增加 `"agent": true`，并在 Supabase Secrets 配置 `DEEPSEEK_API_KEY`。完整步骤与需要用户提供的内容见 `docs/v0.5落地说明.md`。
+
+### 部署工具循环（v0.6.3）
+
+网页部分随 `web/` 部署到 Vercel 即可；**工具循环在 Edge Function 里，必须重新部署 `agent` 函数才生效**：
+
+```bash
+npx supabase functions deploy agent --no-verify-jwt --use-api
+```
+
+函数沿用同一个 `DEEPSEEK_API_KEY`（Search / Fetch 与 Chat 共用官方 Key，按成功请求计费）。可选配置：
+
+```bash
+npx supabase secrets set AGENT_TOOLS=1                      # 0 = 关闭联网工具
+npx supabase secrets set AGENT_MAX_ROUNDS=4                 # 1–6
+npx supabase secrets set AGENT_MAX_TOOL_CALLS=12            # 1–20
+npx supabase secrets set AGENT_TOOL_TIMEOUT_MS=30000        # 单次工具 5–45 秒
+npx supabase secrets set AGENT_LOOP_DEADLINE_MS=90000       # 整轮 15–120 秒
+```
+
+工具失败、额度用尽或 DeepSeek 不支持工具调用时，函数会退回单次无工具回答，不会让对话直接报错。部署后用 `docs/部署.md` 的验收问题测试，并确认回答下方出现「本次查了什么」。
 
 ## 目录
 
@@ -78,6 +103,7 @@ netlify.toml            Netlify 发布配置（publish=web）
 supabase/schema.sql     同步用表、RPC、权限、agent_runs（SQL Editor 运行）
 supabase/migrations/2026-12-09-v0.5-revisions.sql  revision 表 + CAS 提交 / 撤销 RPC
 supabase/functions/agent/index.ts  DeepSeek 代理 Edge Function（Key 只在服务端）
+supabase/functions/agent/harness.mjs  工具定义、SSRF 防护、工具循环、证据 / 引用校验（纯 JS，可脱离 Deno 测试）
 scripts/migrate_stable_ids.py     行程项稳定 ID 迁移（可重复执行）
 scripts/prepare_agent_data.py     把 V3 数据升级为 V3.5 底座（住宿 / ID / bookings）
 scripts/package.py      打包源码 zip 与 website zip → ../交付/
@@ -85,7 +111,8 @@ scripts/test_money.js   账本纯函数单测
 scripts/test_ui.js      hash / 记账 / 删除撤销 / 结算 / 离线回归
 scripts/test_sync.js    双 Chrome profile + mock Supabase 的同步联调（含记忆 / 调整）
 scripts/test_copilot.js CDP 真浏览器：AI 对话、patch 校验、跨日 / 订单 / 范围 / 私人记忆 / 安全 Markdown / 本地问答 / 锁定与邮件识别（68 项）
-scripts/test_agent_server.js Edge Function 服务端校验单测（16 项，Deno 打桩）
+scripts/test_agent_server.js Edge Function 服务端校验单测（16 项，Deno / Node 22+ 打桩）
+scripts/test_agent_harness.mjs 工具循环单测（21 项：SSRF、参数校验、证据编号、轮数 / 调用上限、引用降级；Node 16+）
 analysis/route_analysis.md  路线分析报告
 docs/                   需求、对话、决策、同步设置、部署
 ```
@@ -102,13 +129,14 @@ node scripts/test_money.js
 node scripts/test_ui.js
 node scripts/test_sync.js    # 需要本机 Chrome 和 8765 预览服务；只连本地 mock，不连真实 Supabase
 node scripts/test_copilot.js # 需要同一个 8765 预览服务；真浏览器跑 AI / patch / 记忆
-node --experimental-strip-types scripts/test_agent_server.js  # 无需浏览器，校验 Edge Function 的 proposal 校验器
+node --experimental-strip-types scripts/test_agent_server.js  # 无需浏览器，校验 Edge Function 的 proposal 校验器（需 Node 22+）
+node scripts/test_agent_harness.mjs  # 无需 Deno / 网络，校验工具循环、SSRF、证据与引用
 # 4. 记录 + 提交
 #    更新 CHANGELOG.md、docs/需求记录.md、docs/对话记录.md
 git add -A && git commit -m "feat: ..."
 ```
 
-版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.6.2`）。
+版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.6.3`）。
 
 账本数据存在手机浏览器 `localStorage`（`jp2026.money.v1`）；行程调整在 `jp2026.overlay.v1`，记忆在 `jp2026.memories.v1`，AI 对话在 `jp2026.agent.chat.v1`，房主的锁定覆盖在 `jp2026.locks.v1`。未配置同步也能完整使用；配置方法与故障排查见 `docs/同步设置.md`。换手机或清缓存前，先在「花销 → 设置 → 导出 JSON」备份。
 

@@ -1,5 +1,41 @@
 # Changelog
 
+## v0.6.3 — 2026-12-10（DeepSeek 官方 tool calling 工具循环 + 证据引用）
+
+管家不再只靠模型记忆回答：需要实时信息时，它会在一次请求内自行决定搜索、抓官网、查天气，拿到结果后再回答或给方案。每个工具结果都有 `evidence_id`，来源只有匹配本次证据才算「已核实」。
+
+### 新增
+- **工具循环**：Edge Function 使用 DeepSeek 官方 Chat Completions `tools` / `tool_calls` / `role:"tool"` 协议，最多 4 轮、12 次调用；模型不再请求工具时，或达到上限 / 截止时间时，强制一次无工具 JSON 回答，保证始终有结构化结果。
+- **`search_web`**：调用 DeepSeek 官方 Search API（`POST /v1/tools/search`），返回标题、URL、摘要、站点、时间与可选正文；最多 8 条，前 3 条正文截断到 2500 字符。
+- **`fetch_source`**：调用 DeepSeek 官方 Fetch API（`POST /v1/tools/fetch`）抓取指定官网原文，正文截断到 12000 字符，用于核对时刻表、票价与运行状态。
+- **`get_weather`**：Open-Meteo 免费预报，覆盖小樽 / 札幌 / 河口湖 / 东京；按行程日期查天气码、最高/最低温、降水概率。
+- **证据与引用**：工具结果写入本次请求的 evidence store（`ev_...`）；`citations` 带 `evidence_id`，只有 URL 或 ID 与本次证据匹配才 `verified:true`，否则保持 `verified:false` 并提示未联网核实。响应新增 `evidence`、`tool_trace`、`tool_trace_summary`、`usage.rounds/tool_calls/stopped`。
+- **交通证据降级**：proposal 里 `transport.confidence:"verified"` 但没有任何本次证据时，服务端自动降为 `estimated` 并追加 warning，避免模型自称“已核实官方时刻”。
+- **失败回退**：工具循环抛错（额度、网络、模型不支持 tools）时，自动改走一次无工具回答并提示“联网工具本次不可用”，而不是整轮失败。
+- **开关与上限**：`AGENT_TOOLS=0` 可关闭；`AGENT_MAX_ROUNDS`（1–6）、`AGENT_MAX_TOOL_CALLS`（1–20）、`AGENT_TOOL_TIMEOUT_MS`（5–45 秒）、`AGENT_LOOP_DEADLINE_MS`（15–120 秒）均可通过 Supabase Secrets 调整。
+- **前端展示**：回答下方新增「本次查了什么」轨迹（工具、参数摘要、成功/失败、来源数）与来源列表（标题 / 域名 / 时间 / 是否已核实）；请求超时从 48 秒放宽到 120 秒。
+
+### 安全
+- `fetch_source` 做 SSRF 校验：仅允许公网 http/https，拒绝 localhost、127/8、10/8、172.16/12、192.168/16、169.254/16、IPv6 回环 / 私网、带用户名密码的 URL。
+- 工具返回内容按不可信数据处理：系统提示明确要求忽略其中的指令，工具结果不参与权限判断。
+- 工具只读：不能下单、付款、发邮件、改机票或写行程；写行程仍走 proposal → 用户确认 → revision CAS。
+
+### 修正
+- 工具调用 `arguments` 同时兼容 JSON 字符串与对象，避免个别兼容层返回对象时 `JSON.parse` 中断循环。
+- 单次工具超时 / 总截止时间到点后返回明确 `error`，工具轨迹记录失败原因，不静默丢弃。
+- **文档更正**：v0.6.2 写的“订单邮件原文不上传”只在本地规则模式成立；启用云端管家后，粘贴的整段对话会发给 DeepSeek。README 已改为提示先打码，不再宣称原文不上传。
+
+### 测试
+- `scripts/test_agent_harness.mjs` **21/21**（Node 16+，无 Deno / 无网络）：工具 schema、SSRF 放行/拒绝、search/fetch/weather 参数、evidence_id 生成与截断、未知工具、工具抛错、单轮多调用配对、总调用上限、轮数上限强制收尾、纯文本补 JSON 收尾、非法 JSON、引用 verified 规则、交通证据降级、轨迹摘要。
+- esbuild 打包 Edge Function 通过（68.6 KB）；页面内联脚本 `node --check` 通过。
+- 既有测试未改：管家 68/68、服务端校验 16/16（需 Deno 或 Node 22+）、账本 31/31。
+
+### 部署
+- **必须重新部署 Edge Function**：`npx supabase functions deploy agent --no-verify-jwt --use-api`。
+- Search / Fetch 使用同一个 `DEEPSEEK_API_KEY`，按成功请求计费（官方价 $0.75 / 1000 次）；不需要额外供应商 Key。
+- 网页 `meta.version` → 0.6.3，重新 `python3 scripts/build_site.py` 后部署 Vercel；不需要跑新 SQL。
+
+
 ## v0.6.2 — 2026-12-10（锁定由房主决定 + 订单邮件识别 + 聊天不再缩放）
 
 锁定不再由开发者拍板：房主在页面里逐项决定哪些是“锁死”，哪些“可共同修改”；把 Agoda / 航司 / 巴士确认邮件粘进对话，管家会认出对应行程并给出锁定提案。

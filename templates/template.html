@@ -4195,15 +4195,40 @@ function normalizeAgentResult(data) {
   const citations = Array.isArray(d.citations) ? d.citations.slice(0, 12).map(c => {
     const o = c && typeof c === 'object' ? c : {};
     return {
+      evidence_id: String(o.evidence_id || '').slice(0, 60),
       title: String(o.title || '').slice(0, 120),
       url: /^https?:\/\//i.test(String(o.url || '')) ? String(o.url).slice(0, 500) : '',
       source: String(o.source || 'provider').slice(0, 20),
-      observed_at: String(o.observed_at || '').slice(0, 40)
+      observed_at: String(o.observed_at || '').slice(0, 40),
+      verified: o.verified === true
     };
-  }).filter(c => c.title || c.url) : [];
+  }).filter(c => c.title || c.url || c.evidence_id) : [];
+  const evidence = Array.isArray(d.evidence) ? d.evidence.slice(0, 20).map(e => {
+    const o = e && typeof e === 'object' ? e : {};
+    return {
+      evidence_id: String(o.evidence_id || '').slice(0, 60),
+      kind: String(o.kind || '').slice(0, 20),
+      title: String(o.title || '').slice(0, 160),
+      url: /^https?:\/\//i.test(String(o.url || '')) ? String(o.url).slice(0, 500) : '',
+      source: String(o.source || '').slice(0, 40),
+      observed_at: String(o.observed_at || '').slice(0, 40),
+      excerpt: String(o.excerpt || '').slice(0, 300)
+    };
+  }).filter(e => e.title || e.url) : [];
+  const toolTrace = Array.isArray(d.tool_trace) ? d.tool_trace.slice(0, 20).map(t => {
+    const o = t && typeof t === 'object' ? t : {};
+    return {
+      name: String(o.name || '').slice(0, 30),
+      ok: o.ok === true,
+      ms: Number(o.ms) || 0,
+      error: String(o.error || '').slice(0, 120)
+    };
+  }) : [];
   return {
     text: String(d.reply_markdown ?? d.reply ?? d.text ?? '').slice(0, 6000),
-    patch, mode, audit, candidates, citations,
+    patch, mode, audit, candidates, citations, evidence, toolTrace,
+    toolTraceSummary: String(d.tool_trace_summary || '').slice(0, 160),
+    usage: d.usage && typeof d.usage === 'object' ? d.usage : null,
     openTasks: agentStrList(d.open_tasks, 12, 160),
     assumptions: agentStrList(d.assumptions, 8, 200),
     followups: agentStrList(d.followups, 3, 200),
@@ -4401,7 +4426,8 @@ async function callAgentAPI(text, requestId) {
     throw new Error('云端管家需要房间码：请先在「花销 → 设置」创建或加入共享账本');
   }
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 48000);
+  // 工具循环可能包含多轮搜索/抓取；服务端总预算 90 秒，客户端留 120 秒。
+  const timer = setTimeout(() => ctrl.abort(), 120000);
   try {
     const headers = {'Content-Type':'application/json', 'apikey':SYNC.anonKey};
     // sb_publishable_... 不是 JWT，放进 Authorization 会被网关判为无效 JWT；
@@ -4496,6 +4522,8 @@ async function sendAgent(text) {
     mode:reply.mode || (reply.patch ? 'plan' : 'ask'),
     audit:reply.audit || [], candidates:reply.candidates || [],
     openTasks:reply.openTasks || [], citations:reply.citations || [],
+    evidence:reply.evidence || [], toolTrace:reply.toolTrace || [],
+    toolTraceSummary:reply.toolTraceSummary || '',
     assumptions:reply.assumptions || [], followups:reply.followups || [],
     warnings:reply.warnings || [], at:Date.now()});
   saveChat();
@@ -4548,11 +4576,24 @@ function agentTasksHTML(list) {
   return `<div class="ai-block"><div class="ab-title">还需要确认</div>${list.map(t =>
     `<div class="ai-task">${esc(t)}</div>`).join('')}</div>`;
 }
+function agentEvidenceHTML(list) {
+  if (!Array.isArray(list) || !list.length) return '';
+  return `<div class="ai-block"><div class="ab-title">本次查到</div>${list.map(e =>
+    `<span class="ai-cite">${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.title || e.url)}</a>` : esc(e.title || '')}${e.observed_at ? ' · ' + esc(e.observed_at) : ''}${e.kind ? ' · ' + esc(e.kind) : ''}</span>`).join('')}
+    <div class="ai-note">以上是本次联网工具实际返回的来源；未查到的内容不会被当作已核实事实。</div></div>`;
+}
 function agentCitationsHTML(list) {
   if (!Array.isArray(list) || !list.length) return '';
+  const verified = list.filter(c => c.verified).length;
   return `<div class="ai-block"><div class="ab-title">来源</div>${list.map(c =>
-    `<span class="ai-cite">${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.title || c.url)}</a>` : esc(c.title || '')}${c.observed_at ? ' · ' + esc(c.observed_at) : ''}</span>`).join('')}
-    <div class="ai-note">来源由模型提供，本次没有联网核实；购票或出行前请查官方页面。</div></div>`;
+    `<span class="ai-cite">${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.title || c.url)}</a>` : esc(c.title || '')}${c.observed_at ? ' · ' + esc(c.observed_at) : ''}${c.verified ? ' · 已核实' : ''}</span>`).join('')}
+    <div class="ai-note">${verified ? `其中 ${verified} 条已由本次联网工具核实。` : '来源由模型提供，本次没有联网核实；'}购票或出行前请再查官方页面。</div></div>`;
+}
+function agentToolTraceHTML(trace, summary) {
+  if (!Array.isArray(trace) || !trace.length) return '';
+  const ok = trace.filter(t => t.ok).length;
+  const errs = trace.filter(t => !t.ok && t.error).slice(0, 2).map(t => t.name + '：' + t.error);
+  return `<div class="ai-note">本次查了什么：${esc(summary || `联网工具 ${ok}/${trace.length} 次成功`)}${errs.length ? '；' + esc(errs.join('；')) : ''}</div>`;
 }
 function looksLikeBooking(text) {
   const s = String(text || '');
@@ -4586,7 +4627,9 @@ function chatHTML() {
       agentAuditHTML(m.audit),
       agentCandidatesHTML(m.candidates),
       agentTasksHTML(m.openTasks),
+      agentEvidenceHTML(m.evidence),
       agentCitationsHTML(m.citations),
+      agentToolTraceHTML(m.toolTrace, m.toolTraceSummary),
       (m.assumptions || []).length ? `<div class="ai-note">假设：${esc(m.assumptions.join('；'))}</div>` : '',
       (m.followups || []).length ? `<div class="ai-note">下一步：${esc(m.followups.join('；'))}</div>` : '',
       (m.warnings || []).length ? `<div class="ai-warn">${esc(m.warnings.slice(0, 4).join('；'))}</div>` : ''
