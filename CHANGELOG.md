@@ -23,11 +23,13 @@
 ### 修正
 - 工具调用 `arguments` 同时兼容 JSON 字符串与对象，避免个别兼容层返回对象时 `JSON.parse` 中断循环。
 - 单次工具超时 / 总截止时间到点后返回明确 `error`，工具轨迹记录失败原因，不静默丢弃。
+- **思考模式兼容**：DeepSeek thinking 模式在带 `tools` 的后续请求里要求回传上一轮 `reasoning_content`，否则 400。工具循环现在保留并回传该字段。
+- **结构化收尾**：模型直接给纯文本回答时，补一次无工具、`response_format=json_object` 的收尾调用，避免工具模式让 v3 结构化字段退化。
 - **文档更正**：v0.6.2 写的“订单邮件原文不上传”只在本地规则模式成立；启用云端管家后，粘贴的整段对话会发给 DeepSeek。README 已改为提示先打码，不再宣称原文不上传。
 
 ### 测试
-- `scripts/test_agent_harness.mjs` **21/21**（Node 16+，无 Deno / 无网络）：工具 schema、SSRF 放行/拒绝、search/fetch/weather 参数、evidence_id 生成与截断、未知工具、工具抛错、单轮多调用配对、总调用上限、轮数上限强制收尾、纯文本补 JSON 收尾、非法 JSON、引用 verified 规则、交通证据降级、轨迹摘要。
-- esbuild 打包 Edge Function 通过（68.6 KB）；页面内联脚本 `node --check` 通过。
+- `scripts/test_agent_harness.mjs` **22/22**（Node 16+，无 Deno / 无网络）：工具 schema、SSRF 放行/拒绝、search/fetch/weather 参数、evidence_id 生成与截断、未知工具、工具抛错、单轮多调用配对、总调用上限、轮数上限强制收尾、纯文本补 JSON 收尾、思考模式 reasoning_content 回传、非法 JSON、引用 verified 规则、交通证据降级、轨迹摘要。
+- esbuild 打包 Edge Function 通过（68.9 KB）；`deno check` 类型检查通过；页面内联脚本 `node --check` 通过。
 - 既有测试未改：管家 68/68、服务端校验 16/16（需 Deno 或 Node 22+）、账本 31/31。
 
 ### 部署

@@ -112,7 +112,7 @@ scripts/test_ui.js      hash / 记账 / 删除撤销 / 结算 / 离线回归
 scripts/test_sync.js    双 Chrome profile + mock Supabase 的同步联调（含记忆 / 调整）
 scripts/test_copilot.js CDP 真浏览器：AI 对话、patch 校验、跨日 / 订单 / 范围 / 私人记忆 / 安全 Markdown / 本地问答 / 锁定与邮件识别（68 项）
 scripts/test_agent_server.js Edge Function 服务端校验单测（16 项，Deno / Node 22+ 打桩）
-scripts/test_agent_harness.mjs 工具循环单测（21 项：SSRF、参数校验、证据编号、轮数 / 调用上限、引用降级；Node 16+）
+scripts/test_agent_harness.mjs 工具循环单测（22 项：SSRF、参数校验、证据编号、轮数 / 调用上限、引用降级；Node 16+）
 analysis/route_analysis.md  路线分析报告
 docs/                   需求、对话、决策、同步设置、部署
 ```

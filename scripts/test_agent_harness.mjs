@@ -295,6 +295,23 @@ await check('tool loop：直接纯文本回答会补一次无工具 JSON 收尾'
   assert.equal(model.calls[1].opts.json, true);
 });
 
+await check('tool loop：思考模式的 reasoning_content 会回传', async () => {
+  const model = fakeCallModel([
+    {role: 'assistant', content: null, reasoning_content: '先查官方时刻', tool_calls: [
+      {id: 'a', type: 'function', function: {name: 'search_web', arguments: '{"query":"x"}'}}
+    ]},
+    {role: 'assistant', content: '{"mode":"ask"}', tool_calls: []}
+  ]);
+  let seen = null;
+  await runToolLoop({
+    messages: [{role: 'user', content: 'q'}],
+    callModel: async (msgs, opts) => { seen = msgs.map(m => ({...m})); return model.call(msgs, opts); },
+    executeTool: async () => ({ok: true})
+  });
+  const assistant = seen.find(m => m.role === 'assistant' && m.tool_calls?.length);
+  assert.equal(assistant.reasoning_content, '先查官方时刻');
+});
+
 await check('tool loop：非法参数 JSON 不中断循环', async () => {
   const model = fakeCallModel([
     {role: 'assistant', content: null, tool_calls: [

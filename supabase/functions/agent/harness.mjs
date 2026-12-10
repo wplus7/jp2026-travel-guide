@@ -397,6 +397,9 @@ export async function runToolLoop({
     messages.push({
       role: 'assistant',
       content: last.content ?? null,
+      // DeepSeek thinking mode requires reasoning_content to be passed back
+      // on every subsequent request that carries tools, or the API returns 400.
+      ...(last.reasoning_content ? {reasoning_content: last.reasoning_content} : {}),
       tool_calls: calls
     });
 
