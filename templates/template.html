@@ -3490,6 +3490,29 @@ function validatePatch(raw) {
   if (rawOps.length > MAX_PATCH_OPS_TOTAL) errors.push(`一次最多 ${MAX_PATCH_OPS_TOTAL} 个操作。`);
   if (raw.schema_version != null && Number(raw.schema_version) > 2) errors.push('方案版本过新，请升级页面。');
   const cleanOps = rawOps.filter(o => o && typeof o === 'object').map(migrateOpIds);
+  // scope 是「可修改边界」：显式声明范围时，拒绝越界 op。
+  const declaredScope = PATCH_SCOPES.has(raw.scope) ? raw.scope : '';
+  if (declaredScope) {
+    const t = raw.target && typeof raw.target === 'object' ? raw.target : {};
+    const start = String(t.start_date || t.date || '');
+    const end = String(t.end_date || t.date || '');
+    let allowed = null;
+    if (declaredScope === 'full') allowed = new Set(DAYS.map(d => d.date));
+    else if (declaredScope === 'remaining' && start) {
+      allowed = new Set(DAYS.filter(d => d.date >= start).map(d => d.date));
+    } else if (declaredScope === 'range' && start && end) {
+      allowed = new Set(DAYS.filter(d => d.date >= start && d.date <= end).map(d => d.date));
+    } else if ((declaredScope === 'day' || declaredScope === 'item') && start) {
+      allowed = new Set([start]);
+    }
+    if (allowed) {
+      for (const op of cleanOps) {
+        for (const dt of [...new Set([opDate(op), String(op.to_date || '')].filter(Boolean))]) {
+          if (!allowed.has(dt)) { errors.push(`「${op.op}」超出所选范围（${dt}）`); break; }
+        }
+      }
+    }
+  }
   const perDay = {};
   for (const op of cleanOps) {
     const ds = [opDate(op), String(op.to_date || '')].filter(Boolean);

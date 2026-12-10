@@ -193,6 +193,9 @@ function check(name, ok, extra = '') {
   const stale = await evaluate(`JSON.stringify(validatePatch({ops:[{op:'insert',date:DAYS[0].date,item:{time:'21:00',title:'过期',icon:'food'}}],expected_revision:overlayHead()+5}))`);
   check('过期 revision 被拒绝', !JSON.parse(stale).ok && JSON.parse(stale).errors.join('').includes('版本已变化'), stale.slice(0, 160));
 
+  const outside = await evaluate(`JSON.stringify((()=>{const it=DAYS[1].items.find(x=>!x.locked);return validatePatch({scope:'day',target:{date:DAYS[0].date},ops:[{op:'retime',date:DAYS[1].date,id:it.id,time:'10:00'}]});})())`);
+  check('超出 scope 的操作被拒绝', !JSON.parse(outside).ok && JSON.parse(outside).errors.join('').includes('超出所选范围'), outside.slice(0, 160));
+
   const moveInfo = await evaluate(`JSON.stringify((()=>{const it=DAYS[2].items.find(x=>!x.locked);return {id:it.id,from:DAYS[2].date,to:DAYS[3].date,title:it.title};})())`);
   const mv = JSON.parse(moveInfo);
   const movePreview = await evaluate(`JSON.stringify(validatePatch({scope:'range',target:{start_date:DAYS[2].date,end_date:DAYS[3].date},ops:[{op:'move_activity',activity_id:${JSON.stringify(mv.id)},from_date:${JSON.stringify(mv.from)},to_date:${JSON.stringify(mv.to)},time:'22:15'}]}))`);
