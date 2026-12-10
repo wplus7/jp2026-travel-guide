@@ -30,6 +30,7 @@
 - **部署方式变更（2026-12-10）**：Netlify 团队免费额度用尽，production deploys 被暂停，站点虽已连仓库但从 `ac6cef9` 起全部 `Skipped`，线上停在 v0.5.1。改迁 **Vercel**：`scripts/deploy_vercel.py` 把 `web/` 直传生产环境（不走构建，100 次/天免费），每次部署后轮询 `READY` 并 curl 核对版本号。token 只放 `%USERPROFILE%\.vercel-token`，不进仓库。
 - 新增 `web/vercel.json` 提供 `X-Robots-Tag` 等响应头；`scripts/deploy_netlify.py` 保留为 Netlify 额度恢复后的回退。
 - **换域名后需同步更新 Supabase Secret `ALLOW_ORIGIN`**，否则浏览器 CORS 会拦截管家请求。
+- **已上线验证（2026-12-10）**：`https://jp2026-wjq-7f3a.vercel.app` 返回 306,112 字节、含 `0.6.0`，根路径与 `/index.html` 均带 `X-Robots-Tag: noindex, nofollow`；Edge Function 的 CORS 实测为 `*`，新域名无需改 Secret。
 
 ## 2026-12-10 — 全量行程简报 + 可编辑长期偏好 + 结构化交通
 

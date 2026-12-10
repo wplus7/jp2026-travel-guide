@@ -40,7 +40,9 @@ def read_secret(path: Path) -> str:
 
 
 def token() -> str:
-    return os.environ.get('VERCEL_TOKEN') or read_secret(Path.home() / '.vercel-token')
+    return (os.environ.get('VERCEL_TOKEN') or
+            read_secret(Path.home() / '.vercel-token') or
+            read_secret(Path.home() / '.vercel-token.txt'))
 
 
 def project_name() -> str:
@@ -176,8 +178,12 @@ def main() -> None:
     if args.no_wait:
         return
     deploy = wait_ready(tok, deploy_id)
-    url = deploy.get('url') or ''
-    if url and not url.startswith('http'):
+    # 部署专属 URL 受 Deployment Protection 保护（302 到登录页），对外的生产域名才是别名
+    aliases = [a if isinstance(a, str) else a.get('alias')
+               for a in deploy.get('alias', []) or []]
+    aliases = [a for a in aliases if a]
+    url = aliases[0] if aliases else f'{name}.vercel.app'
+    if not url.startswith('http'):
         url = 'https://' + url
     print(f'已上线：{url}')
     version = json.loads((ROOT / 'data' / 'itinerary.json').read_text(encoding='utf-8'))['meta']['version']
