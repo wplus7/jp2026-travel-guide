@@ -27,6 +27,7 @@
 ### 部署
 - **需要重新部署 Edge Function**：`npx supabase functions deploy agent --no-verify-jwt --use-api`。系统提示、v3 响应、整案校验、384KB 上限都在函数里。
 - 不需要重新跑 SQL；网页随 GitHub / Netlify 自动部署。
+- **部署方式确定（2026-12-10）**：线上 `jp2026-wjq-7f3a` 当时仍是 v0.5.1 拖拽版，push 不会自动上线。改为在 Netlify 面板把站点连到 `wplus7/jp2026-travel-guide`、生产分支 `master`、publish=`web`，之后 push 即部署；每次 push 后用 `curl` 核对线上版本号。新增 `scripts/deploy_netlify.py` 作为连仓库不可用时的 Deploy API 兜底（token 只放本机 `%USERPROFILE%\.netlify-token`，不进仓库）。
 
 ## 2026-12-10 — 全量行程简报 + 可编辑长期偏好 + 结构化交通
 
