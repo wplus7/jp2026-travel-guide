@@ -14,7 +14,10 @@ function check(name, ok, extra = '') {
 
 (async () => {
   const mod = await import(pathToFileURL(path.join(__dirname, '..', 'supabase/functions/agent/index.ts')).href);
-  const { cleanContext, validateProposal, validationContext, buildAudit } = mod;
+  const {
+    cleanContext, validateProposal, validationContext, buildAudit,
+    cleanChecklistOps, scrubChecklistClaims
+  } = mod;
 
   const context = cleanContext({
     trip_brief: '# 测试行程',
@@ -118,6 +121,35 @@ function check(name, ok, extra = '') {
     } } }
   ] }, 'day', day);
   check('结构化交通随 replace 通过', unknownMode.status === 'valid', JSON.stringify(unknownMode.errors));
+
+  const ckCtx = cleanContext({
+    checklist: [
+      { id: 'seed_0_0', group: '证件与文件', text: '护照 + 日本签证' },
+      { id: 'chk_custom', group: '自定义', text: '买保险', done: true, custom: true },
+      { id: '', group: 'x', text: '没有 id 应被丢弃' }
+    ]
+  });
+  check('清单上下文保留 id / 勾选并丢弃无 id 项',
+    ckCtx.checklist.length === 2 && ckCtx.checklist[1].done === true && ckCtx.checklist[1].custom === true,
+    JSON.stringify(ckCtx.checklist));
+
+  const ckOps = cleanChecklistOps([
+    { op: 'add', group: '自定义', text: '带转换插头' },
+    { op: 'add', text: '' },
+    { op: 'update', id: 'seed_0_0', text: '护照 + 签证（已核对）' },
+    { op: 'delete', id: 'chk_custom' },
+    { op: 'done', id: 'seed_0_0' },
+    { op: 'update', id: 'chk_ghost', text: '不存在' },
+    { op: 'update', id: 'seed_0_0' },
+    { op: 'bogus', id: 'seed_0_0', text: 'x' }
+  ], ckCtx);
+  check('清单 ops 只保留合法 add / 已知 id',
+    ckOps.length === 4 && ckOps[0].op === 'add' && !ckOps.some(o => o.id === 'chk_ghost'),
+    JSON.stringify(ckOps));
+
+  const scrubbedCk = scrubChecklistClaims('我已经把护照加进清单了，也帮你删掉了旧项。');
+  check('清单完成声明被改写为建议', !/加进清单|删掉/.test(scrubbedCk) && scrubbedCk.includes('清单修改建议'),
+    scrubbedCk);
 
   const audit = buildAudit(context);
   check('服务端能从缺口生成体检', audit.length >= 1 && audit[0].title.includes('小樽'),

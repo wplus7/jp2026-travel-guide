@@ -121,6 +121,7 @@ const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03
 - context.activity_index：全部活动的稳定 id、日期、时间、标题、是否锁定、是否完成。写方案时只能用这里的 id。
 - context.preferences：用户长期说明；优先级最高，与通用建议冲突时以它为准。
 - context.ledger：两人账本的成员、付款人、币种汇率、预算和最近花销。它只是上下文，不代表你有写入权限。
+- context.checklist：出发清单的当前分组、内容和勾选状态。你只能提议清单修改，不能直接代写。
 - context.transport_gaps：自动检测的交通缺口；规划交通时优先处理，但也要自己核对城际、机场往返、酒店接驳。
 - context.scope / context.target：你“可以写入”的上限；不影响你阅读全量资料。
 - context.history / memories：最近对话与已确认偏好；不要重复问已经回答过的事。
@@ -154,6 +155,14 @@ ${TOOLS_SECTION}
 - split 只能是 equal（平分）、payer（付款人全承担）、other（另一位全承担）、m1、m2、custom（配合 split_amount_jpy）。
 - date 用 YYYY-MM-DD；用户说“今天”就用 context.ledger.today。金额只写数字，不带货币符号。
 - 一次最多识别 3 笔；金额、付款人、日期不确定时先问，不要猜。没有识别到金额就不要生成 expense_drafts。
+
+## 出发清单（只提议，绝对不能声称已修改）
+- 用户说“加进清单 / 删掉这条 / 把 xx 勾上 / 清单里补一项 / 出发前要带什么”时，输出 checklist_ops，由页面弹出确认。
+- 你绝对不能说“已添加 / 已删除 / 已勾选 / 已更新清单 / 已同步”。reply_markdown 必须明确说“我整理了一份清单修改建议，还没有生效；请在下方核对后点应用”。
+- 只能改 context.checklist 里已有的 id；update/delete/done/undone 必须带该 id，不要编造。add 只需要 text（可选 group）。
+- 修改已有项时，text/group 只填要改成的完整值；不确定原值就留空，不要瞎填。
+- 一次最多 20 项；删除是危险操作，除非用户明确说删哪一条，否则先问清楚。
+- 清单属于两人的共享数据；如果用户只是问“要带什么”，先回答建议，不要自动生成 checklist_ops。
 
 ## 写入规则（只有 proposal 非 null 时）
 1. 只能改 context.scope / context.target 指定的范围。scope=day 只改当天；range 只改区间；remaining 只改从目标日起；full 才可改全程；item 只改指定活动。不要越界。
@@ -205,6 +214,7 @@ citations 可以放两类：
   "audit": [{"severity":"info|warn|critical","date":"YYYY-MM-DD","title":"问题标题","detail":"具体说明","action":"建议动作"}],
   "candidates": [{"name":"方案名","mode":"JR/巴士/飞机/步行/出租","duration_min":null,"cost_jpy":null,"transfers":null,"pros":["优点"],"cons":["缺点"],"confidence":"verified|estimated|unknown","booking":"是否需要预订","booking_url":"","note":""}],
   "expense_drafts": [{"title":"花销名称","amount":0,"currency":"JPY|HKD|USD|CNY","category":"food|transit|stay|ticket|shop|onsen|other","payer":"付款人姓名","split":"equal|payer|other|m1|m2|custom","split_amount_jpy":null,"date":"YYYY-MM-DD","note":""}],
+  "checklist_ops": [{"op":"add|update|delete|done|undone","id":"context.checklist 里的 id（add 时可空）","group":"分组","text":"清单内容"}],
   "open_tasks": ["还需要用户确认或出发前处理的事项"],
   "citations": [{"evidence_id":"ev_...","title":"来源标题","url":"","source":"official|user|provider","observed_at":""}],
   "assumptions": ["你做出的合理假设"],
@@ -358,6 +368,11 @@ function cleanContext(raw: any): any {
       recent_expenses: (Array.isArray(ledger.recent_expenses) ? ledger.recent_expenses : []).slice(-10),
       categories: (Array.isArray(ledger.categories) ? ledger.categories : []).slice(0, 12)
     },
+    // 出发清单：只给 id/分组/文本/勾选状态；管家据此提议增删改，不能直接代写。
+    checklist: (Array.isArray(c.checklist) ? c.checklist : []).slice(0, 80).map((x: any) => ({
+      id: str(x?.id, 80), group: str(x?.group, 40), text: str(x?.text, 120),
+      done: !!x?.done, custom: !!x?.custom
+    })).filter((x: any) => x.id && x.text),
     transport_gaps: Array.isArray(c.transport_gaps) ? c.transport_gaps.slice(0, 40) : [],
     trip: {
       start: str(trip.start, 20), end: str(trip.end, 20),
@@ -701,6 +716,44 @@ function cleanExpenseDrafts(raw: any): any[] {
         ? str(o.confidence, 20) : 'estimated'
     };
   }).filter((x: any) => x && (x.title || x.amount));
+}
+
+function scrubChecklistClaims(text: string): string {
+  return String(text || '')
+    .replace(/(我|已经|已|帮你)[^。；\n]{0,30}(添加|加进|加入|删除|删掉|移除|勾选|勾上|更新|同步|改好|修改)[^。；\n]{0,30}(清单|出发清单|这一项|该项|旧项)?/g,
+      '我整理了一份清单修改建议')
+    .replace(/(清单|出发清单)[^。；\n]{0,16}(已经?|已)[^。；\n]{0,10}(更新|修改|同步|添加|删除|勾选|改好)/g,
+      '我整理了一份清单修改建议');
+}
+
+/**
+ * 清单 ops 只接受 context.checklist 里已有的 id（add 除外），
+ * 避免模型凭空修改不存在的项或越权删除。
+ */
+function cleanChecklistOps(raw: any, context: any): any[] {
+  const src = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? [raw] : []);
+  const known = new Set<string>(
+    (Array.isArray(context?.checklist) ? context.checklist : [])
+      .map((x: any) => String(x?.id || '')).filter(Boolean)
+  );
+  const out: any[] = [];
+  for (const x of src.slice(0, 20)) {
+    const o = obj(x);
+    const op = ['add', 'update', 'delete', 'done', 'undone'].includes(str(o.op, 10)) ? str(o.op, 10) : '';
+    if (!op) continue;
+    const id = str(o.id, 80);
+    const text = str(o.text, 120);
+    const group = str(o.group, 40);
+    if (op === 'add') {
+      if (!text) continue;
+      out.push({op, id: '', group, text});
+      continue;
+    }
+    if (!id || (known.size && !known.has(id))) continue;
+    if (op === 'update' && !text && !group) continue;
+    out.push({op, id, group, text});
+  }
+  return out;
 }
 
 /**
@@ -1081,6 +1134,7 @@ Deno.serve(async (req: Request) => {
       audit: [],
       candidates: [],
       expense_drafts: [],
+      checklist_ops: [],
       open_tasks: [],
       citations: [],
       official_links: officialLinksFor([message, String(content || '')].join('\n'), {limit: 4}),
@@ -1142,6 +1196,26 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  const checklistOps = cleanChecklistOps(
+    parsed.checklist_ops ?? parsed.checklistOps ?? parsed.checklist, context);
+  const wantsChecklist = /(清单|checklist|要带|带什么|行李|证件)/i.test(message);
+  const checklistSent = !!(body.context && typeof body.context === 'object'
+    && Array.isArray(body.context.checklist));
+  if (wantsChecklist) {
+    const before = reply;
+    if (checklistOps.length) {
+      reply = scrubChecklistClaims(reply);
+      reply += '\n\n**清单状态：待确认（还没有改动清单）**。请在下方核对增删改；确认后才会写入出发清单，并按房间同步。';
+      if (!checklistSent) {
+        reply += '\n\n**页面版本提示**：当前页面不会显示清单修改卡，请刷新到 **v0.6.8** 后再试。';
+        warnings.push('页面是旧版，未发送清单上下文；请刷新到 v0.6.8 后再修改清单');
+      }
+    } else if (/(已经?|已)(添加|加进|删除|删掉|勾选|更新|同步)(了)?(清单)?/.test(before)) {
+      reply = scrubChecklistClaims(reply);
+      reply += '\n\n**清单状态：没有改动**。我这次没有整理出可执行的清单修改，请告诉我具体要加、删或改哪一项。';
+    }
+  }
+
   const grounded = groundProposal(validation.proposal, executor.evidence);
   if (grounded.warnings.length) warnings.push(...grounded.warnings);
   const finalProposal = grounded.proposal;
@@ -1163,6 +1237,7 @@ Deno.serve(async (req: Request) => {
     audit: cleanAudit(parsed.audit, computedAudit),
     candidates: cleanCandidates(parsed.candidates),
     expense_drafts: expenseDrafts,
+    checklist_ops: checklistOps,
     open_tasks: list(parsed.open_tasks, 12, 160),
     citations,
     official_links: officialLinks,
@@ -1187,6 +1262,7 @@ Deno.serve(async (req: Request) => {
       activities: (context.activity_index || []).length,
       days: (context.days || []).length,
       gaps: (context.transport_gaps || []).length,
+      checklist: (context.checklist || []).length,
       memories: memories.length,
       mode_hint: modeHint,
       tools_enabled: TOOLS_ENABLED
@@ -1201,6 +1277,8 @@ Deno.serve(async (req: Request) => {
 // 供本地 Node 测试与未来拆分模块使用；Deno Edge Function 允许额外导出。
 export {
   cleanContext,
+  cleanChecklistOps,
+  scrubChecklistClaims,
   cleanTransport,
   cleanItem,
   validateProposal,

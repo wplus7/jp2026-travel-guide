@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.6.8 — 2026-12-11（行程占 2/3 首屏 + HKD 折算 + 清单增删改与管家修改）
+
+### 版面：首屏约 2/3 用于行程
+- 压缩顶部 hero：内边距、标题字号与行高、日期、倒计时、统计卡、快捷入口、「出发前优先确认」摘要和日期条全部收紧；桌面端仍保留 `min-width:680px` 的舒展样式。
+- 390×844 实测：行程卡片从 y≈286 开始（原 y≈333），可视高度中约 **66%** 是行程；快捷入口与统计卡完整显示，无横向溢出。
+- 日期条保持 sticky，滚动时仍可直接换天。
+
+### 花销：日元总额下增加 HKD 小字
+- 总览的大号数字仍是日元总额；下方新增一行浅色小字 `≈ HK$xx（按 1 HKD = ¥19.4）`。
+- 汇率未设置（`MONEY.rates.HKD <= 0`）时显示「汇率未设置，无法折算 HKD」，不猜汇率。
+
+### 出发清单：手动增删改 + 按项同步 + 管家提议
+- **v3 存储**：`jp2026.checklist.v3`，每项带 `id / group / text / done / deleted / custom / updatedAt / updatedBy`；旧 v2 勾选自动迁移，新增种子项自动补齐，已有 tombstone 不会被重新加回。
+- **手动操作**：新增「＋ 添加一项」表单（分组可自由输入或选已有分组）、每行「✎ 编辑」「× 删除」；删除保留 tombstone，支持 toast 撤销；「清空所有勾选」保留自定义项。
+- **按项合并同步**：清单作为 `trip_records` 的 `kind=settings / rec_id=checklist` 记录同步；远端与本地按 `item.updatedAt` 逐项取新，避免一台手机勾选被另一台旧整表覆盖；删除同样按更新时间合并。
+- **管家支持**：页面把当前清单（不含房间码）作为 `context.checklist` 发送；Edge Function 新增 `checklist_ops`（`add / update / delete / done / undone`），服务端只接受 `context.checklist` 里已有的 id（`add` 除外），一次最多 20 项。
+- **只提议不代写**：回答下方渲染「清单修改 · 还没有生效」卡片，逐项显示操作、分组与内容；点「应用这 N 项修改」后才写本机并按房间排队同步，点「先不用」则忽略。服务端 `scrubChecklistClaims` 会把「已添加 / 已删除 / 已勾选 / 已更新清单」等完成说法改写为「我整理了一份清单修改建议」。
+- **旧页面提示**：页面没有发送 `context.checklist` 但模型返回了 ops 时，回答会提示刷新到 v0.6.8，避免用户看不到修改卡。
+
+### 测试
+- 账本 **36/36**、工具循环 **26/26**、`npx deno check supabase/functions/agent/index.ts` 通过、内联脚本 `node --check` 通过。
+- 服务端纯函数实测：`cleanContext` 保留清单并丢弃无 id 项；`cleanChecklistOps` 丢弃空 add、未知 id、空 update 与非法 op；`scrubChecklistClaims('我已经把护照加进清单了…')` 输出建议文案。
+- CDP 实测（390×844）：首屏行程占比约 66%；总览显示 `¥6,400` + `≈ HK$330（按 1 HKD = ¥19.4）`；清单页 0/33 正常渲染；增加 / 修改 / 勾选 / 删除 / 撤销 / tombstone / 远端逐项合并均通过；管家 4 项 ops 点「应用」后全部落盘，未知 id 标记为「未找到」。
+- `web/version.json` → 0.6.8。
+
+### 部署
+- **需要重新部署 Edge Function**（`checklist_ops`、清单上下文与声明改写都在服务端）。
+- 重新构建并部署 Vercel；不需要跑新 SQL（清单复用 `trip_records` 的 `settings` 记录）。
+
 ## v0.6.7 — 2026-12-11（地图按名称搜索 + 浅色/深色偏好真正保存）
 
 ### 修正：地图链接不再落到经纬度图钉

@@ -192,15 +192,15 @@ body:not([data-tab="days"]) #hero{display:none}
 
 /* day strip */
 .day-strip{
-  position:sticky;top:0;z-index:20;display:flex;gap:7px;overflow-x:auto;
-  padding:10px 16px;margin:0 -16px 4px;background:var(--paper);
+  position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;
+  padding:5px 16px 4px;margin:0 -16px 2px;background:var(--paper);
   -webkit-overflow-scrolling:touch;scrollbar-width:none;
 }
 .day-strip::-webkit-scrollbar{display:none}
 
 /* day card */
 .day-card{
-  margin:10px 0 0;border-radius:var(--r-xl);overflow:hidden;background:var(--card);
+  margin:8px 0 0;border-radius:var(--r-xl);overflow:hidden;background:var(--card);
   border:1px solid var(--line);box-shadow:var(--shadow);
 }
 .day-hero{
@@ -382,18 +382,25 @@ details.cat li::marker{color:var(--violet-text)}
 .progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0 4px}
 .progress i{display:block;height:100%;background:var(--mint-bg);border-radius:99px;transition:.3s}
 .prog-txt{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;font-weight:600}
+.check-tools{display:flex;gap:8px;margin:12px 0 2px}
+.check-tools .btn{padding:7px 11px;font-size:11.5px;border-radius:12px}
 .check-group{margin-top:16px}
 .check-group h3{font-size:10px;letter-spacing:.12em;color:var(--muted);font-weight:800;margin:0 0 4px;text-transform:uppercase}
-.check-row{display:flex;gap:11px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;cursor:pointer}
+.check-row{display:flex;gap:6px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .check-row:last-child{border-bottom:0}
+.check-main{display:flex;gap:11px;align-items:flex-start;flex:1;min-width:0;cursor:pointer}
 .check-row input{flex:0 0 auto;width:21px;height:21px;margin:1px 0 0;accent-color:var(--mint-text);cursor:pointer}
-.check-row span{line-height:1.5}
+.check-row .check-main span{line-height:1.5;word-break:break-word}
 .check-row input:checked + span{color:var(--muted);text-decoration:line-through}
+.check-actions{display:flex;gap:2px;flex:0 0 auto;margin:-2px -4px 0 0}
+.check-actions button{border:0;background:transparent;color:var(--muted);font-size:13px;line-height:1;padding:5px 6px;border-radius:7px;cursor:pointer}
+.check-actions button:active{background:var(--line)}
 .reset{margin-top:16px;width:100%;border:1.5px solid var(--line);background:transparent;color:var(--muted);border-radius:14px;padding:11px;font-size:12px;font-weight:700;cursor:pointer}
 
 /* money */
 .money-hero{margin-top:4px;border-radius:var(--r-xl);padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .money-total{font-family:var(--font-display);font-size:42px;line-height:1;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin-top:10px}
+.money-conv{font-size:11px;font-weight:700;letter-spacing:.01em;opacity:.6;margin-top:5px;font-variant-numeric:tabular-nums}
 .money-sub{font-size:11.5px;font-weight:650;opacity:.7;margin-top:5px}
 .sync-pill{
   display:inline-flex;align-items:center;gap:5px;margin-top:12px;border:1.5px solid currentColor;
@@ -575,40 +582,40 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--cobalt-bg);outli
 }
 
 /* ================= v0.4.0 · 手账 V2 视觉 + Copilot ================= */
-.hero{padding:12px 0 2px}
+.hero{padding:4px 0 0}
 .hero-card{
-  background:linear-gradient(145deg,#183B49,#265B6B);color:#fff;min-height:224px;
-  border-radius:30px;box-shadow:0 18px 40px rgba(24,59,73,.24);
+  background:linear-gradient(145deg,#183B49,#265B6B);color:#fff;min-height:0;
+  border-radius:22px;padding:11px 16px 12px;box-shadow:0 14px 30px rgba(24,59,73,.22);
 }
-.hero-top .kicker{color:#fff;opacity:.62;letter-spacing:.2em}
-.share-btn{color:#fff;border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.06);backdrop-filter:blur(6px)}
-.hero h1{font-size:38px;line-height:1.06;letter-spacing:-.038em;margin:20px 0 10px;font-weight:800}
+.hero-top .kicker{color:#fff;opacity:.62;letter-spacing:.16em;font-size:9px}
+.share-btn{color:#fff;border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.06);backdrop-filter:blur(6px);padding:4px 9px;font-size:10px}
+.hero h1{font-size:24px;line-height:1.02;letter-spacing:-.03em;margin:5px 0 3px;font-weight:800}
 .hero h1 span{display:inline}
 .hero h1 span:first-child:after{content:' · ';opacity:.5}
 .hero h1 span:nth-child(2){opacity:.86}
-.hero h1 span:last-child{display:block}
-.hero-dates{opacity:.92;font-weight:550;letter-spacing:.03em}
-.countdown{background:#fff;color:#183B49;transform:rotate(-1deg);box-shadow:0 6px 14px rgba(0,0,0,.16)}
-.stamp{border-color:rgba(255,255,255,.66);color:#fff;opacity:.5;bottom:20px;right:18px}
-.hero-stats{gap:7px;margin-top:9px}
+.hero h1 span:last-child{display:inline}
+.hero-dates{opacity:.9;font-weight:550;letter-spacing:.02em;font-size:10px}
+.countdown{background:#fff;color:#183B49;transform:rotate(-1deg);box-shadow:0 4px 10px rgba(0,0,0,.14);margin-top:4px;padding:3px 8px;font-size:10px;gap:5px}
+.stamp{border-color:rgba(255,255,255,.66);color:#fff;opacity:.42;bottom:12px;right:13px;width:34px;height:34px;font-size:16px;border-radius:9px;border-width:1.5px}
+.hero-stats{gap:4px;margin-top:4px}
 .hero-stats > div{
   background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line);
-  box-shadow:0 6px 16px rgba(18,17,20,.05);padding:10px 7px;border-radius:15px;
+  box-shadow:0 4px 12px rgba(18,17,20,.04);padding:4px 6px;border-radius:10px;
 }
-.hero-stats .n{font-size:19px;letter-spacing:-.02em}
-.hero-stats .l{opacity:.55;font-size:9px;margin-top:1px}
+.hero-stats .n{font-size:14px;letter-spacing:-.02em}
+.hero-stats .l{opacity:.55;font-size:7px;margin-top:0}
 
 /* quick actions + confirmation */
-.quick-links{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0 0}
-.quick-links .btn{background:var(--card);border-color:var(--line);padding:11px 4px;font-size:11.5px;box-shadow:0 6px 16px rgba(18,17,20,.05);border-radius:15px}
-.quick-links .btn .qi{font-size:14px;margin-right:3px}
+.quick-links{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 0}
+.quick-links .btn{background:var(--card);border-color:var(--line);padding:5px 3px;font-size:10px;box-shadow:0 4px 12px rgba(18,17,20,.04);border-radius:10px}
+.quick-links .btn .qi{font-size:11px;margin-right:3px}
 .priority-card{
-  margin:11px 0 0;padding:0;overflow:hidden;background:var(--card);border:1px solid var(--line);
-  border-radius:18px;box-shadow:0 6px 16px rgba(18,17,20,.05);
+  margin:4px 0 0;padding:0;overflow:hidden;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 4px 12px rgba(18,17,20,.04);
 }
-.priority-card summary{list-style:none;display:flex;align-items:center;gap:9px;padding:13px 15px;cursor:pointer;font-size:12.5px;font-weight:750}
+.priority-card summary{list-style:none;display:flex;align-items:center;gap:6px;padding:5px 11px;cursor:pointer;font-size:10.5px;font-weight:750}
 .priority-card summary::-webkit-details-marker{display:none}
-.priority-card summary .pi{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:var(--amber-soft);color:var(--amber-text);font-size:13px;flex:0 0 auto}
+.priority-card summary .pi{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;background:var(--amber-soft);color:var(--amber-text);font-size:10px;flex:0 0 auto}
 .priority-card .pc-count{margin-left:auto;background:var(--coral-soft);color:var(--coral-text);border-radius:999px;padding:2px 8px;font-size:10px;font-weight:800}
 .priority-card ul{margin:0;padding:0 15px 12px;list-style:none}
 .priority-card li{display:flex;gap:8px;padding:8px 0;border-top:1px dashed var(--line);font-size:12px;line-height:1.5;color:var(--ink)}
@@ -833,8 +840,12 @@ body.sheet-open .ai-fab{display:none}
   .quick-links .btn{font-size:10.5px}
 }
 @media (min-width:680px){
-  .hero-card{min-height:236px}
-  .hero h1{font-size:46px}
+  .hero-card{min-height:0;padding:18px 24px 19px}
+  .hero h1{font-size:34px;margin:10px 0 6px}
+  .hero h1 span:last-child{display:inline}
+  .hero-dates{font-size:12px}
+  .hero-stats .n{font-size:18px}
+  .quick-links .btn{padding:9px 4px;font-size:11px}
   .ai-fab{left:calc(50vw - 280px + 8px)}
   .sheet.agent{max-width:600px}
 }
@@ -986,6 +997,7 @@ body.sheet-open .ai-fab{display:none}
     <div class="money-hero block lime">
       <span class="kicker">TRIP SPEND</span>
       <div class="money-total" id="moneyTotal">¥0</div>
+      <div class="money-conv" id="moneyConv">≈ HK$0</div>
       <div class="money-sub" id="moneySub">两人账本 · 本机保存</div>
       <button class="sync-pill" id="syncPill" data-sync>本地模式</button>
     </div>
@@ -1066,10 +1078,13 @@ body.sheet-open .ai-fab{display:none}
       <span class="sticker">READY</span>
     </div>
     <div class="card">
-      <div class="prog-txt"><span id="progTxt">0 / 0</span><span>勾选后自动保存在本机</span></div>
+      <div class="prog-txt"><span id="progTxt">0 / 0</span><span>支持增删改 · 加入房间会同步</span></div>
       <div class="progress"><i id="progBar" style="width:0"></i></div>
+      <div class="check-tools">
+        <button class="btn primary" id="addCheckItem">＋ 添加一项</button>
+      </div>
       <div id="checkGroups"></div>
-      <button class="reset" id="resetCheck">清空所有勾选</button>
+      <button class="reset" id="resetCheck">清空所有勾选（保留自定义项）</button>
     </div>
     <p class="footer">数据来源：TravelItinerary.pdf · 坐标 © OpenStreetMap contributors (ODbL)<br>生成于 <span id="genAt"></span></p>
   </section>
@@ -1975,17 +1990,191 @@ function renderTips() {
 }
 
 /* ---------------- checklist ---------------- */
-const CHECK_KEY = 'jp2026.checklist.v2';
+// v3：清单项可以增删改，并入 trip_records 的 settings/checklist 记录同步。
+// 每项带自己的 updatedAt，同步时按项合并，避免一台手机勾选被另一台旧列表覆盖。
+const CHECK_KEY = 'jp2026.checklist.v3';
+const CHECK_LEGACY_KEY = 'jp2026.checklist.v2';
+
+function normalizeCheckItem(x) {
+  const o = x && typeof x === 'object' ? x : {};
+  return {
+    id: String(o.id || 'chk_' + uid()).slice(0, 80),
+    group: String(o.group || '自定义').trim().slice(0, 40) || '自定义',
+    text: String(o.text || '').trim().slice(0, 120),
+    done: o.done === true,
+    deleted: o.deleted === true,
+    custom: o.custom === true,
+    updatedAt: Number(o.updatedAt) || 0,
+    updatedBy: String(o.updatedBy || '').slice(0, 8)
+  };
+}
+function seedCheckItems() {
+  const out = [];
+  (GUIDE.checklist || []).forEach((g, gi) => (g.items || []).forEach((text, ii) => {
+    out.push(normalizeCheckItem({id:`seed_${gi}_${ii}`, group:g.group, text, done:false}));
+  }));
+  return out;
+}
+function loadChecklist() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(CHECK_KEY) || 'null'); } catch (e) {}
+  let items = saved && Array.isArray(saved.items) ? saved.items.map(normalizeCheckItem) : null;
+  if (!items) {
+    // 从 v2（按 gi-ii 存勾选）迁移；没有旧数据就直接用种子。
+    let old = {};
+    try { old = JSON.parse(localStorage.getItem(CHECK_LEGACY_KEY) || '{}'); } catch (e) {}
+    items = seedCheckItems().map((it, n) => {
+      const [gi, ii] = it.id.replace('seed_', '').split('_');
+      return {...it, done: !!old[`${gi}-${ii}`]};
+    });
+  }
+  // 种子以后新增时自动补进来；用户删掉的项仍有 tombstone，不会被重新加回。
+  for (const seed of seedCheckItems()) {
+    if (!items.some(x => x.id === seed.id)) items.push(seed);
+  }
+  const active = items.filter(x => x.text || x.deleted);
+  return {items: active, updatedAt: Number(saved && saved.updatedAt) || 0,
+    updatedBy: String(saved && saved.updatedBy || '')};
+}
+let CHECKLIST = loadChecklist();
+
+function saveChecklist() {
+  safeSet(CHECK_KEY, {items:CHECKLIST.items.map(normalizeCheckItem),
+    updatedAt:CHECKLIST.updatedAt || 0, updatedBy:CHECKLIST.updatedBy || ''});
+}
+function touchCheckItem(it) {
+  it.updatedAt = Date.now() + CLOCK_OFFSET;
+  it.updatedBy = memberId();
+}
+function checklistRecord() {
+  return {
+    rec_id: 'checklist', kind: 'settings',
+    payload: {checklist: {items: CHECKLIST.items.map(normalizeCheckItem),
+      updatedAt: CHECKLIST.updatedAt || 0, by: memberId()}},
+    deleted: false, updated_at: CHECKLIST.updatedAt || Date.now(), updated_by: memberId()
+  };
+}
+function commitChecklist() {
+  CHECKLIST.updatedAt = Date.now() + CLOCK_OFFSET;
+  CHECKLIST.updatedBy = memberId();
+  saveChecklist();
+  renderChecks();
+  if (MONEY.roomCode) queueRecord(checklistRecord());
+}
+function visibleCheckItems() { return CHECKLIST.items.filter(x => !x.deleted && x.text); }
+function checklistGroups() {
+  const order = [];
+  const map = new Map();
+  (GUIDE.checklist || []).forEach(g => { if (!map.has(g.group)) { map.set(g.group, []); order.push(g.group); } });
+  for (const it of visibleCheckItems()) {
+    if (!map.has(it.group)) { map.set(it.group, []); order.push(it.group); }
+    map.get(it.group).push(it);
+  }
+  return order.map(group => ({group, items: map.get(group)})).filter(g => g.items.length);
+}
 function renderChecks() {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}'); } catch (e) {}
-  let total = 0, done = 0;
-  $('#checkGroups').innerHTML = GUIDE.checklist.map((g, gi) =>
-    `<div class="check-group"><h3>${esc(g.group)}</h3>` + g.items.map((it, ii) => {
-      const id = `${gi}-${ii}`; total++; if (saved[id]) done++;
-      return `<label class="check-row"><input type="checkbox" data-check-id="${id}" ${saved[id] ? 'checked' : ''}><span>${esc(it)}</span></label>`;
-    }).join('') + '</div>').join('');
+  const groups = checklistGroups();
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  const done = groups.reduce((n, g) => n + g.items.filter(x => x.done).length, 0);
+  $('#checkGroups').innerHTML = groups.map(g =>
+    `<div class="check-group"><h3>${esc(g.group)}</h3>` + g.items.map(it =>
+      `<div class="check-row ${it.done ? 'done' : ''}">
+        <label class="check-main"><input type="checkbox" data-check-id="${esc(it.id)}" ${it.done ? 'checked' : ''}><span>${esc(it.text)}</span></label>
+        <span class="check-actions">
+          <button type="button" data-check-edit="${esc(it.id)}" aria-label="编辑">✎</button>
+          <button type="button" data-check-del="${esc(it.id)}" aria-label="删除">×</button>
+        </span>
+      </div>`).join('') + '</div>').join('');
   updateProgress(done, total);
+}
+function openCheckItemSheet(id) {
+  const existing = id ? CHECKLIST.items.find(x => x.id === id && !x.deleted) : null;
+  const groups = [...new Set((GUIDE.checklist || []).map(g => g.group)
+    .concat(visibleCheckItems().map(x => x.group)))].filter(Boolean);
+  openSheet({
+    title: existing ? '编辑清单项' : '添加清单项',
+    body: `<form id="checkItemForm">
+      <div class="field"><span class="field-label">分组</span>
+        <input id="chkGroup" maxlength="40" list="chkGroups" value="${esc(existing ? existing.group : '自定义')}" placeholder="例如：证件与文件">
+        <datalist id="chkGroups">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+      </div>
+      <div class="field"><span class="field-label">内容</span>
+        <input id="chkText" maxlength="120" value="${esc(existing ? existing.text : '')}" placeholder="要带的东西 / 要做的事" required>
+      </div>
+      <div class="form-error" id="chkError"></div>
+      <button type="submit" class="btn primary wide">${existing ? '保存修改' : '添加'}</button>
+    </form>`,
+    onMount: () => {
+      const text = $('#chkText');
+      if (text) setTimeout(() => text.focus(), 30);
+      $('#checkItemForm').addEventListener('submit', ev => {
+        ev.preventDefault();
+        const group = ($('#chkGroup').value || '').trim() || '自定义';
+        const val = ($('#chkText').value || '').trim();
+        if (!val) { $('#chkError').textContent = '内容不能为空'; return; }
+        if (existing) {
+          existing.group = group.slice(0, 40);
+          existing.text = val.slice(0, 120);
+          touchCheckItem(existing);
+        } else {
+          const it = normalizeCheckItem({id:'chk_' + uid(), group, text:val, custom:true});
+          touchCheckItem(it);
+          CHECKLIST.items.push(it);
+        }
+        commitChecklist();
+        closeSheet();
+        toast(existing ? '清单项已修改' : '已添加到清单');
+      });
+    }
+  });
+}
+function deleteCheckItem(id) {
+  const it = CHECKLIST.items.find(x => x.id === id && !x.deleted);
+  if (!it) return;
+  it.deleted = true;
+  touchCheckItem(it);
+  commitChecklist();
+  toast('已删除', '撤销', () => {
+    it.deleted = false;
+    touchCheckItem(it);
+    commitChecklist();
+  });
+}
+function setCheckDone(id, done) {
+  const it = CHECKLIST.items.find(x => x.id === id && !x.deleted);
+  if (!it) return;
+  it.done = !!done;
+  touchCheckItem(it);
+  commitChecklist();
+}
+function resetChecklistDone() {
+  const items = visibleCheckItems().filter(x => x.done);
+  if (!items.length) { toast('没有已勾选的项'); return; }
+  items.forEach(it => { it.done = false; touchCheckItem(it); });
+  commitChecklist();
+  toast('已清空勾选');
+}
+// 同步合并：按 item.updatedAt 取新；远端没有的本地项保留，避免旧整表覆盖新编辑。
+function applyChecklistRemote(ck, recordUpdatedAt) {
+  if (!ck || !Array.isArray(ck.items)) return false;
+  const base = Number(recordUpdatedAt) || Number(ck.updatedAt) || 0;
+  let changed = false;
+  for (const raw of ck.items.slice(0, 300)) {
+    const inc = normalizeCheckItem(raw);
+    if (!inc.text && !inc.deleted) continue;
+    inc.updatedAt = Number(inc.updatedAt) || base;
+    const i = CHECKLIST.items.findIndex(x => x.id === inc.id);
+    if (i < 0) { CHECKLIST.items.push(inc); changed = true; }
+    else if (inc.updatedAt > (CHECKLIST.items[i].updatedAt || 0)) {
+      CHECKLIST.items[i] = inc; changed = true;
+    }
+  }
+  if (changed) {
+    CHECKLIST.updatedAt = Math.max(CHECKLIST.updatedAt || 0, base);
+    saveChecklist();
+    if (state.tab === 'check') renderChecks();
+  }
+  return changed;
 }
 function updateProgress(done, total) {
   $('#progTxt').textContent = `${done} / ${total}`;
@@ -2093,6 +2282,11 @@ function renderMoney() {
   if (!MONEY) MONEY = loadMoney();
   const totals = computeBalances(MONEY.expenses);
   $('#moneyTotal').textContent = fmtJPY(totals.spent);
+  const hkdRate = Number(MONEY.rates.HKD) || 0;
+  const conv = $('#moneyConv');
+  if (conv) conv.textContent = hkdRate > 0
+    ? `≈ HK$${fmtNum(totals.spent / hkdRate)}（按 1 HKD = ¥${hkdRate}）`
+    : '汇率未设置，无法折算 HKD';
   const budget = Number(MONEY.budget.totalJPY) || 0;
   $('#moneySub').textContent = budget > 0
     ? `预算 ${fmtJPY(budget)} · ${totals.spent <= budget ? '剩余 ' + fmtJPY(budget - totals.spent) : '超出 ' + fmtJPY(totals.spent - budget)}`
@@ -2782,6 +2976,11 @@ function applyRecords(rows) {
       }
       continue;
     }
+    if (row.kind === 'settings' && row.rec_id === 'checklist') {
+      const ck = (row.payload && row.payload.checklist) || {};
+      applyChecklistRemote(ck, Number(row.updated_at) || Number(ck.updatedAt) || 0);
+      continue;
+    }
     if (row.kind === 'settings' && row.rec_id === 'locks') {
       // 锁定覆盖单独记录，避免和账本设置共用 settingsUpdatedAt 互相覆盖。
       const lk = (row.payload && row.payload.locks) || {};
@@ -3235,19 +3434,17 @@ function initEvents() {
   $('#checkGroups').addEventListener('change', e => {
     const cb = e.target.closest('[data-check-id]');
     if (!cb) return;
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}'); } catch (err) {}
-    saved[cb.dataset.checkId] = cb.checked;
-    if (!cb.checked) delete saved[cb.dataset.checkId];
-    try { localStorage.setItem(CHECK_KEY, JSON.stringify(saved)); } catch (err) {}
-    const boxes = $$('#checkGroups input');
-    updateProgress(boxes.filter(b => b.checked).length, boxes.length);
+    setCheckDone(cb.dataset.checkId, cb.checked);
   });
+  $('#checkGroups').addEventListener('click', e => {
+    const ed = e.target.closest('[data-check-edit]');
+    if (ed) { openCheckItemSheet(ed.dataset.checkEdit); return; }
+    const del = e.target.closest('[data-check-del]');
+    if (del) { deleteCheckItem(del.dataset.checkDel); return; }
+  });
+  $('#addCheckItem').addEventListener('click', () => openCheckItemSheet(null));
   $('#resetCheck').addEventListener('click', () => {
-    if (!confirm('清空所有勾选？')) return;
-    try { localStorage.removeItem(CHECK_KEY); } catch (e) {}
-    renderChecks();
-    toast('已清空');
+    resetChecklistDone();
   });
 
   $('#shareBtn').addEventListener('click', async () => {
@@ -4472,6 +4669,23 @@ function normalizeExpenseDrafts(raw) {
   return src.slice(0, 3).map(normalizeExpenseDraft)
     .filter(d => d.title || d.amount);
 }
+function normalizeChecklistOp(o) {
+  const d = o && typeof o === 'object' ? o : {};
+  const op = ['add','update','delete','done','undone'].includes(d.op) ? d.op : '';
+  return {
+    op,
+    id: String(d.id || '').slice(0, 80),
+    group: String(d.group || '').trim().slice(0, 40),
+    text: String(d.text || '').trim().slice(0, 120),
+    applied: false
+  };
+}
+function normalizeChecklistOps(raw) {
+  const src = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? [raw] : []);
+  return src.slice(0, 20).map(normalizeChecklistOp)
+    .filter(x => x.op && (x.op === 'add' ? !!x.text
+      : (!!x.id && (x.op !== 'update' || !!x.text || !!x.group))));
+}
 function normalizeAgentResult(data) {
   const d = data && typeof data === 'object' ? data : {};
   const patch = d.proposal || d.patch || null;
@@ -4541,9 +4755,10 @@ function normalizeAgentResult(data) {
     };
   }) : [];
   const expenseDrafts = normalizeExpenseDrafts(d.expense_drafts ?? d.expenseDraft ?? d.expense);
+  const checklistOps = normalizeChecklistOps(d.checklist_ops ?? d.checklistOps ?? d.checklist);
   return {
     text: String(d.reply_markdown ?? d.reply ?? d.text ?? '').slice(0, 6000),
-    patch, mode, audit, candidates, citations, officialLinks, expenseDrafts, evidence, toolTrace,
+    patch, mode, audit, candidates, citations, officialLinks, expenseDrafts, checklistOps, evidence, toolTrace,
     toolTraceSummary: String(d.tool_trace_summary || '').slice(0, 160),
     usage: d.usage && typeof d.usage === 'object' ? d.usage : null,
     openTasks: agentStrList(d.open_tasks, 12, 160),
@@ -4623,6 +4838,11 @@ function agentContext(requestId) {
         categories: CATS.filter(c => c.id !== 'settle').map(c => ({id:c.id, name:c.name}))
       };
     })(),
+    // 出发清单：让管家看到当前分组与勾选状态，用结构化 ops 提议增删改；
+    // 绝不直接代写，客户端确认后才落盘/同步。
+    checklist: visibleCheckItems().slice(0, 80).map(x => ({
+      id:x.id, group:x.group, text:x.text, done:!!x.done, custom:!!x.custom
+    })),
     transport_gaps: transportGaps(),
     // 服务端用它校验 ID、锁定/已完成状态和日期，避免模型编造。
     activity_index: DAYS.flatMap(d => {
@@ -4883,6 +5103,7 @@ async function sendAgent(text) {
     audit:reply.audit || [], candidates:reply.candidates || [],
     openTasks:reply.openTasks || [], citations:reply.citations || [],
     officialLinks:reply.officialLinks || [], expenseDrafts:reply.expenseDrafts || [],
+    checklistOps:reply.checklistOps || [],
     evidence:reply.evidence || [], toolTrace:reply.toolTrace || [],
     toolTraceSummary:reply.toolTraceSummary || '',
     assumptions:reply.assumptions || [], followups:reply.followups || [],
@@ -5076,6 +5297,81 @@ function editExpenseDraft(msgIdx, draftIdx) {
     }
   });
 }
+function checklistOpsHTML(list, msgIdx) {
+  if (!Array.isArray(list) || !list.length) return '';
+  const icons = {add:'＋', update:'✎', delete:'×', done:'✓', undone:'○'};
+  const labels = {add:'添加', update:'修改', delete:'删除', done:'勾选完成', undone:'取消勾选'};
+  const dismissed = list.every(o => o.dismissed);
+  const pending = list.filter(o => !o.applied && !o.skipped && !o.dismissed).length;
+  const rows = list.map(o => {
+    const target = o.id ? CHECKLIST.items.find(x => x.id === o.id) : null;
+    const text = o.op === 'add' ? o.text : (o.text || (target && target.text) || o.id || '');
+    const group = o.group || (target && target.group) || '';
+    const state = o.applied ? `<span class="exp-state done">已应用</span>`
+      : o.skipped ? `<span class="exp-state">未找到</span>`
+      : o.dismissed ? `<span class="exp-state">已忽略</span>`
+      : `<span class="exp-state">未生效</span>`;
+    return `<div class="exp-row ${o.applied ? 'done' : ''}">
+      <span class="exp-ico">${icons[o.op] || '·'}</span>
+      <div class="exp-main"><b>${esc(labels[o.op] || o.op)}${group ? ' · ' + esc(group) : ''}</b>
+        <small>${esc(text)}</small></div>
+      ${state}
+    </div>`;
+  }).join('');
+  const actions = pending ? `<div class="exp-btns">
+      <button class="btn primary" data-checklist-confirm="${msgIdx}">应用这 ${pending} 项修改</button>
+      <button class="btn" data-checklist-dismiss="${msgIdx}">先不用</button>
+    </div>` : '';
+  return `<div class="ai-block exp-drafts">
+    <div class="ab-title">清单修改 · 还没有生效</div>
+    ${rows}
+    ${actions}
+    <div class="ai-note">${esc(ledgerScope().note.replace('这笔', '这些修改'))}管家只提议，确认后才会改动出发清单。</div>
+  </div>`;
+}
+function confirmChecklistOps(msgIdx) {
+  const m = CHAT[msgIdx];
+  const list = m && Array.isArray(m.checklistOps) ? m.checklistOps : [];
+  if (!list.length) return;
+  let changed = 0, skipped = 0;
+  for (const o of list) {
+    if (o.applied || o.skipped || o.dismissed) continue;
+    if (o.op === 'add') {
+      if (!o.text) { o.skipped = true; skipped++; continue; }
+      const it = normalizeCheckItem({id:'chk_' + uid(), group:o.group || '自定义', text:o.text, custom:true});
+      touchCheckItem(it);
+      CHECKLIST.items.push(it);
+      o.applied = true; o.appliedId = it.id; changed++;
+      continue;
+    }
+    const it = CHECKLIST.items.find(x => x.id === o.id && !x.deleted);
+    if (!it) { o.skipped = true; skipped++; continue; }
+    if (o.op === 'update') {
+      if (o.text) it.text = o.text;
+      if (o.group) it.group = o.group;
+    } else if (o.op === 'delete') {
+      it.deleted = true;
+    } else if (o.op === 'done' || o.op === 'undone') {
+      it.done = o.op === 'done';
+    }
+    touchCheckItem(it);
+    o.applied = true; changed++;
+  }
+  saveChat();
+  renderAgentView();
+  if (!changed) { toast(skipped ? '清单项可能已被删除，未做修改' : '没有可应用的修改'); return; }
+  commitChecklist();
+  toast(`已更新 ${changed} 项清单${skipped ? `，${skipped} 项未找到` : ''}${MONEY.roomCode ? '，正在同步' : '（未加入房间，只在本机）'}`);
+}
+function dismissChecklistOps(msgIdx) {
+  const m = CHAT[msgIdx];
+  const list = m && Array.isArray(m.checklistOps) ? m.checklistOps : [];
+  if (!list.length) return;
+  list.forEach(o => { if (!o.applied && !o.skipped) o.dismissed = true; });
+  saveChat();
+  renderAgentView();
+  toast('已忽略，没有改动清单');
+}
 function chatHTML() {
   if (!CHAT.length) {
     return `<div class="ai-empty"><b>我看得到全部 11 天行程、预订和你的长期说明。</b><br>可以问我“12/26 怎么去河口湖”“哪天最累”“交通还缺哪几段”，也可以让我补交通、按预算重排、或临时改今天。<br>把 Agoda、航司或高速巴士的确认邮件粘进来，我会认出对应安排，确认后帮你锁死。<br>先回答，再决定要不要改；调整确认后才生效，随时可撤销。</div>`;
@@ -5086,6 +5382,7 @@ function chatHTML() {
     const extras = [
       lockOfferHTML(m.lockOffer, i, m.lockDone),
       expenseDraftsHTML(m.expenseDrafts, i),
+      checklistOpsHTML(m.checklistOps, i),
       agentAuditHTML(m.audit),
       agentCandidatesHTML(m.candidates),
       agentTasksHTML(m.openTasks),
@@ -5602,6 +5899,10 @@ function initCopilot() {
       editExpenseDraft(+ee.dataset.expenseEdit, +ee.dataset.expenseDraft);
       return;
     }
+    const cc = e.target.closest('[data-checklist-confirm]');
+    if (cc) { confirmChecklistOps(+cc.dataset.checklistConfirm); return; }
+    const cd = e.target.closest('[data-checklist-dismiss]');
+    if (cd) { dismissChecklistOps(+cd.dataset.checklistDismiss); return; }
     const la = e.target.closest('[data-lock-accept]');
     if (la) {
       const m = CHAT[+la.dataset.lockAccept];
