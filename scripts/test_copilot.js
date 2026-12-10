@@ -220,6 +220,8 @@ function check(name, ok, extra = '') {
   const scopeCtx = await evaluate(`JSON.stringify((()=>{AGENT_SCOPE='range';AGENT_RANGE_START=1;AGENT_RANGE_END=3;const c=agentContext('t');AGENT_SCOPE='day';return {scope:c.scope,days:c.days.length,start:c.target.start_date,end:c.target.end_date};})())`);
   check('范围上下文只含选中的 3 天', JSON.parse(scopeCtx).days === 3 && JSON.parse(scopeCtx).scope === 'range', scopeCtx);
 
+  check('补交通快捷指令默认剩余全程', await evaluate(`AGENT_CHIPS.find(c=>c.label==='帮我补交通').scope==='remaining'`));
+
   const briefCtx = await evaluate(`JSON.stringify((()=>{MONEY.brief='测试偏好：尽量坐 JR，少打车';const c=agentContext('brief-test');MONEY.brief='';return {len:c.trip_brief.length,days:(c.trip_brief.match(/^### Day /gm)||[]).length,hasPref:c.trip_brief.includes('测试偏好'),gaps:c.transport_gaps.length};})())`);
   const bc = JSON.parse(briefCtx);
   check('全量简报覆盖 11 天与长期偏好', bc.days === 11 && bc.hasPref && bc.len > 3000, briefCtx.slice(0, 200));

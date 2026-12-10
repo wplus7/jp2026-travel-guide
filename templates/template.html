@@ -2955,7 +2955,7 @@ const AGENT_CHIPS = [
   {label:'不想排队', text:'不想排长队，帮我错峰安排。'},
   {label:'想喝酒', text:'晚上想去居酒屋喝一杯。'},
   {label:'想吃甜品', text:'下午想吃甜品、坐一会儿。'},
-  {label:'帮我补交通', text:'我的交通还没规划完。请先看全量行程和交通缺口，优先补齐城际、机场往返和酒店接驳，给出可执行的交通方案。'}
+  {label:'帮我补交通', scope:'remaining', text:'我的交通还没规划完。请先看全量行程和交通缺口，优先补齐城际、机场往返和酒店接驳，给出可执行的交通方案。'}
 ];
 const OP_ICONS = new Set(Object.keys(ICONS));
 const PATCH_SCOPES = new Set(['item','day','range','remaining','full']);
@@ -4179,7 +4179,7 @@ function renderChatView() {
       <span class="ai-scope" id="agentRangeWrap" ${showRange ? '' : 'hidden'}>从<select id="agentFrom">${dayOpts(AGENT_RANGE_START)}</select>到<select id="agentTo">${dayOpts(AGENT_RANGE_END)}</select></span>
       ${scopeLabel ? `<span>${esc(scopeLabel)}</span>` : ''}
     </div>
-    <div class="ai-state-chips">${AGENT_CHIPS.map(c => `<button data-state-chip="${esc(c.text)}">${esc(c.label)}</button>`).join('')}</div>
+    <div class="ai-state-chips">${AGENT_CHIPS.map(c => `<button data-state-chip="${esc(c.text)}" data-chip-scope="${esc(c.scope || '')}">${esc(c.label)}</button>`).join('')}</div>
     <div class="agent-log" id="agentLog">${chatHTML()}</div>
     ${patchPreviewHTML()}`;
   $('#sheetFoot').innerHTML = `<div class="ai-compose"><textarea id="aiInput" rows="1" placeholder="${AGENT_BUSY ? '正在看行程…' : (AGENT_SCOPE === 'day' ? '想怎么调整今天？' : '想怎么调整这段行程？')}" ${AGENT_BUSY ? 'disabled' : ''}></textarea><button id="aiSend" aria-label="发送" ${AGENT_BUSY ? 'disabled' : ''}>↑</button></div>`;
@@ -4463,7 +4463,14 @@ function initCopilot() {
     const tab = e.target.closest('[data-agent-view]');
     if (tab) { AGENT_VIEW = tab.dataset.agentView; cancelAgentPreview(); renderAgentView(); return; }
     const chip = e.target.closest('[data-state-chip]');
-    if (chip) { sendAgent(chip.dataset.stateChip); return; }
+    if (chip) {
+      // 「帮我补交通」默认按剩余全程来规划，否则会被当天 scope 拒绝。
+      if (chip.dataset.chipScope && PATCH_SCOPES.has(chip.dataset.chipScope)) {
+        AGENT_SCOPE = chip.dataset.chipScope;
+      }
+      sendAgent(chip.dataset.stateChip);
+      return;
+    }
     const pm = e.target.closest('[data-preview-msg]');
     if (pm) {
       const m = CHAT[+pm.dataset.previewMsg];
