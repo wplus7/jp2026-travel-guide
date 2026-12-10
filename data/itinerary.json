@@ -5,9 +5,9 @@
     "traveler": "王嘉琪",
     "start": "2026-12-24",
     "end": "2027-01-03",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "source": "TravelItinerary.pdf (签证行程单)",
-    "updated": "2026-12-09",
+    "updated": "2026-12-10",
     "pending": [
       {
         "text": "JL502 新千岁→羽田的实际起降时间",
@@ -143,7 +143,6 @@
           "icon": "train",
           "id": "d01-03",
           "flex": "fixed",
-          "locked": true,
           "uid": "act_b90b26382a38479ba8808994b7112492",
           "legacyId": "d01-03"
         },
@@ -155,7 +154,6 @@
           "icon": "taxi",
           "id": "d01-04",
           "flex": "fixed",
-          "locked": true,
           "uid": "act_413b9726b1e343429a2cde5f7f9d3e5e",
           "legacyId": "d01-04"
         },
@@ -233,7 +231,6 @@
           "icon": "bus",
           "id": "d02-02",
           "flex": "fixed",
-          "locked": true,
           "uid": "act_1cc5ca97fc994cdcaf254f7a7ec4ee4f",
           "legacyId": "d02-02"
         },
@@ -358,7 +355,6 @@
           "icon": "taxi",
           "id": "d03-02",
           "flex": "fixed",
-          "locked": true,
           "uid": "act_d65779218a2d442a9a646ccea5b571e4",
           "legacyId": "d03-02"
         },
@@ -370,7 +366,6 @@
           "icon": "train",
           "id": "d03-03",
           "flex": "fixed",
-          "locked": true,
           "uid": "act_ba3ad724818546a99ee3bebf0426cee5",
           "legacyId": "d03-03"
         },
@@ -392,7 +387,6 @@
           "icon": "bus",
           "id": "d03-05",
           "flex": "fixed",
-          "locked": true,
           "uid": "act_140dafbcc92840a5b44522ceee40183c",
           "legacyId": "d03-05"
         },
@@ -792,7 +786,6 @@
           "transit": "地铁",
           "id": "d08-01",
           "flex": "fixed",
-          "locked": true,
           "uid": "act_14d0bb6145f1468991faa24396e986dc",
           "legacyId": "d08-01"
         },

@@ -120,8 +120,10 @@ function check(name, ok, extra = '') {
   check('撤销状态已写入', await evaluate(`!!JSON.parse(localStorage.getItem('jp2026.overlay.v2')).patches[0].undoneAt`));
 
   console.log('\n[3] 校验器拒绝锁定项 / 编造 ID');
-  const locked = await evaluate(`JSON.stringify(validatePatch({ops:[{op:'remove',date:'2026-12-24',id:DAYS[0].items[3].id}]}))`);
+  const locked = await evaluate(`JSON.stringify((()=>{const it=DAYS[0].items.find(x=>x.locked);return validatePatch({ops:[{op:'remove',date:DAYS[0].date,id:it.id}]});})())`);
   check('锁定项被拒绝', !JSON.parse(locked).ok && JSON.parse(locked).errors.join('').includes('锁定'), locked.slice(0, 160));
+  const movable = await evaluate(`JSON.stringify((()=>{const it=DAYS[2].items.find(x=>String(x.title).includes('羽田机场'));const r=validatePatch({scope:'day',target:{date:DAYS[2].date},ops:[{op:'update_transport',date:DAYS[2].date,id:it.id,transport:{mode:'rail',from:'羽田机场',to:'河口湖',confidence:'estimated'}}]});return {locked:!!it.locked,ok:r.ok,errors:r.errors};})())`);
+  check('未购票的城际交通可改', !JSON.parse(movable).locked && JSON.parse(movable).ok, movable.slice(0, 200));
   const ghost = await evaluate(`JSON.stringify(validatePatch({ops:[{op:'remove',date:'2026-12-24',id:'d99-99'}]}))`);
   check('不存在的 ID 被拒绝', !JSON.parse(ghost).ok);
   const badJson = await evaluate(`JSON.stringify(validatePatch({ops:[{op:'insert',date:'2026-12-24',item:{time:'25:00',title:'x'}}]}))`);
