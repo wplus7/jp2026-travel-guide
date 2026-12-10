@@ -22,6 +22,7 @@ import os
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -51,10 +52,23 @@ def project_name() -> str:
             DEFAULT_PROJECT)
 
 
+def team_id() -> str:
+    return (os.environ.get('VERCEL_TEAM_ID') or
+            read_secret(Path.home() / '.vercel-team'))
+
+
+def with_team(path: str, team: str) -> str:
+    if not team or 'teamId=' in path:
+        return path
+    return path + ('&' if '?' in path else '?') + 'teamId=' + urllib.parse.quote(team)
+
+
 def request(method: str, path: str, tok: str, payload: dict | None = None,
-            timeout: int = 120):
+            timeout: int = 120, team: str | None = None):
     data = json.dumps(payload).encode('utf-8') if payload is not None else None
-    req = urllib.request.Request(API + path, data=data, method=method)
+    if team is None:
+        team = team_id()
+    req = urllib.request.Request(API + with_team(path, team), data=data, method=method)
     req.add_header('Authorization', f'Bearer {tok}')
     if data is not None:
         req.add_header('Content-Type', 'application/json')
@@ -138,9 +152,14 @@ def main() -> None:
             '  然后重新运行。')
 
     name = args.project or project_name()
-    status, user = request('GET', '/v2/user', tok, timeout=40)
-    who = (user or {}).get('user', {})
-    print(f'账号：{who.get("username") or who.get("email") or "?"}')
+    team = team_id()
+    if team:
+        # Team-scoped tokens return 404 from /v2/user; the team id is enough.
+        print(f'账号：Team 范围 token（{team}）')
+    else:
+        _, user = request('GET', '/v2/user', tok, timeout=40, team='')
+        who = (user or {}).get('user', {})
+        print(f'账号：{who.get("username") or who.get("email") or "?"}')
 
     _, projects = request('GET', '/v9/projects?limit=100', tok, timeout=40)
     proj = next((p for p in (projects or {}).get('projects', [])

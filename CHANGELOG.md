@@ -36,6 +36,8 @@
 - **必须重新部署 Edge Function**：`npx supabase functions deploy agent --no-verify-jwt --use-api`。
 - Search / Fetch 使用同一个 `DEEPSEEK_API_KEY`，按成功请求计费（官方价 $0.75 / 1000 次）；不需要额外供应商 Key。
 - 网页 `meta.version` → 0.6.3，重新 `python3 scripts/build_site.py` 后部署 Vercel；不需要跑新 SQL。
+- 2026-12-10 已上线：Vercel 生产域名返回 `0.6.3`（288,421 字节），Supabase `agent` 函数已重新部署并上传 `harness.mjs`。
+- `scripts/deploy_vercel.py` 支持 Team 范围 token：Team ID 放 `~/.vercel-team`，API 请求自动带 `teamId`；个人 token 行为不变。
 
 
 ## v0.6.2 — 2026-12-10（锁定由房主决定 + 订单邮件识别 + 聊天不再缩放）
