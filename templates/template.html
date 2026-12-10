@@ -132,14 +132,6 @@ body:not([data-tab="days"]) #hero{display:none}
   font-family:"Songti SC",serif;font-size:25px;font-weight:700;
   transform:rotate(-9deg);opacity:.9;
 }
-.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
-.hero-stats > div{border-radius:14px;padding:9px 8px;min-width:0}
-.hero-stats > div:nth-child(1){background:var(--lime-bg);color:var(--lime-fg)}
-.hero-stats > div:nth-child(2){background:var(--sky-bg);color:var(--sky-fg)}
-.hero-stats > div:nth-child(3){background:var(--amber-bg);color:var(--amber-fg)}
-.hero-stats > div:nth-child(4){background:var(--violet-bg);color:var(--violet-fg)}
-.hero-stats .n{font-family:var(--font-display);font-size:18px;font-weight:800;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
-.hero-stats .l{font-size:8.5px;font-weight:700;opacity:.72;white-space:nowrap;letter-spacing:.02em}
 
 /* panels / common */
 .panel{display:none;padding-bottom:12px}
@@ -597,14 +589,6 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--cobalt-bg);outli
 .hero-dates{opacity:.9;font-weight:550;letter-spacing:.02em;font-size:10px}
 .countdown{background:#fff;color:#183B49;transform:rotate(-1deg);box-shadow:0 4px 10px rgba(0,0,0,.14);margin-top:4px;padding:3px 8px;font-size:10px;gap:5px}
 .stamp{border-color:rgba(255,255,255,.66);color:#fff;opacity:.42;bottom:12px;right:13px;width:34px;height:34px;font-size:16px;border-radius:9px;border-width:1.5px}
-.hero-stats{gap:4px;margin-top:4px}
-.hero-stats > div{
-  background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line);
-  box-shadow:0 4px 12px rgba(18,17,20,.04);padding:4px 6px;border-radius:10px;
-}
-.hero-stats .n{font-size:14px;letter-spacing:-.02em}
-.hero-stats .l{opacity:.55;font-size:7px;margin-top:0}
-
 /* quick actions + confirmation */
 .quick-links{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 0}
 .quick-links .btn{background:var(--card);border-color:var(--line);padding:5px 3px;font-size:10px;box-shadow:0 4px 12px rgba(18,17,20,.04);border-radius:10px}
@@ -620,6 +604,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--cobalt-bg);outli
 .priority-card ul{margin:0;padding:0 15px 12px;list-style:none}
 .priority-card li{display:flex;gap:8px;padding:8px 0;border-top:1px dashed var(--line);font-size:12px;line-height:1.5;color:var(--ink)}
 .priority-card li .dot{width:6px;height:6px;border-radius:50%;background:var(--coral-bg);flex:0 0 auto;margin-top:6px}
+.priority-card li label.pc-check{display:flex;align-items:flex-start;gap:8px;width:100%;cursor:pointer}
+.priority-card li input[type="checkbox"]{width:17px;height:17px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--coral-bg);cursor:pointer}
+.priority-card li.done .pc-check span{text-decoration:line-through;opacity:.55}
 .priority-card .pc-note{padding:0 15px 13px;font-size:10.5px;color:var(--muted);line-height:1.55}
 
 /* day header becomes pastel like the hand journal */
@@ -835,8 +822,6 @@ body.sheet-open .ai-fab{display:none}
 
 @media (max-width:359px){
   .hero h1{font-size:31px}
-  .hero-stats .n{font-size:16px}
-  .hero-stats .l{font-size:8px}
   .quick-links .btn{font-size:10.5px}
 }
 @media (min-width:680px){
@@ -844,7 +829,6 @@ body.sheet-open .ai-fab{display:none}
   .hero h1{font-size:34px;margin:10px 0 6px}
   .hero h1 span:last-child{display:inline}
   .hero-dates{font-size:12px}
-  .hero-stats .n{font-size:18px}
   .quick-links .btn{padding:9px 4px;font-size:11px}
   .ai-fab{left:calc(50vw - 280px + 8px)}
   .sheet.agent{max-width:600px}
@@ -929,7 +913,6 @@ body.sheet-open .ai-fab{display:none}
       <div class="countdown" id="countdown"><span class="dot"></span><span>计算中…</span></div>
       <div class="stamp">冬</div>
     </div>
-    <div class="hero-stats" id="heroStats"></div>
     <div class="quick-links">
       <button class="btn" id="quickAgent"><span class="qi">✨</span>问 AI</button>
       <button class="btn" id="quickMoney"><span class="qi">✎</span>快速记账</button>
@@ -1511,11 +1494,6 @@ function initHero() {
   }
   $('#countdown').innerHTML = `<span class="dot"></span><span>${esc(text)}</span>`;
   state.day = idx;
-  const cities = new Set(DAYS.map(d => d.city));
-  const nights = Math.round((new Date(ITIN.meta.end) - new Date(ITIN.meta.start)) / 864e5);
-  $('#heroStats').innerHTML = [
-    [DAYS.length, '天'], [cities.size, '城'], [nights, '晚'], [ITIN.hotels.length, '酒店']
-  ].map(([n, l]) => `<div><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
   $('#genAt').textContent = DATA.generated;
 }
 
@@ -2179,6 +2157,91 @@ function applyChecklistRemote(ck, recordUpdatedAt) {
 function updateProgress(done, total) {
   $('#progTxt').textContent = `${done} / ${total}`;
   $('#progBar').style.width = total ? (done / total * 100) + '%' : '0';
+}
+
+/* ---------------- 出发前优先确认（可打勾，全部完成后收起） ---------------- */
+const PRECONF_KEY = 'jp2026.preconfirm.v1';
+function loadPreconf() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(PRECONF_KEY) || 'null'); } catch (e) {}
+  const items = saved && saved.items && typeof saved.items === 'object' ? saved.items : {};
+  const clean = {};
+  for (const [k, v] of Object.entries(items)) {
+    const o = v && typeof v === 'object' ? v : {};
+    clean[String(k).slice(0, 160)] = {done:o.done === true, at:Number(o.at) || 0};
+  }
+  return {items:clean, updatedAt:Number(saved && saved.updatedAt) || 0,
+    updatedBy:String(saved && saved.updatedBy || '')};
+}
+let PRECONF = loadPreconf();
+function savePreconf() { safeSet(PRECONF_KEY, PRECONF); }
+function pendingTexts() {
+  return (ITIN.meta && ITIN.meta.pending || [])
+    .map(p => String(p && p.text || p || '').trim()).filter(Boolean);
+}
+function preconfRecord() {
+  const items = {};
+  for (const [k, v] of Object.entries(PRECONF.items)) {
+    items[k] = {done:v.done === true, at:Number(v.at) || 0};
+  }
+  return {
+    rec_id: 'preconf', kind: 'settings',
+    payload: {preconf: {items, updatedAt: PRECONF.updatedAt || 0, by: memberId()}},
+    deleted: false, updated_at: PRECONF.updatedAt || Date.now(), updated_by: memberId()
+  };
+}
+function renderPendingCard() {
+  const texts = pendingTexts();
+  const card = $('#priorityCard');
+  const list = $('#pendingList');
+  const count = $('#pendingCount');
+  if (!card || !list) return;
+  if (!texts.length) { card.hidden = true; return; }
+  let done = 0;
+  list.innerHTML = texts.map(text => {
+    const st = PRECONF.items[text] || {};
+    if (st.done) done++;
+    return `<li class="${st.done ? 'done' : ''}"><label class="pc-check">
+      <input type="checkbox" data-preconf="${esc(text)}" ${st.done ? 'checked' : ''}>
+      <span>${esc(text)}</span></label></li>`;
+  }).join('');
+  if (count) count.textContent = done ? `${done}/${texts.length} 项` : `${texts.length} 项`;
+  // 全部确认后这行自动收起；以后行程里新增待确认项会再次出现。
+  card.hidden = done >= texts.length;
+}
+function setPreconf(text, done) {
+  if (!pendingTexts().includes(text)) return;
+  const wasAll = pendingTexts().every(t => (PRECONF.items[t] || {}).done);
+  const at = Date.now() + CLOCK_OFFSET;
+  PRECONF.items[text] = {done:!!done, at};
+  PRECONF.updatedAt = at;
+  PRECONF.updatedBy = memberId();
+  savePreconf();
+  renderPendingCard();
+  if (MONEY.roomCode) queueRecord(preconfRecord());
+  const nowAll = pendingTexts().every(t => (PRECONF.items[t] || {}).done);
+  if (!wasAll && nowAll) {
+    toast('出发前确认已全部完成，这行先收起来了', '撤销', () => setPreconf(text, false));
+  }
+}
+// 同步合并：按每一项的确认时间取新，避免两台手机互相覆盖。
+function applyPreconfRemote(pc, recordUpdatedAt) {
+  if (!pc || !pc.items || typeof pc.items !== 'object') return false;
+  const base = Number(recordUpdatedAt) || Number(pc.updatedAt) || 0;
+  let changed = false;
+  for (const [k, v] of Object.entries(pc.items)) {
+    const text = String(k).slice(0, 160);
+    const o = v && typeof v === 'object' ? v : {};
+    const inc = {done:o.done === true, at:Number(o.at) || base};
+    const cur = PRECONF.items[text];
+    if (!cur || inc.at > (cur.at || 0)) { PRECONF.items[text] = inc; changed = true; }
+  }
+  if (changed) {
+    PRECONF.updatedAt = Math.max(PRECONF.updatedAt || 0, base);
+    savePreconf();
+    renderPendingCard();
+  }
+  return changed;
 }
 
 /* ---------------- money: storage + records ---------------- */
@@ -2979,6 +3042,11 @@ function applyRecords(rows) {
     if (row.kind === 'settings' && row.rec_id === 'checklist') {
       const ck = (row.payload && row.payload.checklist) || {};
       applyChecklistRemote(ck, Number(row.updated_at) || Number(ck.updatedAt) || 0);
+      continue;
+    }
+    if (row.kind === 'settings' && row.rec_id === 'preconf') {
+      const pc = (row.payload && row.payload.preconf) || {};
+      applyPreconfRemote(pc, Number(row.updated_at) || Number(pc.updatedAt) || 0);
       continue;
     }
     if (row.kind === 'settings' && row.rec_id === 'locks') {
@@ -5768,18 +5836,17 @@ function deleteMemory(m) {
 }
 function initCopilot() {
   rebuildDays();
-  const pending = (ITIN.meta && ITIN.meta.pending) || [];
-  const pc = $('#pendingCount');
-  if (pc) pc.textContent = pending.length + ' 项';
-  const pl = $('#pendingList');
-  if (pl) pl.innerHTML = pending.map(p => `<li><span class="dot"></span><span>${esc(p.text)}</span></li>`).join('');
-  const card = $('#priorityCard');
-  if (card) card.hidden = !pending.length;
+  renderPendingCard();
 
   $('#aiFab').addEventListener('click', () => openCopilot('chat'));
   $('#quickAgent').addEventListener('click', () => openCopilot('chat'));
   $('#quickMoney').addEventListener('click', () => setTab('money'));
   $('#quickCheck').addEventListener('click', () => setTab('check'));
+  const pendingList = $('#pendingList');
+  if (pendingList) pendingList.addEventListener('change', e => {
+    const cb = e.target.closest('[data-preconf]');
+    if (cb) setPreconf(cb.dataset.preconf, cb.checked);
+  });
   $('#dayView').addEventListener('click', e => {
     const b = e.target.closest('[data-agent-day]');
     if (b) { openCopilot('chat', {day:+b.dataset.agentDay}); return; }
