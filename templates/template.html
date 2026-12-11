@@ -282,6 +282,13 @@ body:not([data-tab="days"]) #hero{display:none}
   position:relative;margin:4px -6px 0;border:1px solid var(--line);border-radius:18px;overflow:hidden;
   background:linear-gradient(165deg,var(--sky-soft),var(--card) 72%);
 }
+.map-regions{display:flex;gap:6px;margin:8px 0 2px;overflow-x:auto;scrollbar-width:none}
+.map-regions::-webkit-scrollbar{display:none}
+.map-regions button{
+  flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);
+  border-radius:999px;padding:7px 12px;font-size:10.5px;font-weight:750;font-family:inherit;cursor:pointer;
+}
+.map-regions button.active{background:var(--ink);border-color:var(--ink);color:#fff}
 .map-viewport{
   position:relative;height:400px;overflow:hidden;touch-action:pan-y;cursor:grab;
   background:radial-gradient(circle at 72% 18%,rgba(255,255,255,.8),transparent 42%),var(--sky-soft);
@@ -1830,6 +1837,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <div><span class="map-kicker" id="mapKicker">GEO ROUTE</span><b id="mapTitle">全程地理路线</b><span id="mapSub">真实地图 · 数字 = 到访顺序 · 可缩放</span></div>
           <span class="map-badge" id="mapBadge">11 天</span>
         </div>
+        <div class="map-regions" id="mapRegions" hidden></div>
         <div class="map-zoom" id="mapZoom">
           <div class="map-viewport" id="mapViewport">
             <div class="map-canvas" id="mapCanvas"></div>
@@ -2258,7 +2266,7 @@ const DAY_PALETTES = ['coral','cobalt','lime','amber','violet','teal','pink','mi
 const SYNC_ON = !!(SYNC && SYNC.url && SYNC.anonKey);
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-const state = { tab:'days', day:0, mapDay:'all', routeView:'map', moneyView:'overview', moneyFilter:'all', moneyPayer:'' };
+const state = { tab:'days', day:0, mapDay:'all', mapRegion:'all', routeView:'map', moneyView:'overview', moneyFilter:'all', moneyPayer:'' };
 let MONEY = null;
 let CLOCK_OFFSET = 0;
 let syncing = false;
@@ -2768,12 +2776,20 @@ const SHORT_LABELS = {
 // 全程地图用城市级短名；单日地图保留“酒店 / 站”，方便分清起点终点
 const FULL_LABELS = { otaru_korakuen:'小樽', shinjuku_station:'新宿', disneyland:'迪士尼', haostay:'河口湖酒店' };
 const GEO_LABELS = { hkg:'香港', cts:'新千岁', otaru_korakuen:'小樽', hnd:'羽田', shinjuku_station:'新宿', kawaguchiko:'河口湖', nrt:'成田', disneyland:'迪士尼', tsukiji:'筑地' };
-// 全程只画“过夜 / 起降”的城市级节点；东京市内细节放到单日地图
+// 地图只画日本境内：香港往返不进入地图；单日保留当天全部日本停靠点。
+// 全程只画“过夜 / 起降”的城市级节点，东京市内细节放到单日地图。
 const OVERVIEW_SPEC = [
-  { id:'hkg', day:0 }, { id:'cts', day:0 }, { id:'otaru_korakuen', day:0 },
+  { id:'cts', day:0 }, { id:'otaru_korakuen', day:0 },
   { id:'cts', day:2 }, { id:'hnd', day:2 }, { id:'shinjuku_station', day:2 },
   { id:'kawaguchiko', day:2 }, { id:'shinjuku_station', day:4 },
-  { id:'nrt', day:10 }, { id:'hkg', day:10 }
+  { id:'nrt', day:10 }
+];
+// 全程图的区域快捷定位：只移动视窗，不改变路线与停靠点
+const MAP_REGIONS = [
+  { key:'all', label:'全日本', ids:null },
+  { key:'hokkaido', label:'北海道', ids:['cts','otaru_korakuen'], zoom:10 },
+  { key:'fuji', label:'富士山', ids:['kawaguchiko'], zoom:11 },
+  { key:'tokyo', label:'东京', ids:['hnd','shinjuku_station','nrt'], zoom:10 }
 ];
 
 function dayColor(i) { return DAY_ROUTE_COLORS[i % DAY_ROUTE_COLORS.length]; }
@@ -3141,12 +3157,34 @@ function leafletFitMap(map, stops, full) {
   const run = () => {
     if (pts.length === 1) map.setView(pts[0], full ? 5 : 14, { animate:false });
     else map.fitBounds(L.latLngBounds(pts), {
-      paddingTopLeft:[34, 28], paddingBottomRight:[64, 56],
-      maxZoom: full ? 5.5 : 14, animate:false
+      paddingTopLeft: full ? [18, 12] : [34, 28],
+      paddingBottomRight: full ? [44, 48] : [64, 56],
+      maxZoom: full ? 7 : 14, animate:false
     });
   };
   run();
   setTimeout(() => { map.invalidateSize(false); run(); }, 60);
+}
+function focusMapRegion(key) {
+  if (!LMAP || MAP_MODE !== 'tiles') return;
+  const reg = MAP_REGIONS.find(r => r.key === key) || MAP_REGIONS[0];
+  state.mapRegion = reg.key;
+  if (!reg.ids) {
+    leafletFitMap(LMAP, LMAP_STOPS, true);
+  } else {
+    const pts = reg.ids.map(id => PLACES[id]).filter(Boolean).map(p => [p.lat, p.lon]);
+    if (!pts.length) return;
+    if (pts.length === 1) LMAP.setView(pts[0], reg.zoom || 10, { animate:true });
+    else LMAP.fitBounds(L.latLngBounds(pts), { padding:[36, 36], maxZoom:reg.zoom || 10, animate:true });
+  }
+  updateRegionButtons();
+}
+function updateRegionButtons() {
+  const box = $('#mapRegions');
+  if (!box) return;
+  box.querySelectorAll('button[data-region]').forEach(b => {
+    b.classList.toggle('active', b.dataset.region === (state.mapRegion || 'all'));
+  });
 }
 function renderLeafletMap(stops, full) {
   const map = ensureLeafletMap();
@@ -3590,17 +3628,23 @@ function geoMapSVG(stops, opts = {}) {
   </svg>`;
 }
 
+function mapDayTitle(t) {
+  return String(t || '')
+    .replace(/^香港\s*[→✈]\s*/, '')
+    .replace(/\s*[→✈]\s*香港\s*$/, '')
+    .trim();
+}
 function renderMap(kind) {
   if (kind !== 'all') kind = Number(kind);
   state.mapDay = kind;
   const isAll = kind === 'all';
+  // 地图只显示日本境内：不补香港出发 / 回程，香港往返看每日行程
   let spec = isAll ? OVERVIEW_SPEC : (DAYS[kind].route || []).map(id => ({ id, day:kind }));
-  if (!isAll && kind === 0 && !spec.some(s => s.id === 'hkg')) spec = [{ id:'hkg', day:0 }, ...spec];
-  if (!isAll && kind === DAYS.length - 1 && !spec.some(s => s.id === 'hkg')) spec = [...spec, { id:'hkg', day:kind }];
+  spec = spec.filter(s => s.id !== 'hkg');
   const stops = buildStops(spec, isAll);
   LMAP_STOPS = stops;
   LMAP_FULL = isAll;
-  const h = isAll ? 390 : 340;
+  const h = isAll ? 430 : 340;
   const vp = $('#mapViewport');
   if (vp) vp.style.height = h + 'px';
   const canvas = $('#mapCanvas');
@@ -3634,11 +3678,26 @@ function renderMap(kind) {
   bindMapZoom();
   resetMapZoom();
 
-  $('#mapKicker').textContent = isAll ? 'GEO ROUTE' : `DAY ${String(kind+1).padStart(2,'0')} GEO`;
-  $('#mapTitle').textContent = isAll ? '全程地理路线' : `D${kind + 1} 地理路线`;
+  // 全程图：区域快捷定位（北海道 / 富士山 / 东京），单日图不显示
+  const regionBox = $('#mapRegions');
+  if (regionBox) {
+    state.mapRegion = 'all';
+    regionBox.hidden = !(isAll && MAP_MODE === 'tiles' && mapHasLeaflet());
+    if (!regionBox.hidden) {
+      regionBox.innerHTML = MAP_REGIONS.map(r =>
+        `<button type="button" data-region="${r.key}" class="${r.key === 'all' ? 'active' : ''}">${r.label}</button>`
+      ).join('');
+      regionBox.querySelectorAll('button[data-region]').forEach(b => {
+        b.addEventListener('click', () => focusMapRegion(b.dataset.region));
+      });
+    }
+  }
+
+  $('#mapKicker').textContent = isAll ? 'JAPAN ROUTE' : `DAY ${String(kind+1).padStart(2,'0')} GEO`;
+  $('#mapTitle').textContent = isAll ? '日本境内路线' : `D${kind + 1} 地理路线`;
   $('#mapSub').textContent = MAP_MODE === 'tiles'
-    ? (isAll ? '城市级概览 · 颜色 = 日期 · 聚合点可点开' : `${DAYS[kind].title} · 真实底图 · 可缩放`)
-    : (isAll ? '城市级概览 · 离线示意图 · 单日看市内细节' : `${DAYS[kind].title} · 离线示意图 · 可缩放`);
+    ? (isAll ? '仅日本境内 · 颜色 = 日期 · 聚合点可点开' : `${mapDayTitle(DAYS[kind].title)} · 日本境内 · 真实底图`)
+    : (isAll ? '仅日本境内 · 离线示意图 · 单日看市内细节' : `${mapDayTitle(DAYS[kind].title)} · 日本境内 · 离线示意图`);
   $('#mapBadge').textContent = `${stops.length} 站`;
   if (isAll) {
     const usedDays = [...new Set(stops.map(s => s.day))];
@@ -3651,7 +3710,7 @@ function renderMap(kind) {
       + (MAP_MODE === 'tiles' ? '' : '<span>＋ 放大后可拖动 / 双指缩放</span>');
   }
 
-  $('#stopTitle').textContent = isAll ? '全程停靠点' : '本日停靠点';
+  $('#stopTitle').textContent = isAll ? '日本境内停靠点' : '本日停靠点';
   $('#stopList').innerHTML = stops.map((s, i) => {
     const p = PLACES[s.id];
     const dayTag = isAll ? `<small>D${s.day + 1}</small>` : '';
