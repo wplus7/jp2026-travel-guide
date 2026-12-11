@@ -269,6 +269,47 @@ body:not([data-tab="days"]) #hero{display:none}
 .seg::-webkit-scrollbar{display:none}
 .map-frame{margin:2px -4px 0;background:var(--sky-soft);border-radius:16px;padding:6px}
 .map-frame svg{display:block;width:100%;height:auto;border-radius:12px}
+
+/* 动线图：按到访顺序的流程图，优先保证方向一眼可读 */
+.flow-card{padding:14px}
+.flow-head{display:flex;align-items:flex-start;gap:10px;margin:2px 0 8px}
+.flow-head>div{flex:1;min-width:0}
+.flow-kicker{display:block;font-size:8.5px;letter-spacing:.16em;font-weight:800;color:var(--muted);text-transform:uppercase}
+.flow-head b{display:block;font-family:var(--font-display);font-size:19px;line-height:1.15;margin:3px 0 3px;font-weight:800;letter-spacing:-.02em}
+.flow-head div>span:last-child{display:block;font-size:10.5px;line-height:1.45;color:var(--muted);font-weight:600}
+.flow-badge{
+  flex:0 0 auto;border-radius:999px;padding:4px 9px;background:var(--cobalt-soft);
+  color:var(--cobalt-text);font-size:10px;font-weight:800;white-space:nowrap;margin-top:2px;
+}
+.flow-frame{
+  margin:2px -6px 0;padding:2px;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:linear-gradient(165deg,var(--sky-soft),var(--card) 72%);
+}
+.flow-frame svg{display:block;width:100%;height:auto}
+.flow-legend{gap:9px 13px;margin-top:10px}
+.flow-legend .lg-day{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--muted)}
+.flow-legend .lg-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.fl-line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fl-pill{fill:var(--card);stroke:var(--line);stroke-width:1}
+.fl-pill-txt{fill:var(--ink);font-size:8.8px;font-weight:750;text-anchor:middle}
+.fl-stop-name{fill:var(--ink);font-size:12.5px;font-weight:800;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.fl-stop-sub{fill:var(--muted);font-size:9.2px;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
+.fl-stop-num{fill:#fff;font-size:10.5px;font-weight:800;text-anchor:middle;font-family:var(--font-display)}
+.fl-mode{font-size:9px;text-anchor:middle}
+.geo-card summary{
+  display:flex;align-items:baseline;gap:8px;cursor:pointer;list-style:none;
+  padding:2px 0;font-size:12.5px;font-weight:750;
+}
+.geo-card summary::-webkit-details-marker{display:none}
+.geo-card summary:after{content:"⌄";margin-left:auto;color:var(--muted);font-size:12px;transition:transform .18s}
+.geo-card[open] summary:after{transform:rotate(180deg)}
+.geo-card summary span{margin-left:auto;color:var(--muted);font-size:10px;font-weight:600}
+.geo-card summary:after{margin-left:6px}
+.geo-card .map-frame{margin-top:10px}
+.geo-stop-label{fill:var(--ink);font-size:10px;font-weight:750;paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
+.geo-stop-sub{fill:var(--muted);font-size:8px;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.geo-region{fill:var(--muted);opacity:.32;font-size:10px;font-weight:800;letter-spacing:.14em}
+.geo-arrow{stroke-linejoin:round}
 .road{fill:none;stroke:var(--cobalt-bg);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
 .air{fill:none;stroke:var(--coral-bg);stroke-width:1.8;stroke-dasharray:4 5;stroke-linecap:round;opacity:.8}
 .stop-dot{fill:var(--cobalt-bg);stroke:var(--card);stroke-width:2.5}
@@ -281,13 +322,20 @@ body:not([data-tab="days"]) #hero{display:none}
 .map-cap{font-size:10.5px;color:var(--muted);margin-top:9px;display:flex;justify-content:space-between;gap:10px;font-weight:600}
 .map-cap span:last-child{text-align:right}
 .stop-list{margin-top:4px}
-.stop-row{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.stop-row{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
 .stop-row:last-child{border-bottom:0}
 .stop-row .n{
-  flex:0 0 auto;width:20px;height:20px;border-radius:7px;background:var(--cobalt-soft);
-  color:var(--cobalt-text);font-size:10.5px;font-weight:800;display:grid;place-items:center;
+  flex:0 0 auto;width:23px;height:23px;border-radius:8px;background:var(--cobalt-soft);
+  color:var(--cobalt-text);font-size:10.5px;font-weight:800;display:grid;place-items:center;margin-top:1px;
 }
-.stop-row .co{margin-left:auto;color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.stop-main{flex:1;min-width:0}
+.stop-main b{display:block;font-size:12.5px;font-weight:750;line-height:1.35}
+.stop-main b small{font-size:9.5px;color:var(--muted);font-weight:700;margin-right:5px}
+.stop-main span{display:block;color:var(--muted);font-size:10.5px;line-height:1.45;margin-top:2px}
+.stop-row .go{
+  flex:0 0 auto;border-radius:8px;padding:4px 7px;background:var(--cobalt-soft);
+  color:var(--cobalt-text);font-size:9.5px;font-weight:750;text-decoration:none;margin-top:1px;
+}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:10.5px;color:var(--muted);margin-top:8px;font-weight:600}
 .legend i{display:inline-block;width:16px;height:0;border-top:2.6px solid var(--cobalt-bg);vertical-align:middle;margin-right:5px}
 .legend i.air{border-top:1.8px dashed var(--coral-bg)}
@@ -975,18 +1023,26 @@ body.sheet-open .ai-fab{display:none}
       <span class="sticker">MAP</span>
     </div>
     <div class="segmented" id="routeSeg">
-      <button data-route-view="map" class="active">地图</button>
+      <button data-route-view="map" class="active">动线</button>
       <button data-route-view="analysis">分析</button>
     </div>
     <div id="route-map">
-      <div class="card">
+      <div class="card flow-card">
         <div class="seg" id="mapDays"></div>
-        <div class="map-frame" id="mapFrame"></div>
-        <div class="map-cap"><span id="mapCapL">按真实经纬度投影</span><span id="mapCapR">示意图 · 非精确比例</span></div>
-        <div class="legend"><span><i></i>地面移动</span><span><i class="air"></i>航班</span><span>数字 = 到访顺序</span></div>
+        <div class="flow-head">
+          <div><span class="flow-kicker" id="flowKicker">TRIP FLOW</span><b id="flowTitle">全程动线</b><span id="flowSub">箭头 = 前进方向 · 数字 = 到访顺序</span></div>
+          <span class="flow-badge" id="flowBadge">11 天</span>
+        </div>
+        <div class="flow-frame" id="flowFrame"></div>
+        <div class="legend flow-legend" id="flowLegend"></div>
       </div>
+      <details class="card geo-card" id="geoCard">
+        <summary><b>真实方位地图</b><span>点开对照地理位置 · 细节看上方动线</span></summary>
+        <div class="map-frame" id="mapFrame"></div>
+        <div class="map-cap"><span>按真实经纬度投影</span><span>非精确比例</span></div>
+      </details>
       <div class="card">
-        <div class="card-head"><h3 id="stopTitle">本日地点</h3><span class="mini">按到访顺序</span></div>
+        <div class="card-head"><h3 id="stopTitle">本日动线</h3><span class="mini">按到访顺序</span></div>
         <div class="stop-list" id="stopList"></div>
       </div>
     </div>
@@ -1858,7 +1914,7 @@ function renderDay(i) {
   renderStrip();
 }
 
-/* ---------------- map ---------------- */
+/* ---------------- route flow / map ---------------- */
 function merc(lat, lon) { return { x: lon * Math.PI / 180, y: Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) }; }
 function hav(a, b) {
   const R = 6371.0088, rad = Math.PI / 180;
@@ -1870,10 +1926,328 @@ function niceNum(x) {
   const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p;
   return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
 }
-function mapSVG(ids, opts = {}) {
-  const W = 360, H = opts.h || 300, PAD = 40;
-  const valid = ids.filter(id => PLACES[id]);
-  const raw = valid.map(id => PLACES[id]);
+
+const DAY_ROUTE_COLORS = ['#E86A5A','#D99A2B','#3B6FD4','#2E8B7A','#4C8C4A','#5B6FD6','#8A5AC8','#C05A8E','#B06A2E','#2F8FA6','#6B7280'];
+const MODE_META = {
+  plane:{icon:'✈️', label:'航班'},
+  train:{icon:'🚄', label:'电车 / JR'},
+  bus:{icon:'🚌', label:'巴士'},
+  taxi:{icon:'🚕', label:'出租车'},
+  walk:{icon:'🚶', label:'步行'},
+  other:{icon:'➜', label:'移动'}
+};
+const SHORT_LABELS = {
+  hkg:'香港', cts:'新千岁', hnd:'羽田', nrt:'成田',
+  otaru_korakuen:'小樽酒店', otaru_canal:'小樽运河', sakaimachi:'堺町',
+  kitaichi_glass:'北一硝子', otaru_musicbox:'音乐盒堂',
+  haostay:'河口湖酒店', oishi_park:'大石公园', music_forest:'音乐盒之森', ropeway:'天上山缆车',
+  shinjuku_station:'新宿站', via_inn:'新宿酒店', meiji_jingu:'明治神宫',
+  shibuya_crossing:'涩谷', shinjuku_gyoen:'新宿御苑', sensoji:'浅草寺',
+  ueno_park:'上野公园', akihabara:'秋叶原', tsukiji:'筑地', ginza:'银座',
+  disneyland:'迪士尼乐园', disneysea:'迪士尼海洋', hotel_ginnan:'筑地酒店'
+};
+// 全程动线用城市级短名，单日动线保留“酒店 / 站”以便分清起点终点
+const FULL_LABELS = { otaru_korakuen:'小樽', shinjuku_station:'新宿', disneyland:'迪士尼', haostay:'河口湖酒店' };
+const GEO_LABELS = { hkg:'香港', cts:'新千岁', otaru_korakuen:'小樽', hnd:'羽田', shinjuku_station:'新宿', kawaguchiko:'河口湖', nrt:'成田', disneyland:'迪士尼', tsukiji:'筑地' };
+const OVERVIEW_SPEC = [
+  { id:'hkg', day:0 }, { id:'cts', day:0 }, { id:'otaru_korakuen', day:0 },
+  { id:'cts', day:2 }, { id:'hnd', day:2 }, { id:'shinjuku_station', day:2 },
+  { id:'kawaguchiko', day:2 }, { id:'shinjuku_station', day:4 },
+  { id:'tsukiji', day:7 }, { id:'disneyland', day:8 },
+  { id:'nrt', day:10 }, { id:'hkg', day:10 }
+];
+const GEO_OVERVIEW_SPEC = [
+  { id:'hkg', day:0 }, { id:'cts', day:0 }, { id:'otaru_korakuen', day:0 },
+  { id:'shinjuku_station', day:2 }, { id:'kawaguchiko', day:2 },
+  { id:'nrt', day:10 }, { id:'hkg', day:10 }
+];
+
+function dayColor(i) { return DAY_ROUTE_COLORS[i % DAY_ROUTE_COLORS.length]; }
+function stopLabel(id, full) {
+  return (full && FULL_LABELS[id]) || SHORT_LABELS[id] || (PLACES[id] && PLACES[id].name) || id;
+}
+function cut(s, n) {
+  const a = Array.from(String(s || ''));
+  return a.length > n ? a.slice(0, Math.max(1, n - 1)).join('') + '…' : a.join('');
+}
+
+function placeAliases(id) {
+  const p = PLACES[id];
+  if (!p) return [];
+  const out = [];
+  const add = s => { s = String(s || '').trim(); if (s.length >= 2) out.push(s); };
+  [p.name, SHORT_LABELS[id]].forEach(raw => {
+    const s = String(raw || '').trim();
+    if (!s) return;
+    add(s);
+    s.split(/[\s/·・（）()]+/).forEach(add);
+    const stripped = s.replace(/(?:酒店|旅馆|机场|车站|站|市场|乐园|本店|三号馆|缆车)$/g, '');
+    add(stripped);
+    add(stripped.replace(/^东京/, ''));
+  });
+  // 酒店名的“小樽 / 新宿 / 筑地”太泛，会把“去车站”“回酒店”错配成到达
+  const noBroad = new Set(['otaru_korakuen','via_inn','hotel_ginnan','haostay']);
+  return [...new Set(out)].filter(a =>
+    !/^(北海道|东京|日本|香港|山梨县|小樽市|新宿区)$/.test(a) && (!noBroad.has(id) || a.length >= 4)
+  );
+}
+
+function itemText(it) { return [it.title, it.desc, it.transit].filter(Boolean).join(' '); }
+function matchStopItem(dayIdx, id, cursor, isLast, isFirst) {
+  const day = DAYS[dayIdx];
+  // 当天从酒店出发时，第一条行程就是“早餐 / 退房”，不要匹配到晚上“回酒店”
+  if (isFirst && HOTELS[id]) return 0;
+  const aliases = placeAliases(id);
+  let best = -1, bestScore = Infinity;
+  day.items.forEach((it, idx) => {
+    if (idx < cursor) return;
+    const text = itemText(it);
+    aliases.forEach(a => {
+      const pos = text.indexOf(a);
+      if (pos < 0) return;
+      let score = idx * 1.5 - a.length * 10;
+      const arrow = it.title.indexOf('→');
+      if (arrow >= 0) {
+        const tp = it.title.indexOf(a);
+        if (tp >= 0 && tp > arrow) score -= 18;      // 优先目的地，而不是出发地
+        else if (tp >= 0) score += 6;
+      }      if (it.title.indexOf(a) >= 0) score -= 8;
+      if (/抵达|到达/.test(it.title)) score -= 25;
+      if (it.icon === 'plane' && AIRPORTS.has(id)) score -= 10;
+      if (score < bestScore) { bestScore = score; best = idx; }
+    });
+  });
+  if (best >= 0) return best;
+  if (isLast) return day.items.length - 1;
+  const hint = AIRPORTS.has(id) ? /抵达|到达|起飞|出发/ : /抵达|到达|入住|入园|早餐|退房|出发/;
+  for (let i = cursor; i < day.items.length; i++) {
+    if (hint.test(itemText(day.items[i]))) return i;
+  }
+  return Math.min(cursor, day.items.length - 1);
+}
+
+function buildStops(spec, full) {
+  const cursor = {};
+  const stops = spec.map((s, idx) => {
+    const day = DAYS[s.day];
+    if (!day) return null;
+    const cur = cursor[s.day] || 0;
+    const itemIndex = matchStopItem(s.day, s.id, cur, !full && idx === spec.length - 1, !full && idx === 0);
+    cursor[s.day] = itemIndex + 1;
+    const it = day.items[itemIndex] || {};
+    return {
+      id:s.id, day:s.day, itemIndex,
+      name:stopLabel(s.id, full),
+      time:it.time || '',
+      activity:it.title || '',
+      icon:it.icon || '',
+      color:dayColor(s.day)
+    };
+  }).filter(Boolean);
+  // 全程的终点回到香港时，避免与起点混成同一个“到访顺序”号码
+  stops.forEach((s, i) => { if (i < stops.length - 1) s.leg = legMeta(s, stops[i + 1]); });
+  return stops;
+}
+
+function anaDay(dayIdx) {
+  const date = DAYS[dayIdx] && DAYS[dayIdx].date;
+  return (ANA.days || []).find(d => d.date === date) || null;
+}
+function normName(s) {
+  return String(s || '').toLowerCase()
+    .replace(/[\s（）()·・\/\-—–]/g, '')
+    .replace(/机场|空港|车站|站|酒店|旅馆/g, '');
+}
+function anaLeg(dayIdx, aId, bId) {
+  const d = anaDay(dayIdx);
+  if (!d) return null;
+  const a = normName(PLACES[aId] && PLACES[aId].name), b = normName(PLACES[bId] && PLACES[bId].name);
+  const eq = (x, y) => x && y && (x.includes(y) || y.includes(x));
+  return (d.legs || []).find(l => {
+    const f = normName(l.from), t = normName(l.to);
+    return (eq(f, a) && eq(t, b)) || (eq(f, b) && eq(t, a));
+  }) || null;
+}
+function parseHM(s) {
+  const m = String(s || '').match(/^(\d{1,2}):(\d{2})$/);
+  return m ? (+m[1] * 60 + +m[2]) : null;
+}
+function fmtMin(min) {
+  if (min == null || !isFinite(min) || min <= 0) return '';
+  if (min >= 60) {
+    const h = Math.floor(min / 60), m = Math.round(min % 60);
+    return m ? `${h}h${m}` : `${h}h`;
+  }
+  return `${Math.round(min)}分`;
+}
+function durationsFromText(text) {
+  const out = [];
+  const skip = m => /提前|建议|至少/.test(text.slice(Math.max(0, m.index - 8), m.index));
+  const hre = /(\d+(?:\.\d+)?)\s*(?:小时|時間)(?:\s*(\d+)\s*分钟)?/g;
+  let m;
+  while ((m = hre.exec(text))) if (!skip(m)) out.push(Math.round(+m[1] * 60 + (+m[2] || 0)));
+  const mre = /(\d{1,3})(?:\s*[–—\-~至到]\s*(\d{1,3}))?\s*分钟/g;
+  while ((m = mre.exec(text))) if (!skip(m)) out.push(Math.round((+m[1] + (+m[2] || +m[1])) / 2));
+  return out.filter(x => x > 0 && x < 600);
+}
+function taxiMinutes(text) {
+  const m = String(text || '').match(/(?:打车|出租车)[^。；\n]{0,18}?(\d{1,3})(?:\s*[–—\-~至到]\s*(\d{1,3}))?\s*分钟/);
+  return m ? Math.round((+m[1] + (+m[2] || +m[1])) / 2) : null;
+}
+function closest(xs, target) {
+  return xs.reduce((best, x) => Math.abs(x - target) < Math.abs(best - target) ? x : best, xs[0]);
+}
+function bookingForLeg(dayIdx, aId, bId) {
+  const day = DAYS[dayIdx];
+  if (!day) return null;
+  const aliasesA = placeAliases(aId), aliasesB = placeAliases(bId);
+  return effectiveBookings().filter(b => b.date === day.date && b.type !== 'hotel').find(b => {
+    if (b.from_place && b.to_place) {
+      if ((b.from_place === aId && b.to_place === bId) || (b.from_place === bId && b.to_place === aId)) return true;
+    }
+    const t = [b.title, b.from, b.to].filter(Boolean).join(' ');
+    return aliasesA.some(x => t.includes(x)) && aliasesB.some(x => t.includes(x));
+  }) || null;
+}
+function legMode(aId, bId, text) {
+  if (AIRPORTS.has(aId) && AIRPORTS.has(bId)) return 'plane';
+  if (/JR|电车|铁路|新干线|山手线|京急|日比谷|京叶|舞滨/.test(text)) return 'train';
+  if (/出租车|打车|Taxi|送迎/.test(text)) return 'taxi';
+  if (/高速巴士|巴士|バス/.test(text)) return 'bus';
+  if (/步行|走路/.test(text)) return 'walk';
+  if (/\b(?:JL|NH|UO|HB|CX|MM|GK|HX)\s?\d{2,4}\b/.test(text) || /✈/.test(text)) return 'plane';
+  return 'train';
+}
+function legMeta(a, b) {
+  const day = DAYS[b.day];
+  const start = a.day === b.day ? Math.min(day.items.length - 1, Math.max(0, a.itemIndex + 1)) : 0;
+  const end = b.itemIndex >= 0 ? b.itemIndex : day.items.length - 1;
+  const items = day.items.slice(Math.min(start, end), end + 1);
+  const text = items.map(itemText).join(' ');
+  const mode = legMode(a.id, b.id, text);
+  const booking = bookingForLeg(b.day, a.id, b.id);
+  const flightNo = (booking && booking.type === 'flight' && (String(booking.title).match(/\b[A-Z]{2}\s?\d{2,4}\b/) || [])[0])
+    || (text.match(/\b(?:JL|NH|UO|HB|CX|MM|GK|HX)\s?\d{2,4}\b/) || [])[0] || '';
+  const ana = anaLeg(b.day, a.id, b.id);
+  let km = ana ? ana.km : null;
+  if (km == null && PLACES[a.id] && PLACES[b.id]) km = hav(PLACES[a.id], PLACES[b.id]);
+  const bookingMin = booking ? (() => {
+    const s = parseHM(booking.start), e = parseHM(booking.end);
+    return s != null && e != null && e > s ? e - s : null;
+  })() : null;
+  const durs = durationsFromText(text);
+  const taxiMin = mode === 'taxi' ? taxiMinutes(text) : null;
+  let min = bookingMin;
+  if (min == null && taxiMin) min = taxiMin;
+  if (min == null) {
+    if (ana && ana.min && ana.min <= 20 && mode !== 'bus') {
+      min = ana.min;  // 很近的一段，直接信地理距离，避免把“逛 20 分钟”当车程
+    } else {
+      if (ana && ana.min) min = ana.min;
+      if (ana && ana.min && durs.length) min = closest(durs, ana.min);
+      if (min == null && durs.length) min = durs[durs.length - 1];
+    }
+  }
+  if (mode === 'plane') min = bookingMin;  // 航段只用机票起降时间，不用地面接驳的“分钟”
+  if (mode === 'plane' && !flightNo) {
+    return { air:true, mode, km, min, flightNo:'', label:`✈️ 航班${min ? ' · ' + fmtMin(min) : ''}` };
+  }
+  if (mode === 'plane') {
+    return { air:true, mode, km, min, flightNo, label:`✈️ ${flightNo}${min ? ' · ' + fmtMin(min) : ''}` };
+  }
+  const meta = MODE_META[mode] || MODE_META.other;
+  const dist = km != null ? (km >= 10 ? `${Math.round(km)} km` : km >= 1 ? `${km.toFixed(1)} km` : '') : '';
+  return { air:false, mode, km, min, flightNo, label:[meta.icon, dist, min ? fmtMin(min) : ''].filter(Boolean).join(' ') };
+}
+
+function cubicPoint(p0, p1, p2, p3, t) {
+  const mt = 1 - t;
+  return {
+    x: mt*mt*mt*p0.x + 3*mt*mt*t*p1.x + 3*mt*t*t*p2.x + t*t*t*p3.x,
+    y: mt*mt*mt*p0.y + 3*mt*mt*t*p1.y + 3*mt*t*t*p2.y + t*t*t*p3.y
+  };
+}
+function cubicTangent(p0, p1, p2, p3, t) {
+  const mt = 1 - t;
+  return {
+    x: 3*mt*mt*(p1.x-p0.x) + 6*mt*t*(p2.x-p1.x) + 3*t*t*(p3.x-p2.x),
+    y: 3*mt*mt*(p1.y-p0.y) + 6*mt*t*(p2.y-p1.y) + 3*t*t*(p3.y-p2.y)
+  };
+}
+function quadPoint(p0, p1, p2, t) {
+  const mt = 1 - t;
+  return { x:mt*mt*p0.x + 2*mt*t*p1.x + t*t*p2.x, y:mt*mt*p0.y + 2*mt*t*p1.y + t*t*p2.y };
+}
+function quadTangent(p0, p1, p2, t) {
+  return { x:2*(1-t)*(p1.x-p0.x) + 2*t*(p2.x-p1.x), y:2*(1-t)*(p1.y-p0.y) + 2*t*(p2.y-p1.y) };
+}
+function arrowSVG(pt, tan, color, size) {
+  const a = Math.atan2(tan.y, tan.x) * 180 / Math.PI;
+  const s = size || 7;
+  return `<path class="fl-arrow" d="M0,0 L${-s*1.25},${-s*.55} L${-s*1.25},${s*.55} Z" fill="${color}" stroke="var(--card)" stroke-width="1.4" stroke-linejoin="round" transform="translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${a.toFixed(1)})"/>`;
+}
+function pillWidth(s) {
+  return Array.from(String(s || '')).reduce((w, ch) => w + (/[　-鿿]/.test(ch) ? 8.8 : 5.15), 0);
+}
+
+function flowSVG(stops, opts = {}) {
+  const W = 360, TOP = 56, ROW = opts.row || 86, BOT = 34;
+  const H = Math.max(160, TOP + (stops.length - 1) * ROW + BOT);
+  const xs = i => i % 2 === 0 ? 66 : W - 66;
+  const ys = i => TOP + i * ROW;
+  const lines = [], arrows = [], pills = [], nodes = [];
+  stops.forEach((s, i) => {
+    if (!s.leg || i >= stops.length - 1) return;
+    const p0 = { x:xs(i), y:ys(i) }, p3 = { x:xs(i+1), y:ys(i+1) };
+    const p1 = { x:xs(i), y:ys(i) + ROW * .45 };
+    const p2 = { x:xs(i+1), y:ys(i+1) - ROW * .45 };
+    const d = `M${p0.x},${p0.y} C${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y}`;
+    const color = s.leg.color || stops[i+1].color;
+    lines.push(`<path class="fl-line" d="${d}" stroke="var(--card)" stroke-width="10" opacity=".95"/>`);
+    lines.push(`<path class="fl-line" d="${d}" stroke="${color}" stroke-width="5" ${s.leg.air ? 'stroke-dasharray="8 7"' : ''}/>`);
+    const ap = cubicPoint(p0, p1, p2, p3, .78), at = cubicTangent(p0, p1, p2, p3, .78);
+    arrows.push(arrowSVG(ap, at, color, 7.5));
+    const mp = cubicPoint(p0, p1, p2, p3, .5);
+    const label = s.leg.label;
+    if (label) {
+      const w = Math.max(34, pillWidth(label) + 12), h = 18;
+      pills.push(`<rect class="fl-pill" x="${(mp.x-w/2).toFixed(1)}" y="${(mp.y-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="${h/2}"/>`);
+      pills.push(`<text class="fl-pill-txt" x="${mp.x.toFixed(1)}" y="${(mp.y+3.1).toFixed(1)}">${esc(label)}</text>`);
+    }
+  });
+  stops.forEach((s, i) => {
+    const x = xs(i), y = ys(i);
+    const left = i % 2 === 0;
+    const tx = left ? x + 23 : x - 23;
+    const anchor = left ? 'start' : 'end';
+    const namePrefix = opts.full ? `<tspan fill="${s.color}">D${s.day + 1}</tspan> · ` : '';
+    const sub = [s.time, s.activity].filter(Boolean).join(' · ');
+    nodes.push(`<circle cx="${x}" cy="${y}" r="18" fill="${s.color}" opacity=".14"/>`);
+    nodes.push(`<circle cx="${x}" cy="${y}" r="12.5" fill="${s.color}" stroke="var(--card)" stroke-width="4"/>`);
+    nodes.push(`<text class="fl-stop-num" x="${x}" y="${y + 3.5}">${i + 1}</text>`);
+    nodes.push(`<text class="fl-stop-name" x="${tx}" y="${y + 2}" text-anchor="${anchor}">${namePrefix}${esc(cut(s.name, 9))}</text>`);
+    nodes.push(`<text class="fl-stop-sub" x="${tx}" y="${y + 16}" text-anchor="${anchor}">${esc(cut(sub, 18))}</text>`);
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.full ? '全程动线图' : '单日动线图'}">
+    <defs>
+      <linearGradient id="flowBg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--sky-soft)"/><stop offset="1" stop-color="var(--card)"/>
+      </linearGradient>
+      <pattern id="flowGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+        <path d="M22 0H0V22" fill="none" stroke="var(--sky-text)" stroke-width=".5" opacity=".14"/>
+      </pattern>
+    </defs>
+    <rect width="${W}" height="${H}" rx="18" fill="url(#flowBg)"/>
+    <rect width="${W}" height="${H}" rx="18" fill="url(#flowGrid)"/>
+    ${lines.join('')}${arrows.join('')}${pills.join('')}${nodes.join('')}
+  </svg>`;
+}
+
+function geoMapSVG(stops, opts = {}) {
+  const W = 360, H = opts.h || 300, PAD = 42;
+  const valid = stops.filter(s => PLACES[s.id]);
+  if (!valid.length) return '';
+  const raw = valid.map(s => PLACES[s.id]);
   const proj = raw.map(p => merc(p.lat, p.lon));
   let minx = Math.min(...proj.map(p => p.x)), maxx = Math.max(...proj.map(p => p.x));
   let miny = Math.min(...proj.map(p => p.y)), maxy = Math.max(...proj.map(p => p.y));
@@ -1883,116 +2257,115 @@ function mapSVG(ids, opts = {}) {
   const ox = (W - (maxx - minx) * s) / 2, oy = (H - (maxy - miny) * s) / 2;
   const X = x => ox + (x - minx) * s;
   const Y = y => oy + (maxy - y) * s;
-  const pts = proj.map(p => ({ x: X(p.x), y: Y(p.y) }));
-  const lat0 = (Math.min(...raw.map(p => p.lat)) + Math.max(...raw.map(p => p.lat))) / 2;
+  const pts = proj.map(p => ({ x:X(p.x), y:Y(p.y) }));
+  const paths = [], arrows = [], nodes = [];
 
-  const path = [];
-  const labels = [];
-  valid.forEach((id, i) => {
+  valid.forEach((st, i) => {
     if (i === 0) return;
-    const a = raw[i - 1], b = raw[i], p1 = pts[i - 1], p2 = pts[i];
-    const air = AIRPORTS.has(valid[i - 1]) && AIRPORTS.has(id);
-    const km = hav(a, b);
-    const segPx = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-    if (air) {
-      const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
-      const cx = (p1.x + p2.x) / 2 - dy / len * len * 0.13;
-      const cy = (p1.y + p2.y) / 2 + dx / len * len * 0.13;
-      path.push(`<path class="air" d="M${p1.x.toFixed(1)},${p1.y.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}"/>`);
-      if (!opts.hideDist && segPx > 55) labels.push(`<text class="dist-label" x="${cx.toFixed(1)}" y="${(cy - 4).toFixed(1)}">✈ ${Math.round(km)} km</text>`);
-    } else {
-      path.push(`<line class="road" x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}"/>`);
-      if (!opts.hideDist && km >= 3 && segPx > 46) {
-        const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
-        labels.push(`<text class="dist-label" x="${mx.toFixed(1)}" y="${(my - 4).toFixed(1)}">${Math.round(km)} km</text>`);
-      }
-    }
+    const p1 = pts[i-1], p2 = pts[i];
+    const prev = valid[i-1];
+    const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+    const bend = Math.min(26, len * .16);
+    const c = { x:(p1.x+p2.x)/2 - dy/len*bend, y:(p1.y+p2.y)/2 + dx/len*bend };
+    const color = st.color || dayColor(st.day);
+    const d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} Q${c.x.toFixed(1)},${c.y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+    const air = (AIRPORTS.has(prev.id) && AIRPORTS.has(st.id)) || (st.leg && st.leg.air);
+    paths.push(`<path d="${d}" fill="none" stroke="var(--card)" stroke-width="6.5" opacity=".9"/>`);
+    paths.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" ${air ? 'stroke-dasharray="5 5"' : ''}/>`);
+    const ap = quadPoint(p1, c, p2, .62), at = quadTangent(p1, c, p2, .62);
+    arrows.push(arrowSVG(ap, at, color, 6.5));
   });
 
-  const labelOf = id => (opts.labels && opts.labels[id]) || SHORT_LABELS[id] || PLACES[id].name;
-  const seen = new Set(), stops = [];
-  valid.forEach((id, i) => {
-    if (!seen.has(id)) { seen.add(id); stops.push({ id, i, n: stops.length + 1 }); }
-  });
-
-  const dots = stops.map(st => {
-    const p = pts[st.i];
-    return `<circle class="stop-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="8.5"/>
-      <text class="stop-num" x="${p.x.toFixed(1)}" y="${(p.y + 3.2).toFixed(1)}">${st.n}</text>`;
-  }).join('');
-
-  const textLabels = stops.map(st => {
-    const p = pts[st.i];
-    const label = labelOf(st.id);
-    const anchor = p.x > W * 0.62 ? 'end' : 'start';
-    const approxW = label.length * 10.4;
+  const used = new Set();
+  valid.forEach((st, i) => {
+    const p = pts[i];
+    const key = st.id;
+    const dup = used.has(key);
+    used.add(key);
+    const label = (opts.labels && opts.labels[st.id]) || GEO_LABELS[st.id] || st.name;
+    const anchor = p.x > W * .62 ? 'end' : 'start';
+    const approxW = Array.from(label).length * 10;
     let tx = p.x + (anchor === 'end' ? -11 : 11);
-    // 避免长地名被 SVG 边缘裁掉
-    tx = anchor === 'end' ? Math.max(6 + approxW, tx) : Math.min(W - 6 - approxW, tx);
-    // 相邻地点的标签上下错开，避免横向重叠
-    const ty = p.y + (st.n % 2 ? 20 : -12);
-    return `<text class="stop-label" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}">${esc(label)}</text>`;
-  }).join('');
+    tx = anchor === 'end' ? Math.max(8 + approxW, tx) : Math.min(W - 8 - approxW, tx);
+    const ty = p.y + (i % 2 ? 19 : -11);
+    nodes.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="8.5" fill="${st.color}" stroke="var(--card)" stroke-width="2.6"/>`);
+    nodes.push(`<text x="${p.x.toFixed(1)}" y="${(p.y+3).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">${i+1}</text>`);
+    // 起终点同一个地方（酒店 / 香港）只保留一次地名，避免标签叠在一起
+    if (!dup) nodes.push(`<text class="geo-stop-label" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}">${esc(label)}</text>`);
+  });
 
-  const scaleKm = niceNum(2000 / s * (360 / W));
-  const scalePx = scaleKm * s * (W / 360);
-  const northX = W - 22, northY = 20;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="路线地图">
+  // 全图只保留地点名；区域英文标签容易和成田/东京标签压在一起
+  const regions = '';
+
+  const scaleKm = niceNum(1400 / s);
+  const scalePx = scaleKm * s;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="真实方位地图">
     <defs>
-      <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <pattern id="geoGrid" width="24" height="24" patternUnits="userSpaceOnUse">
         <path d="M24 0H0V24" fill="none" stroke="var(--sky-text)" stroke-width=".4" opacity=".18"/>
       </pattern>
     </defs>
-    <rect width="${W}" height="${H}" fill="url(#grid)" rx="12"/>
-    ${path.join('')}
-    ${labels.join('')}
-    ${dots}
-    ${textLabels}
-    <g transform="translate(${northX},${northY})">
-      <path d="M0,-11 L5,6 L0,3 L-5,6 Z" fill="var(--ink)"/>
-      <text class="north" x="0" y="19">N</text>
+    <rect width="${W}" height="${H}" fill="var(--sky-soft)" rx="12"/>
+    <rect width="${W}" height="${H}" fill="url(#geoGrid)" rx="12"/>
+    ${paths.join('')}${arrows.join('')}${regions}${nodes.join('')}
+    <g transform="translate(${W-20},18)">
+      <path d="M0,-10 L4.5,6 L0,3 L-4.5,6 Z" fill="var(--ink)"/>
+      <text class="north" x="0" y="18">N</text>
     </g>
-    <g transform="translate(18,${H - 18})">
+    <g transform="translate(18,${H-16})">
       <line class="scalebar" x1="0" y1="0" x2="${scalePx.toFixed(1)}" y2="0"/>
       <line class="scalebar" x1="0" y1="-4" x2="0" y2="4"/>
       <line class="scalebar" x1="${scalePx.toFixed(1)}" y1="-4" x2="${scalePx.toFixed(1)}" y2="4"/>
-      <text class="scale-txt" x="${(scalePx / 2).toFixed(1)}" y="-7" text-anchor="middle">${scaleKm >= 1 ? Math.round(scaleKm) : scaleKm.toFixed(1)} km</text>
+      <text class="scale-txt" x="${(scalePx/2).toFixed(1)}" y="-7" text-anchor="middle">${scaleKm >= 1 ? Math.round(scaleKm) : scaleKm.toFixed(1)} km</text>
     </g>
   </svg>`;
 }
 
-// 全程图用机场/城市级节点，避免东京圈多个点重叠；富士山支线见 D4/D5 地图
-const OVERVIEW = ['hkg','cts','otaru_korakuen','cts','hnd','nrt','hkg'];
-const OVERVIEW_LABEL = {hkg:'香港', cts:'新千岁', otaru_korakuen:'小樽', hnd:'东京', nrt:'成田'};
-// 地图上用地标短名，避免文字互相压住
-const SHORT_LABELS = {
-  hkg:'香港', cts:'新千岁', hnd:'羽田', nrt:'成田',
-  otaru_korakuen:'小樽酒店', otaru_canal:'小樽运河', sakaimachi:'堺町',
-  kitaichi_glass:'北一硝子', otaru_musicbox:'音乐盒堂',
-  haostay:'河口湖酒店', oishi_park:'大石公园', music_forest:'音乐之森', ropeway:'天上山缆车',
-  shinjuku_station:'新宿站', via_inn:'新宿酒店', meiji_jingu:'明治神宫',
-  shibuya_crossing:'涩谷', shinjuku_gyoen:'新宿御苑', sensoji:'浅草寺',
-  ueno_park:'上野公园', akihabara:'秋叶原', tsukiji:'筑地', ginza:'银座',
-  disneyland:'迪士尼乐园', disneysea:'迪士尼海洋', hotel_ginnan:'筑地酒店'
-};
-
 function renderMap(kind) {
   state.mapDay = kind;
   const isAll = kind === 'all';
-  const ids = isAll ? OVERVIEW : DAYS[kind].route;
-  $('#mapFrame').innerHTML = mapSVG(ids, { h: isAll ? 330 : 300, labels: isAll ? OVERVIEW_LABEL : null, hideDist: isAll });
-  $('#mapCapL').textContent = isAll ? '全程路线 · 富士山支线见 D4/D5' : `DAY ${kind + 1} · ${DAYS[kind].title}`;
-  $('#stopTitle').textContent = isAll ? '全程地点' : '本日地点';
-  $('#mapCapR').textContent = isAll ? '返程由成田起飞 · 地面 ' + Math.round(ANA.total_planned_km) + ' km' : '按到访顺序';
+  let spec = isAll ? OVERVIEW_SPEC : (DAYS[kind].route || []).map(id => ({ id, day:kind }));
+  if (!isAll && kind === 0 && !spec.some(s => s.id === 'hkg')) spec = [{ id:'hkg', day:0 }, ...spec];
+  if (!isAll && kind === DAYS.length - 1 && !spec.some(s => s.id === 'hkg')) spec = [...spec, { id:'hkg', day:kind }];
+  const stops = buildStops(spec, isAll);
+  if (isAll) {
+    // 全程序号跨天连续；geo 小图只保留城市级节点，避免东京圈标签重叠
+    const geoStops = buildStops(GEO_OVERVIEW_SPEC, true);
+    geoStops.forEach((s, i) => { if (i < geoStops.length - 1) s.leg = legMeta(s, geoStops[i+1]); });
+    $('#mapFrame').innerHTML = geoMapSVG(geoStops, { h:330, full:true });
+  } else {
+    $('#mapFrame').innerHTML = geoMapSVG(stops, { h:290, full:false });
+  }
+  $('#flowFrame').innerHTML = flowSVG(stops, { row:isAll ? 74 : 86, full:isAll });
+  $('#flowKicker').textContent = isAll ? 'TRIP FLOW' : `DAY ${String(kind+1).padStart(2,'0')} FLOW`;
+  $('#flowTitle').textContent = isAll ? '全程动线' : `D${kind + 1} 单日动线`;
+  $('#flowSub').textContent = isAll
+    ? '颜色 = 日期 · 箭头 = 前进方向 · 数字 = 到访顺序'
+    : `${DAYS[kind].title} · 箭头 = 前进方向`;
+  $('#flowBadge').textContent = isAll ? `${DAYS.length} 天 · ${stops.length} 站` : `${stops.length} 站`;
+  if (isAll) {
+    const usedDays = [...new Set(stops.map(s => s.day))];
+    $('#flowLegend').innerHTML = usedDays.map(d =>
+      `<span class="lg-day"><i class="lg-dot" style="background:${dayColor(d)}"></i>D${d+1} ${sl(DAYS[d].date)}</span>`
+    ).join('');
+  } else {
+    const modes = [...new Set(stops.filter(s => s.leg).map(s => s.leg.mode))];
+    $('#flowLegend').innerHTML = modes.map(m => `<span>${MODE_META[m].icon} ${MODE_META[m].label}</span>`).join('')
+      + '<span>箭头 = 前进方向</span>';
+  }
 
-  const seen = new Set(), rows = [];
-  ids.forEach(id => {
-    if (seen.has(id) || !PLACES[id]) return;
-    seen.add(id);
-    const p = PLACES[id];
-    rows.push(`<div class="stop-row"><span class="n">${rows.length + 1}</span><span>${esc(p.name)}</span><span class="co">${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</span></div>`);
-  });
-  $('#stopList').innerHTML = rows.join('');
+  $('#stopTitle').textContent = isAll ? '全程停靠点' : '本日停靠点';
+  $('#stopList').innerHTML = stops.map((s, i) => {
+    const p = PLACES[s.id];
+    const dayTag = isAll ? `<small>D${s.day + 1}</small>` : '';
+    const sub = [s.time, s.activity].filter(Boolean).join(' · ');
+    const link = p ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}` : '';
+    return `<div class="stop-row">
+      <span class="n" style="background:${s.color}22;color:${s.color}">${i + 1}</span>
+      <div class="stop-main"><b>${dayTag}${esc(s.name)}</b><span>${esc(sub)}</span></div>
+      ${link ? `<a class="go" href="${link}" target="_blank" rel="noopener">📍</a>` : ''}
+    </div>`;
+  }).join('');
 
   $('#mapDays').innerHTML = [`<button class="chip ${isAll ? 'active' : ''}" data-map="all">全程</button>`]
     .concat(DAYS.map((d, i) => `<button class="chip ${kind === i ? 'active' : ''}" data-map="${i}">D${i + 1}<small>${sl(d.date)}</small></button>`)).join('');
