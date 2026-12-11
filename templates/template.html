@@ -269,6 +269,29 @@ body:not([data-tab="days"]) #hero{display:none}
 .seg::-webkit-scrollbar{display:none}
 /* 地图：真实经纬度是唯一的路线视图，可缩放、可拖动 */
 .map-card{padding:14px}
+/* v0.14 winter-light：路线页压缩标题与卡片，把首屏留给地图 */
+#tab-route .section-hero{
+  margin:6px 0 6px;padding:8px 14px;min-height:48px;align-items:center;
+  background:var(--card);color:var(--ink);border:1px solid var(--line);
+  box-shadow:none;border-radius:16px;
+}
+#tab-route .section-hero .kicker{display:none}
+#tab-route .section-hero h2{font-size:20px;margin:2px 0 0;letter-spacing:-.02em}
+#tab-route .section-hero .sticker{
+  transform:none;color:var(--cobalt-text);border-color:var(--cobalt-text);
+  font-size:8px;padding:3px 7px;
+}
+#tab-route .segmented{margin:0 0 4px;padding:3px;border-radius:14px;box-shadow:none}
+#tab-route .segmented button{min-height:36px;font-size:11.5px}
+#tab-route .map-card{padding:10px 10px 8px;margin:8px 0 10px;border-radius:18px;box-shadow:0 4px 18px rgba(52,67,77,.07)}
+#tab-route .seg{padding-bottom:6px}
+#tab-route .seg .chip{min-height:40px;display:inline-flex;align-items:center;padding:6px 12px}
+#tab-route .map-head{margin:2px 0 6px}
+#tab-route .map-kicker{display:none}
+#tab-route .map-head b{font-size:17px;margin:2px 0}
+#tab-route .map-head div>span:last-child{font-size:10px;line-height:1.35}
+#tab-route .map-zoom{margin:4px -4px 0;border-radius:14px}
+body[data-tab="route"] .ai-fab{display:none}
 .map-head{display:flex;align-items:flex-start;gap:10px;margin:2px 0 8px}
 .map-head>div{flex:1;min-width:0}
 .map-kicker{display:block;font-size:8.5px;letter-spacing:.16em;font-weight:800;color:var(--muted);text-transform:uppercase}
@@ -321,6 +344,7 @@ body:not([data-tab="days"]) #hero{display:none}
 .map-legend{gap:9px 13px;margin-top:10px}
 .map-legend .lg-day{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--muted)}
 .map-legend .lg-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.map-legend .lg-note{flex-basis:100%;font-size:9.5px;color:var(--muted);font-weight:600;opacity:.9}
 .stop-list{margin-top:4px}
 .stop-row{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
 .stop-row:last-child{border-bottom:0}
@@ -1707,18 +1731,25 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </style>
 <style>
 /* 真实底图（在线）＋ 离线示意图兜底 */
-.leaflet-map{position:absolute;inset:0;width:100%;height:100%;background:#e7eee9;z-index:1}
-.map-viewport.has-tiles{touch-action:auto;cursor:default;background:#e7eee9}
+.leaflet-map{position:absolute;inset:0;width:100%;height:100%;background:#F5F3ED;z-index:1}
+/* 栅格瓦片只做整体低饱和 / 暖白处理；路线、编号、地名在独立图层，不受影响 */
+.leaflet-map .leaflet-tile-pane{filter:saturate(.45) brightness(1.1) contrast(.88) sepia(.05)}
+.map-viewport.has-tiles{touch-action:auto;cursor:default;background:#F5F3ED}
 .map-viewport.has-tiles .map-canvas{display:none}
 .map-canvas[hidden]{display:none!important}
 .map-tools{z-index:3}
 .map-hint{z-index:3;max-width:calc(100% - 76px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .map-mode{
   position:absolute;left:10px;top:10px;z-index:4;border:1px solid var(--line);
+  display:inline-flex;align-items:center;gap:5px;
   background:rgba(255,255,255,.94);color:var(--ink);border-radius:999px;
-  padding:5px 10px;font-size:10px;font-weight:800;font-family:inherit;
+  padding:6px 10px;font-size:10px;font-weight:800;font-family:inherit;
   box-shadow:0 2px 8px rgba(24,34,58,.12);cursor:pointer;backdrop-filter:blur(6px);
 }
+.map-mode .dot{width:6px;height:6px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+.map-mode .dot.ok{background:#37846C;box-shadow:0 0 0 3px rgba(55,132,108,.14)}
+.map-mode .dot.bad{background:#C45A45;box-shadow:0 0 0 3px rgba(196,90,69,.14)}
+.map-mode .dot.off{background:#969DA6}
 .map-loading{
   position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;
   background:rgba(231,238,233,.86);color:var(--muted);font-size:11px;font-weight:700;
@@ -1728,11 +1759,19 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .lp-pin-wrap{background:none;border:0}
 .lp-cluster-wrap{background:none;border:0}
 .lp-cluster{
-  width:36px;height:36px;border-radius:50%;background:#3B6FD4;color:#fff;
-  border:3px solid rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(24,34,58,.3);
-  display:grid;place-items:center;font-size:12px;font-weight:850;font-family:var(--font-body);
+  position:relative;display:inline-flex;align-items:center;gap:6px;height:34px;
+  padding:0 7px 0 12px;border-radius:999px;background:rgba(255,255,255,.97);
+  color:#3F3A6B;border:2px solid #6355C7;box-shadow:0 3px 12px rgba(63,58,107,.22);
+  font-size:11px;font-weight:850;font-family:var(--font-body);white-space:nowrap;
+  transform:translate(-50%,-50%);
 }
-.leaflet-cluster-spider-leg{stroke:#3B6FD4!important;stroke-opacity:.55!important}
+.lp-cluster::after{content:'';position:absolute;inset:-6px;border-radius:999px}
+.lp-cluster b{font-weight:850}
+.lp-cluster i{
+  font-style:normal;min-width:24px;height:22px;padding:0 4px;border-radius:999px;background:#6355C7;color:#fff;
+  display:grid;place-items:center;font-size:10px;font-weight:850;box-sizing:border-box;
+}
+.leaflet-cluster-spider-leg{stroke:#6355C7!important;stroke-opacity:.55!important}
 .lp-pin{
   width:26px;height:26px;border-radius:50%;background:var(--c,#3B6FD4);border:2.5px solid #fff;
   box-shadow:0 2px 7px rgba(0,0,0,.32);display:grid;place-items:center;
@@ -3024,9 +3063,11 @@ function pillWidth(s) {
 let MAP_ZOOM = { s: 1, x: 0, y: 0 };
 
 /* ---------------- 真实底图：Leaflet + 国土地理院 / OSM 瓦片 ---------------- */
+const ROUTE_COLOR = '#6355C7', ROUTE_CASING = '#FFFFFF';
 let MAP_MODE = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'fallback' : 'tiles'; // tiles = 在线真实底图；fallback = 内置 SVG 示意图
+let MAP_FALLBACK_REASON = MAP_MODE === 'fallback' ? 'offline-init' : ''; // offline-init / offline / tile-error / manual
 let LMAP = null, LGROUP = null, LCLUSTER = null, LMAP_STOPS = [], LMAP_FULL = false;
-let TILE_OK = 0, TILE_ERRORS = 0;
+let TILE_OK = 0, TILE_ERRORS = 0, TILE_HOST_OK = { gsi:0, osm:0 }, MAP_LAST_OK = 0;
 
 function mapHasLeaflet() {
   return !!(window.L && document.getElementById('leafletMap'));
@@ -3050,54 +3091,165 @@ function ensureLeafletMap() {
     pane.style.zIndex = 250;
     pane.style.pointerEvents = 'none';
   }
-  // 日本境内：低倍用标准地图看地形，高倍用淡色地图让路线更清楚；其他地区用 OSM 兜底
+  // 日本境内统一用国土地理院淡色地图，再叠加低饱和 CSS 滤镜形成冬日浅色；其他地区用 OSM 兜底。
   const gsiAttr = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>';
-  const gsiStd = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', {
-    minZoom:3, maxZoom:7, maxNativeZoom:7, bounds:[[24,122],[46.6,146.5]], pane:'gsi', attribution:gsiAttr
-  });
   const gsiPale = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
-    minZoom:7, maxZoom:18, maxNativeZoom:18, bounds:[[24,122],[46.6,146.5]], pane:'gsi', attribution:gsiAttr
+    minZoom:5, maxZoom:18, maxNativeZoom:18, bounds:[[24,122],[46.6,146.5]], pane:'gsi', attribution:gsiAttr
   });
-  const tileOk = () => {
-    TILE_OK++; TILE_ERRORS = 0;
+  const tileOk = key => () => {
+    TILE_OK++; TILE_ERRORS = 0; TILE_HOST_OK[key]++;
+    MAP_LAST_OK = Date.now();
     const l = document.getElementById('mapLoading');
     if (l) l.classList.add('done');
+    updateMapStatusUI();
   };
   const tileErr = () => {
     TILE_ERRORS++;
-    if (TILE_ERRORS >= 12) mapTilesFailed('地图底图加载失败');
+    // 连续失败才回退；OSM 兜底成功会清零，避免日本瓦片个别失败就整图降级。
+    if (TILE_ERRORS >= 12) mapTilesFailed('底图加载失败');
   };
-  [osm, gsiStd, gsiPale].forEach(layer => {
-    layer.on('tileload', tileOk);
+  [[osm,'osm'],[gsiPale,'gsi']].forEach(([layer,key]) => {
+    layer.on('tileload', tileOk(key));
     layer.on('tileerror', tileErr);
     layer.addTo(LMAP);
   });
   LGROUP = L.layerGroup().addTo(LMAP);
   LCLUSTER = L.markerClusterGroup({
     showCoverageOnHover:false, zoomToBoundsOnClick:true, spiderfyOnMaxZoom:true,
-    maxClusterRadius:44, disableClusteringAtZoom:16, removeOutsideVisibleBounds:true,
+    // 全国/区域视图的聚合胶囊比默认圆点宽，半径太小时东京与河口湖会各成一个胶囊互相遮挡。
+    maxClusterRadius: zoom => (zoom < 7 ? 90 : 44), disableClusteringAtZoom:16, removeOutsideVisibleBounds:true,
     spiderfyDistanceMultiplier:1.5, animate:true,
     iconCreateFunction: cluster => L.divIcon({
-      className:'lp-cluster-wrap', iconSize:[36, 36], iconAnchor:[18, 18],
-      html:`<div class="lp-cluster">${cluster.getChildCount()}</div>`
+      className:'lp-cluster-wrap', iconSize:[1, 1], iconAnchor:[0, 0],
+      html:`<span class="lp-cluster"><b>${esc(clusterName(cluster))}</b><i>×${cluster.getChildCount()}</i></span>`
     })
   }).addTo(LMAP);
+  LMAP.on('zoomend moveend', () => { setTimeout(resolveMapCollisions, 90); });
   return LMAP;
 }
+function activeProvider() {
+  if (MAP_MODE !== 'tiles') return '';
+  if (TILE_HOST_OK.gsi > 0) return '国土地理院';
+  if (TILE_HOST_OK.osm > 0) return 'OpenStreetMap';
+  return '加载中';
+}
+const CLUSTER_ANCHORS = [
+  { name:'小樽', lat:43.19, lng:140.99 },
+  { name:'新千岁', lat:42.78, lng:141.69 },
+  { name:'札幌', lat:43.06, lng:141.35 },
+  { name:'东京', lat:35.68, lng:139.69 },
+  { name:'河口湖', lat:35.51, lng:138.76 }
+];
+function clusterArea(marker) {
+  const ll = marker && marker.getLatLng ? marker.getLatLng() : null;
+  if (!ll) return '';
+  let best = '', bestD = Infinity;
+  CLUSTER_ANCHORS.forEach(a => {
+    const dx = (ll.lng - a.lng) * Math.cos(ll.lat * Math.PI / 180);
+    const dy = ll.lat - a.lat, d = dx * dx + dy * dy;
+    if (d < bestD) { bestD = d; best = a.name; }
+  });
+  return best;
+}
+function clusterName(cluster) {
+  const markers = cluster.getAllChildMarkers ? cluster.getAllChildMarkers() : [];
+  const names = markers.map(m => m._stopName).filter(Boolean);
+  if (!LMAP_FULL && names.length) {
+    let prefix = names[0];
+    names.slice(1).forEach(n => { while (prefix && !n.startsWith(prefix)) prefix = prefix.slice(0, -1); });
+    if (Array.from(prefix).length >= 2) return prefix;
+  }
+  // 跨城市聚合时列出区域名（最多两个），避免出现只有数字、不知道在哪的胶囊。
+  const areaMeta = new Map();
+  markers.forEach(m => {
+    const a = clusterArea(m);
+    if (!a) return;
+    const order = Number.isFinite(m._stopOrder) ? m._stopOrder : 999;
+    const rec = areaMeta.get(a) || { count:0, order };
+    rec.count++;
+    rec.order = Math.min(rec.order, order);
+    areaMeta.set(a, rec);
+  });
+  const areas = [...areaMeta.entries()]
+    .sort((a, b) => b[1].count - a[1].count || a[1].order - b[1].order)
+    .map(x => x[0]);
+  if (areas.length === 1) return areas[0];
+  if (areas.length === 2) return areas.join('·');
+  if (areas.length > 2) return areas.slice(0, 2).join('·') + ' 等';
+  return names[0] || '地点';
+}
+function mapStatusText() {
+  if (MAP_MODE === 'tiles') return { label:'在线底图', dot:'ok', title:'点击切换到离线示意图' };
+  if (MAP_FALLBACK_REASON === 'tile-error') return { label:'底图加载失败 · 重试', dot:'bad', title:'点击重试在线底图' };
+  if (MAP_FALLBACK_REASON === 'offline' || MAP_FALLBACK_REASON === 'offline-init') return { label:'离线 · 无网络', dot:'off', title:'网络恢复后会自动重试' };
+  return { label:'离线示意图', dot:'off', title:'点击恢复在线底图' };
+}
+function updateMapStatusUI() {
+  const btn = document.getElementById('mapModeBtn');
+  if (!btn) return;
+  btn.hidden = !mapHasLeaflet();
+  const s = mapStatusText();
+  btn.innerHTML = `<i class="dot ${s.dot}"></i>${s.label}`;
+  btn.title = s.title;
+  btn.setAttribute('aria-pressed', MAP_MODE === 'tiles' ? 'false' : 'true');
+  const hint = document.getElementById('mapHint');
+  if (hint) {
+    hint.textContent = MAP_MODE === 'tiles'
+      ? `拖动 / 双指缩放 · ${activeProvider() || '底图加载中'} · 聚合点可点开`
+      : '拖动 / 双指缩放 · 离线示意图';
+  }
+}
+function resolveMapCollisions() {
+  if (!LMAP || MAP_MODE !== 'tiles') return;
+  const vp = mapViewport();
+  if (!vp) return;
+  const rect = el => { const r = el.getBoundingClientRect(); return { l:r.left, t:r.top, r:r.right, b:r.bottom }; };
+  const hit = (a,b) => !(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t);
+  const clusters = [...vp.querySelectorAll('.lp-cluster')].map(rect);
+  const pins = [...vp.querySelectorAll('.lp-pin')].map(rect);
+  const labels = [...vp.querySelectorAll('.lp-label')].map(rect);
+  const labelsEl = [...vp.querySelectorAll('.lp-label')];
+  // 地名标签压住聚合点时隐藏；聚合点本身已带城市名，不会丢失信息。
+  labelsEl.forEach((el,i) => { el.style.display = clusters.some(c => hit(labels[i], c)) ? 'none' : ''; });
+  const blockers = [...clusters, ...pins, ...labels];
+  [...vp.querySelectorAll('.lp-pill-wrap')].forEach(el => {
+    const b = rect(el);
+    el.style.display = blockers.some(x => hit(b, x)) ? 'none' : '';
+  });
+}
+window.__atlasDebug = () => ({
+  mode: MAP_MODE, provider: activeProvider(), fallbackReason: MAP_FALLBACK_REASON,
+  tileOk: TILE_OK, tileErrors: TILE_ERRORS,
+  lastSuccessfulLoad: MAP_LAST_OK ? new Date(MAP_LAST_OK).toISOString() : null
+});
 function mapTilesFailed(msg) {
   if (MAP_MODE !== 'tiles') return;
   MAP_MODE = 'fallback';
+  MAP_FALLBACK_REASON = 'tile-error';
   if (window.toast) toast(msg + '，已切换离线示意图');
   renderMap(state.mapDay);
 }
-function setMapMode(mode) {
-  MAP_MODE = mode === 'fallback' ? 'fallback' : 'tiles';
+function setMapMode(mode, reason) {
+  if (mode === 'fallback') {
+    MAP_MODE = 'fallback';
+    MAP_FALLBACK_REASON = reason || 'manual';
+  } else {
+    MAP_MODE = 'tiles';
+    MAP_FALLBACK_REASON = '';
+    TILE_ERRORS = 0;
+  }
   renderMap(state.mapDay);
 }
 window.addEventListener('offline', () => {
   if (MAP_MODE === 'tiles' && typeof state !== 'undefined' && state.mapDay != null) {
     MAP_MODE = 'fallback';
+    MAP_FALLBACK_REASON = 'offline';
     renderMap(state.mapDay);
+  }
+});
+window.addEventListener('online', () => {
+  if (MAP_MODE === 'fallback' && (MAP_FALLBACK_REASON === 'offline' || MAP_FALLBACK_REASON === 'offline-init')) {
+    setMapMode('tiles');
   }
 });
 function mapStopPoints(stops, full) {
@@ -3157,7 +3309,7 @@ function leafletFitMap(map, stops, full) {
   const run = () => {
     if (pts.length === 1) map.setView(pts[0], full ? 5 : 14, { animate:false });
     else map.fitBounds(L.latLngBounds(pts), {
-      paddingTopLeft: full ? [18, 12] : [34, 28],
+      paddingTopLeft: full ? [18, 12] : [36, 44],
       paddingBottomRight: full ? [44, 48] : [64, 56],
       maxZoom: full ? 7 : 14, animate:false
     });
@@ -3196,7 +3348,7 @@ function renderLeafletMap(stops, full) {
   if (canvas) canvas.hidden = true;
   if (lm) lm.hidden = false;
   if (vp) vp.classList.add('has-tiles');
-  if (modeBtn) { modeBtn.hidden = false; modeBtn.textContent = '离线示意图'; }
+  updateMapStatusUI();
   const loading = document.getElementById('mapLoading');
   if (loading) {
     loading.hidden = false;
@@ -3205,6 +3357,22 @@ function renderLeafletMap(stops, full) {
   LGROUP.clearLayers();
   if (LCLUSTER) LCLUSTER.clearLayers();
 
+  // 距离胶囊默认只显示“航班 + 当天最长一段地面”，其余靠点击停靠点查看，避免与聚合点抢空间。
+  const legCandidates = [];
+  stops.slice(0, -1).forEach((st, i) => {
+    const leg = st.leg || {};
+    if (mapLegText(leg)) legCandidates.push({ i, air:!!leg.air, km:+leg.km || 0 });
+  });
+  const pillLegs = new Set();
+  if (full) {
+    legCandidates.filter(x => x.air).forEach(x => pillLegs.add(x.i));
+  } else {
+    const air = legCandidates.filter(x => x.air).sort((a,b) => b.km - a.km)[0];
+    const ground = legCandidates.filter(x => !x.air).sort((a,b) => b.km - a.km)[0];
+    if (air) pillLegs.add(air.i);
+    if (ground) pillLegs.add(ground.i);
+  }
+
   const geom = mapLegGeom(stops, full);
   // 先画线段和方向，再把编号点压在最上面
   for (let i = 0; i < stops.length - 1; i++) {
@@ -3212,20 +3380,19 @@ function renderLeafletMap(stops, full) {
     if (!a || !b) continue;
     if (Math.abs(a[0] - b[0]) < 1e-7 && Math.abs(a[1] - b[1]) < 1e-7) continue;
     const st = stops[i], leg = st.leg || {};
-    const color = st.color || dayColor(st.day);
     const isAir = !!leg.air;
-    // 白色描边压在彩色线下面，底图再花也能看清路线
+    // 富士紫路线 + 白色外描边；航空段仍用虚线，不宣称真实航迹
     L.polyline([a, b], {
-      color:'#fff', weight:isAir ? 6 : 8, opacity:.82,
+      color:ROUTE_CASING, weight:isAir ? 7 : 9, opacity:.9,
       lineCap:'round', lineJoin:'round'
     }).addTo(LGROUP);
     L.polyline([a, b], {
-      color, weight:isAir ? 3 : 4.5, opacity:1,
+      color:ROUTE_COLOR, weight:isAir ? 3.5 : 5, opacity:isAir ? .82 : 1,
       dashArray:isAir ? '7 7' : null, lineCap:'round', lineJoin:'round'
     }).addTo(LGROUP);
 
     const txt = mapLegText(leg);
-    if (txt && (!full || isAir)) {
+    if (txt && pillLegs.has(i)) {
       const mid = L.latLng((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
       L.marker(mid, {
         interactive:false, zIndexOffset:-200,
@@ -3244,7 +3411,7 @@ function renderLeafletMap(stops, full) {
       interactive:false, zIndexOffset:-100,
       icon:L.divIcon({
         className:'lp-arrow-wrap', iconSize:[9, 9], iconAnchor:[4.5, 4.5],
-        html:`<div class="lp-arrow" style="--c:${color};transform:rotate(${deg.toFixed(1)}deg)"></div>`
+        html:`<div class="lp-arrow" style="--c:${ROUTE_COLOR};transform:rotate(${deg.toFixed(1)}deg)"></div>`
       })
     }).addTo(LGROUP);
   }
@@ -3264,15 +3431,20 @@ function renderLeafletMap(stops, full) {
         html:`<div class="lp-pin" style="--c:${st.color}">${p.num}</div>`
       })
     });
+    mk._stopName = st.name;
+    mk._placeId = st.id;
+    mk._stopOrder = p.i;
     if (LCLUSTER) mk.addTo(LCLUSTER); else mk.addTo(LGROUP);
     mk.bindPopup(pop, { maxWidth:240, closeButton:true });
     mk.bindTooltip(st.name, {
-      permanent:true, direction:'auto', offset:[0, 0], opacity:1,
+      permanent:true, direction:'top', offset:[0, -9], opacity:1,
       className:'lp-label', interactive:false
     });
   });
 
   leafletFitMap(map, stops, full);
+  setTimeout(resolveMapCollisions, 260);
+  setTimeout(resolveMapCollisions, 800);
   return true;
 }
 
@@ -3644,7 +3816,9 @@ function renderMap(kind) {
   const stops = buildStops(spec, isAll);
   LMAP_STOPS = stops;
   LMAP_FULL = isAll;
-  const h = isAll ? 430 : 340;
+  // 用可视高度分配地图面积：手机首屏尽量都是地图，同时给底部导航留出空间。
+  const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 844;
+  const h = Math.round(Math.min(isAll ? 580 : 540, Math.max(isAll ? 430 : 380, vh * (isAll ? .62 : .58))));
   const vp = $('#mapViewport');
   if (vp) vp.style.height = h + 'px';
   const canvas = $('#mapCanvas');
@@ -3653,18 +3827,12 @@ function renderMap(kind) {
   if (modeBtn && !modeBtn.dataset.ready) {
     modeBtn.dataset.ready = '1';
     modeBtn.addEventListener('click', () => {
-      setMapMode(MAP_MODE === 'tiles' ? 'fallback' : 'tiles');
+      setMapMode(MAP_MODE === 'tiles' ? 'fallback' : 'tiles', MAP_MODE === 'tiles' ? 'manual' : '');
     });
   }
-  if (modeBtn) {
-    modeBtn.hidden = !mapHasLeaflet();
-    modeBtn.textContent = MAP_MODE === 'tiles' ? '离线示意图' : '在线地图';
-  }
-  const hint = $('#mapHint');
-  if (hint) hint.textContent = MAP_MODE === 'tiles' ? '拖动 / 双指缩放 · 聚合点可点开' : '＋ 放大 · 拖动 / 双指缩放';
   if (MAP_MODE === 'tiles' && mapHasLeaflet()) {
     const ok = renderLeafletMap(stops, isAll);
-    if (!ok) MAP_MODE = 'fallback';
+    if (!ok) { MAP_MODE = 'fallback'; MAP_FALLBACK_REASON = 'no-leaflet'; }
   }
   if (MAP_MODE === 'tiles' && mapHasLeaflet()) {
     // Leaflet 自己处理拖动和双指缩放
@@ -3673,8 +3841,8 @@ function renderMap(kind) {
     if (canvas) { canvas.hidden = false; canvas.innerHTML = geoMapSVG(stops, { h, full:isAll }); }
     if (vp) vp.classList.remove('has-tiles');
     const loading = $('#mapLoading'); if (loading) loading.hidden = true;
-    if (modeBtn && mapHasLeaflet()) modeBtn.textContent = '在线地图';
   }
+  updateMapStatusUI();
   bindMapZoom();
   resetMapZoom();
 
@@ -3696,18 +3864,20 @@ function renderMap(kind) {
   $('#mapKicker').textContent = isAll ? 'JAPAN ROUTE' : `DAY ${String(kind+1).padStart(2,'0')} GEO`;
   $('#mapTitle').textContent = isAll ? '日本境内路线' : `D${kind + 1} 地理路线`;
   $('#mapSub').textContent = MAP_MODE === 'tiles'
-    ? (isAll ? '仅日本境内 · 颜色 = 日期 · 聚合点可点开' : `${mapDayTitle(DAYS[kind].title)} · 日本境内 · 真实底图`)
+    ? (isAll ? '仅日本境内 · 富士紫 = 路线 · 数字 = 到访顺序' : `${mapDayTitle(DAYS[kind].title)} · 日本境内`)
     : (isAll ? '仅日本境内 · 离线示意图 · 单日看市内细节' : `${mapDayTitle(DAYS[kind].title)} · 日本境内 · 离线示意图`);
   $('#mapBadge').textContent = `${stops.length} 站`;
+  const sourceNote = MAP_MODE === 'tiles'
+    ? `<span class="lg-note">底图：${activeProvider() || '加载中'} · 连线为行程示意</span>`
+    : `<span class="lg-note">离线示意图 · ＋ 放大后可拖动</span>`;
   if (isAll) {
     const usedDays = [...new Set(stops.map(s => s.day))];
     $('#mapLegend').innerHTML = usedDays.map(d =>
       `<span class="lg-day"><i class="lg-dot" style="background:${dayColor(d)}"></i>D${d+1} ${sl(DAYS[d].date)}</span>`
-    ).join('');
+    ).join('') + sourceNote;
   } else {
     const modes = [...new Set(stops.filter(s => s.leg).map(s => s.leg.mode))];
-    $('#mapLegend').innerHTML = modes.map(m => `<span>${MODE_META[m].icon} ${MODE_META[m].label}</span>`).join('')
-      + (MAP_MODE === 'tiles' ? '' : '<span>＋ 放大后可拖动 / 双指缩放</span>');
+    $('#mapLegend').innerHTML = modes.map(m => `<span>${MODE_META[m].icon} ${MODE_META[m].label}</span>`).join('') + sourceNote;
   }
 
   $('#stopTitle').textContent = isAll ? '日本境内停靠点' : '本日停靠点';
