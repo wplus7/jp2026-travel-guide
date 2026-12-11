@@ -4144,12 +4144,28 @@ function applyPatchToDays(days, patch) {
   for (const op of ops) {
     if (!op || typeof op !== 'object') { errors.push('操作不是对象'); continue; }
     const kind = String(op.op || '');
+    const unlock = op.unlock === true;
     if (kind === 'update_booking_status') {
       if (!(ITIN.bookings || []).some(b => b.booking_id === String(op.booking_id || op.id))) {
         errors.push(`找不到订单 ${op.booking_id || op.id || '（空）'}`);
       } else if (!BOOKING_STATUSES.has(String(op.status || ''))) {
         errors.push(`订单状态不支持：${op.status || '（空）'}`);
       }
+      continue;
+    }
+    if (kind === 'update_booking') {
+      const id = String(op.booking_id || op.id || '');
+      const b = effectiveBookings().find(x => x.booking_id === id);
+      if (!b) { errors.push(`找不到订单 ${id || '（空）'}`); continue; }
+      if (b.locked && !unlock) { errors.push(`「${b.title}」是锁定订单，需要房主解锁后才能改`); continue; }
+      const start = op.start != null ? normTime(op.start) : '';
+      const end = op.end != null ? normTime(op.end) : '';
+      if (op.start != null && !start) { errors.push(`订单开始时间格式不对：${op.start}`); continue; }
+      if (op.end != null && !end) { errors.push(`订单结束时间格式不对：${op.end}`); continue; }
+      if (op.status != null && !BOOKING_STATUSES.has(String(op.status))) {
+        errors.push(`订单状态不支持：${op.status}`); continue;
+      }
+      if (!start && !end && op.status == null) { errors.push('订单修改没有提供任何变化'); continue; }
       continue;
     }
     const date = opDate(op);
@@ -4160,7 +4176,7 @@ function applyPatchToDays(days, patch) {
       const found = findItemLocation(working, stableId(op.activity_id || op.id));
       if (!found) { errors.push(`找不到行程项 ${op.activity_id || op.id}`); continue; }
       if (fromDate && found.day.date !== fromDate) { errors.push(`行程项不在 ${fromDate}`); continue; }
-      if (found.item.locked) { errors.push(`「${found.item.title}」是锁定安排，不能移动`); continue; }
+      if (found.item.locked && !unlock) { errors.push(`「${found.item.title}」是锁定安排，不能移动`); continue; }
       if (isItemDone(found.day.date, found.item.id)) { errors.push(`「${found.item.title}」已完成，先取消打卡再移动`); continue; }
       const target = working.find(d => d.date === toDate);
       found.day.items.splice(found.idx, 1);
@@ -4197,7 +4213,7 @@ function applyPatchToDays(days, patch) {
       cur.status = status;
       continue;
     }
-    if (cur.locked) { errors.push(`「${cur.title}」是锁定安排，不能修改`); continue; }
+    if (cur.locked && !unlock) { errors.push(`「${cur.title}」是锁定安排，不能修改（房主可用事实纠错解锁）`); continue; }
     if (isItemDone(date, cur.id) && kind !== 'set_activity_status') {
       errors.push(`「${cur.title}」已完成，先取消打卡再修改`); continue;
     }
@@ -4263,14 +4279,29 @@ function effectiveBookings() {
   const out = JSON.parse(JSON.stringify(ITIN.bookings || []));
   for (const p of activePatches()) {
     for (const op of p.ops || []) {
-      if (op.op !== 'update_booking_status') continue;
+      if (op.op !== 'update_booking_status' && op.op !== 'update_booking') continue;
       const b = out.find(x => x.booking_id === String(op.booking_id || op.id));
       if (!b) continue;
-      b.status = String(op.status || b.status);
-      b.statusSource = ['reported','verified','user','official'].includes(op.source) ? op.source : (op.source || 'user');
-      b.statusNote = String(op.note || '').slice(0, 200);
-      b.statusUpdatedAt = Number(op.observed_at) || Date.now();
+      if (op.op === 'update_booking') {
+        if (op.start != null && normTime(op.start)) b.start = normTime(op.start);
+        if (op.end != null && normTime(op.end)) b.end = normTime(op.end);
+      }
+      if (op.status != null) {
+        b.status = String(op.status || b.status);
+        b.statusSource = ['reported','verified','user','official'].includes(op.source) ? op.source : (op.source || 'user');
+        b.statusNote = String(op.note || '').slice(0, 200);
+        b.statusUpdatedAt = Number(op.observed_at) || Date.now();
+      } else if (op.note) {
+        b.statusNote = String(op.note).slice(0, 200);
+      }
     }
+  }
+  /* 订单锁定同样允许房主覆盖：事实纠错后把 booking_id 记为 open。 */
+  const lockMap = (LOCKS && LOCKS.map) || {};
+  for (const b of out) {
+    const v = lockMap[b.booking_id];
+    if (v === 'open') delete b.locked;
+    else if (v === 'locked') b.locked = true;
   }
   return out;
 }
@@ -4334,6 +4365,8 @@ function validatePatch(raw) {
   const r = applyPatchToDays(DAYS, {ops: cleanOps});
   errors.push(...r.errors);
   warnings.push(...r.warnings);
+  const unlockN = cleanOps.filter(o => o && o.unlock === true).length;
+  if (unlockN) warnings.push(`这个方案会同时解锁 ${unlockN} 项锁定安排（仅房主可应用）`);
   const inferred = patchScopeFromOps(cleanOps);
   const target = Object.assign({}, inferred.target, raw.target && typeof raw.target === 'object' ? raw.target : {});
   if (target.activity_id) target.activity_id = stableId(target.activity_id);
@@ -4384,9 +4417,17 @@ function diffPatch(patch) {
     for (const [id, a] of ai) if (!bi.has(id)) rows.push({type:'add', date:a.date, text:`${a.item.time} ${a.item.title}`});
     rows.sort((x, y) => String(x.date).localeCompare(String(y.date)) || String(x.text).localeCompare(String(y.text)));
     for (const op of (patch.ops || [])) {
-      if (op.op !== 'update_booking_status') continue;
       const b = (ITIN.bookings || []).find(x => x.booking_id === String(op.booking_id || op.id));
-      if (b) rows.push({type:'booking', date:b.date, text:`${b.title}：${b.status} → ${op.status}`});
+      if (!b) continue;
+      if (op.op === 'update_booking_status') {
+        rows.push({type:'booking', date:b.date, text:`${b.title}：${b.status} → ${op.status}`});
+      } else if (op.op === 'update_booking') {
+        const parts = [];
+        if (op.start != null) parts.push(`起飞/开始 ${b.start} → ${op.start}`);
+        if (op.end != null) parts.push(`到达/结束 ${b.end} → ${op.end}`);
+        if (op.status != null) parts.push(`状态 ${b.status} → ${op.status}`);
+        if (parts.length) rows.push({type:'booking', date:b.date, text:`${b.title}：${parts.join('，')}`});
+      }
     }
   }
   return {rows, errors:r.errors, warnings:r.warnings};
@@ -4413,11 +4454,25 @@ function inverseOpsFor(patch) {
   }
   for (const [id, a] of ai) if (!bi.has(id)) ops.push({op:'remove', date:a.date, id});
   for (const op of (patch.ops || [])) {
-    if (op.op !== 'update_booking_status') continue;
     const b = (ITIN.bookings || []).find(x => x.booking_id === String(op.booking_id || op.id));
-    if (b) ops.push({op:'update_booking_status', booking_id:b.booking_id, status:b.status, source:'user', note:'撤销'});
+    if (!b) continue;
+    if (op.op === 'update_booking_status') {
+      ops.push({op:'update_booking_status', booking_id:b.booking_id, status:b.status, source:'user', note:'撤销'});
+    } else if (op.op === 'update_booking') {
+      const inv = {op:'update_booking', booking_id:b.booking_id, source:'user', note:'撤销'};
+      if (op.start != null) inv.start = b.start;
+      if (op.end != null) inv.end = b.end;
+      if (op.status != null) inv.status = b.status;
+      ops.push(inv);
+    }
   }
   return ops;
+}
+function patchUnlockIds(patch) {
+  return [...new Set((patch && patch.ops || [])
+    .filter(o => o && o.unlock === true)
+    .map(o => stableId(o.op === 'update_booking' ? (o.booking_id || o.id) : (o.id || o.activity_id)))
+    .filter(Boolean))];
 }
 async function commitCopilotPatch(patch, source) {
   // 新增项必须在入库前拿到稳定 id：否则每次 rebuild 都会重新生成，
@@ -4430,6 +4485,8 @@ async function commitCopilotPatch(patch, source) {
       if (!op.item.id && !op.item.uid) op.item.id = 'act_' + uid();
     }
   }
+  const unlockIds = patchUnlockIds(prepared);
+  if (unlockIds.length && !isRoomOwner()) { toast('只有房主可以解锁并修改锁定安排'); return false; }
   const v = validatePatch(prepared);
   if (!v.ok) { toast(v.errors[0] || '方案无效'); return false; }
   if (!v.patch.ops.length) { toast('方案没有可执行的操作'); return false; }
@@ -4461,6 +4518,7 @@ async function commitCopilotPatch(patch, source) {
       OVERLAY.patches.push(p);
       saveOverlay();
       rebuildDays();
+      if (unlockIds.length) setLockMany(unlockIds, false);
       if (state.tab === 'days') renderDay(state.day);
       toast(`已提交 rev ${p.rev}：` + p.title, '撤销', () => undoCopilotPatch(p.id), 7000);
       return true;
@@ -4477,6 +4535,7 @@ async function commitCopilotPatch(patch, source) {
   saveOverlay();
   if (MONEY.roomCode) { const rec = patchRecord(p); if (rec) queueRecord(rec); }
   rebuildDays();
+  if (unlockIds.length) setLockMany(unlockIds, false);
   if (state.tab === 'days') renderDay(state.day);
   toast(`已应用 rev ${p.rev}：` + p.title, '撤销', () => undoCopilotPatch(p.id), 7000);
   return true;
@@ -4944,6 +5003,13 @@ function agentContext(requestId) {
     checklist: visibleCheckItems().slice(0, 80).map(x => ({
       id:x.id, group:x.group, text:x.text, done:!!x.done, custom:!!x.custom
     })),
+    // 锁定状态：只有房主能在“事实纠错”场景申请解锁并修改；
+    // 服务端据此校验 op.unlock，普通成员不能绕过锁定。
+    locks: {
+      owner: roomOwner(),
+      member_id: memberId(),
+      can_override: isRoomOwner()
+    },
     transport_gaps: transportGaps(),
     // 服务端用它校验 ID、锁定/已完成状态和日期，避免模型编造。
     activity_index: DAYS.flatMap(d => {
@@ -5806,7 +5872,8 @@ async function copyAgentContext() {
             duration_min:0, cost_jpy:0, booking:'', booking_url:'', status:'planned|confirmed|pending',
             confidence:'estimated|verified', source:'', note:'', alternatives:[]}},
         {op:'set_activity_status', date:'YYYY-MM-DD', id:'activity_id', status:'done|skipped|planned'},
-        {op:'update_booking_status', booking_id:'booking_id', status:'reported_delay|verified_delay|cancelled|replacement_pending|replacement_confirmed|confirmed', source:'reported|official|user', note:''}
+        {op:'update_booking_status', booking_id:'booking_id', status:'reported_delay|verified_delay|cancelled|replacement_pending|replacement_confirmed|confirmed', source:'reported|official|user', note:''},
+        {op:'update_booking', booking_id:'booking_id', start:'HH:MM', end:'HH:MM', status:'confirmed', source:'user', note:'按机票更正时间', unlock:true}
       ],
       booking_impacts:[],
       evidence:[],
@@ -5816,7 +5883,7 @@ async function copyAgentContext() {
     rules:[
       '先读 context.trip_brief：它是全量 11 天、住宿、预订、偏好和交通缺口的唯一事实来源；scope 只限制可以修改哪里。',
       '只能使用 context.days[].items[].id 和 context.bookings[].booking_id；不要编造。',
-      'locked=true 的航班/入住/退房/门票/高速巴士不能改活动，只能通过 update_booking_status 记录用户确认的订单状态。',
+      'locked=true 的航班/入住/退房/门票/高速巴士默认不能改；只有在房主（context.locks.can_override=true）明确指出原信息有误并给出正确值时，才可在 op 上加 unlock:true 做事实纠错，并在 reason 说明改了什么。',
       '单日最多 12 个操作，整案最多 60 个；整案必须一次原子提交。',
       '已完成活动（context.completed）不可移动或删除；过去日期默认不改。',
       '保留吃饭和休息，不要排得过满；交通变更留缓冲。',

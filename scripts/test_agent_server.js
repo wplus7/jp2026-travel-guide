@@ -34,8 +34,17 @@ function check(name, ok, extra = '') {
       { id: 'act_b', date: '2026-12-25', title: 'B', locked: false, done: false },
       { id: 'act_c', date: '2026-12-26', title: 'C', locked: false, done: false }
     ],
-    bookings: [{ booking_id: 'bk1', title: '航班', status: 'confirmed' }],
+    bookings: [
+      { booking_id: 'bk1', title: '航班', status: 'confirmed', date: '2026-12-24', start: '10:00', end: '12:00', locked: true },
+      { booking_id: 'bk_open', title: '巴士', status: 'pending', date: '2026-12-26', start: '12:05', end: '14:40', locked: false }
+    ],
     transport_gaps: [{ date: '2026-12-26', type: 'intercity', title: '小樽 → 河口湖', detail: '缺交通' }]
+  });
+  const ownerContext = cleanContext({
+    days: context.days,
+    activity_index: context.activity_index,
+    bookings: context.bookings,
+    locks: { owner: 'm1', member_id: 'm1', can_override: true }
   });
 
   const req = (scope, target) => ({
@@ -43,6 +52,8 @@ function check(name, ok, extra = '') {
   });
   const run = (proposal, scope, target) =>
     validateProposal(proposal, validationContext(context, scope, target), req(scope, target));
+  const runOwner = (proposal, scope, target) =>
+    validateProposal(proposal, validationContext(ownerContext, scope, target), req(scope, target));
 
   const day = { date: '2026-12-24' };
   const ok = run({ ops: [
@@ -114,6 +125,48 @@ function check(name, ok, extra = '') {
     { op: 'update_booking_status', booking_id: 'bk_ghost', status: 'reported_delay' }
   ] }, 'day', day);
   check('未知订单被拒绝', bookingBad.status === 'rejected', JSON.stringify(bookingBad.errors));
+
+  const bookingLocked = run({ ops: [
+    { op: 'update_booking', booking_id: 'bk1', start: '08:50', end: '10:25' }
+  ] }, 'day', day);
+  check('锁定订单改时间默认被拒绝', bookingLocked.status === 'rejected' && bookingLocked.errors.join('').includes('锁定'),
+    JSON.stringify(bookingLocked.errors));
+
+  const bookingOverride = runOwner({ ops: [
+    { op: 'update_booking', booking_id: 'bk1', start: '08:50', end: '10:25', source: 'user', note: '按机票更正', unlock: true }
+  ] }, 'day', day);
+  check('房主事实纠错可改锁定订单并保留 unlock',
+    bookingOverride.status === 'valid' && bookingOverride.proposal.ops[0].unlock === true &&
+    bookingOverride.proposal.ops[0].start === '08:50',
+    JSON.stringify(bookingOverride.status === 'valid' ? bookingOverride.proposal.ops : bookingOverride.errors));
+
+  const bookingOpen = run({ ops: [
+    { op: 'update_booking', booking_id: 'bk_open', start: '12:05', end: '14:40' }
+  ] }, 'full', { date: '2026-12-26' });
+  check('未锁定订单可直接更正起止时间', bookingOpen.status === 'valid' && bookingOpen.proposal.ops[0].end === '14:40',
+    JSON.stringify(bookingOpen.errors));
+
+  const bookingEmpty = run({ ops: [
+    { op: 'update_booking', booking_id: 'bk_open' }
+  ] }, 'full', { date: '2026-12-26' });
+  check('订单修改必须有实际变化', bookingEmpty.status === 'rejected', JSON.stringify(bookingEmpty.errors));
+
+  const bookingGhost = run({ ops: [
+    { op: 'update_booking', booking_id: 'bk_ghost', start: '08:50' }
+  ] }, 'full', { date: '2026-12-24' });
+  check('未知订单修改被拒绝', bookingGhost.status === 'rejected', JSON.stringify(bookingGhost.errors));
+
+  const lockedOwner = runOwner({ ops: [
+    { op: 'retime', date: '2026-12-24', id: 'act_locked', time: '08:50', unlock: true }
+  ] }, 'day', day);
+  check('房主可对锁定活动做事实纠错', lockedOwner.status === 'valid' && lockedOwner.proposal.ops[0].unlock === true,
+    JSON.stringify(lockedOwner.errors));
+
+  const lockedNoOwner = run({ ops: [
+    { op: 'retime', date: '2026-12-24', id: 'act_locked', time: '08:50', unlock: true }
+  ] }, 'day', day);
+  check('非房主带 unlock 仍被拒绝', lockedNoOwner.status === 'rejected' && lockedNoOwner.errors.join('').includes('锁定'),
+    JSON.stringify(lockedNoOwner.errors));
 
   const unknownMode = run({ ops: [
     { op: 'replace', date: '2026-12-24', id: 'act_a', item: { time: '11:00', title: 'A2', transport: {

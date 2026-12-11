@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.8.0 — 2026-12-11（房主事实纠错：解锁并更正锁定机票/订单）
+
+### 背景
+- JL502 的起飞时间在行程里写成 10:00，实际机票是 08:50；但该活动与订单都处于锁定状态，管家按旧规则只能回答不能改，用户明确要求“让我可以做出修改”。
+
+### 管家：事实纠错方案
+- 新增房主专属的 `unlock:true` 操作标记：锁定活动可用 `retime` / `move_activity` / `replace` / `update_transport` 更正，锁定订单可用新增的 `update_booking` 更正起止时间。
+- 服务端 `validateOp` 只在 `context.locks.can_override=true`（房主）时接受 `unlock`；非房主带 `unlock` 仍整案拒绝，锁定保护不变。
+- 新增 `update_booking` 校验：必须引用已知 `booking_id`，时间必须是 `HH:MM`，状态必须在白名单内，至少有一项实际变化，订单日期必须在所选 scope 内。
+- 客户端 `applyPatchToDays` 同步支持 `update_booking` 与 `unlock`；预览会提示“这个方案会同时解锁 N 项锁定安排（仅房主可应用）”；点应用成功后自动把对应项解锁，无需再去锁定页手动操作。
+- `effectiveBookings()`、`diffPatch()`、撤销 `inverseOpsFor()` 都支持订单时间更正；撤销会恢复原起止时间（锁定状态保持已解锁，可在锁定页重新锁定）。
+- 管家上下文新增 `locks.owner / member_id / can_override`；提示词新增「事实纠错」规则：用户说“按这个改 / 应用 / 帮我改”必须输出 `mode=plan` 且 `proposal` 非 null，用户提供的机票时间可用 `source:"user"`，不再以“未联网核实”为理由拒绝更正。
+
+### 服务端提示词
+- 写入规则 2 改为“锁定项默认不能改，唯一例外是房主事实纠错”。
+- 新增 `update_booking` op 说明与事实纠错章节，要求在同一方案里同时更正订单与每日行程，避免两处时间不一致。
+
+### 测试与部署
+- `scripts/test_agent_server.js` 增至 26 项：锁定订单拒绝、房主纠错通过并保留 `unlock`、未锁定订单直接更正、空修改 / 未知订单拒绝、锁定活动房主纠错、非房主带 `unlock` 仍拒绝。
+- 服务端 26/26、账本 36/36、工具 26/26；内联脚本 `node --check` 通过；`deno check` 通过。
+- 需要重新部署 Supabase `agent` 函数（服务端校验与提示词有变更）与 Vercel 静态站。
+
 ## v0.7.1 — 2026-12-11（封面再放大 + 底部菜单栏贴底）
 
 ### 顶部封面继续放大

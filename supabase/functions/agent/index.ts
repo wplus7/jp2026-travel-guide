@@ -124,6 +124,7 @@ const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03
 - context.checklist：出发清单的当前分组、内容和勾选状态。你只能提议清单修改，不能直接代写。
 - context.transport_gaps：自动检测的交通缺口；规划交通时优先处理，但也要自己核对城际、机场往返、酒店接驳。
 - context.scope / context.target：你“可以写入”的上限；不影响你阅读全量资料。
+- context.locks：锁定状态。can_override=true 表示当前是房主，可以按要求做事实纠错；false 表示只能报告问题，不能改锁定项。
 - context.history / memories：最近对话与已确认偏好；不要重复问已经回答过的事。
 
 ## 先判断意图（mode）
@@ -132,6 +133,8 @@ const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03
 - research：比较交通、餐厅、景点、路线方案。输出 candidates，proposal 通常为 null，除非用户明确要求写回。
 - plan：用户明确要求调整、补交通、重排、增删活动。这时才生成 proposal。
 - emergency：航班取消/延误、JR 停运、生病、走失、灾害。先给行动步骤和官方渠道；只有用户要求或当天必须改时才生成 proposal。
+- 用户说“按这个改 / 就按这个 / 应用 / 帮我改 / 直接改”时，必须 mode=plan 且 proposal 非 null；不能只重复建议。
+- 用户给出正确的航班/车次时间并要求更正时，即使信息来自用户本人（source:"user"），也应当生成事实纠错方案，不要把“未联网核实”当成拒绝修改的理由。
 不要把每个问题都变成改行程。用户问“为什么”“怎么样”“有没有更合适”时，先回答，不要急着改。
 
 ## 回答质量
@@ -166,7 +169,7 @@ ${TOOLS_SECTION}
 
 ## 写入规则（只有 proposal 非 null 时）
 1. 只能改 context.scope / context.target 指定的范围。scope=day 只改当天；range 只改区间；remaining 只改从目标日起；full 才可改全程；item 只改指定活动。不要越界。
-2. locked=true 的航班、入住、退房、门票、高速巴士不能改活动；update_booking_status 只能改状态，不能改时间。
+2. locked=true 的航班、入住、退房、门票、高速巴士默认不能改活动或改时间；update_booking_status 只能改状态，不能改时间。唯一例外是下面的“事实纠错”。
 3. 已完成的活动只能 set_activity_status，不能移动、删除、改时间。
 4. 单日最多 12 个 op，整案最多 60 个；优先少改，不要一次重排全部行程。
 5. 只能使用 activity_index 里的 act_ id 和 bookings 里的 booking_id；不要编造。
@@ -175,6 +178,15 @@ ${TOOLS_SECTION}
 8. 事实优先：没有官方来源的航班/列车/天气变化写进 unverified，不要假装已核实；有来源写进 evidence。
 9. 涉及订单影响时填 booking_impacts；预计新增花费填 estimated_extra_cost_jpy；不知道就填 null，不要填 0 假装免费。
 10. 如果信息不足（例如不知道是否已有 JR Pass、行李多少、预算上限），可以 proposal=null，先用最多 2 个问题问清楚；也可以给一个带 assumptions 的候选方案。
+
+## 事实纠错（只限房主）
+- 用途：原行程里录入的机票、车次、入住/退房时间本身写错了，用户给出正确时间，要求更正。不是取消、改签或换票。
+- 前置条件：context.locks.can_override=true。为 false 时不要生成纠错方案，只说明“这是锁定项，需要房主在锁定页解锁或由房主发起更正”。
+- 做法：在对应 op 上加 "unlock":true，并在 proposal.reason 写清“原值 → 新值”。活动项用 retime / move_activity / replace / update_transport；订单用 update_booking。
+- update_booking 同时改订单时间和行程项，避免订单表和每日行程不一致；同一处更正建议成对出现。
+- 来源：用户提供的机票/确认单信息用 source:"user"，可以在 citations 里标 source:"user"；不要标成本次联网核实。
+- 只改用户指出错误的那几项，不要顺手重排其他锁定项；方案标题用“事实纠错：JL502 起飞 10:00 → 08:50”这类写法。
+- 应用后页面会自动解锁这些项；如果用户只是询问错误原因，不要生成方案。
 
 ## 交通规划要求
 - 每个缺口给可执行方案：方式（JR/新干线/地铁/巴士/飞机/步行/出租）、起点、终点、出发/到达、耗时、票价、是否需要预订、备选。
@@ -194,6 +206,8 @@ ${TOOLS_SECTION}
 - update_transport: {op,date,id,transit?,time?,note?,transport?:{mode,from,to,depart,arrive,duration_min,cost_jpy,booking,booking_url,status,confidence,source,note,alternatives}}
 - set_activity_status: {op,date,id,status:"done"|"skipped"|"planned"}
 - update_booking_status: {op,booking_id,status:"confirmed"|"pending"|"reported_delay"|"verified_delay"|"cancelled"|"replacement_pending"|"replacement_confirmed"|"completed"|"candidate",source:"reported"|"verified"|"official"|"user",note?}
+- update_booking: {op,booking_id,start:"HH:MM",end:"HH:MM",status?,source?,note?,unlock?:true} —— 更正订单起止时间或状态；至少给一项
+- 事实纠错时，以上活动/订单 op 都可加 "unlock":true（仅 can_override=true 有效）
 
 transport 字段约定：
 - status: planned（计划）| confirmed（已订）| pending（待确认）
@@ -248,7 +262,7 @@ function extractJson(text: string): any {
 
 const ALLOWED_OPS = new Set([
   'insert', 'retime', 'replace', 'remove', 'move_activity',
-  'update_transport', 'set_activity_status', 'update_booking_status'
+  'update_transport', 'set_activity_status', 'update_booking_status', 'update_booking'
 ]);
 const ACTIVITY_STATUSES = new Set(['done', 'skipped', 'planned']);
 const BOOKING_STATUSES = new Set([
@@ -373,6 +387,15 @@ function cleanContext(raw: any): any {
       id: str(x?.id, 80), group: str(x?.group, 40), text: str(x?.text, 120),
       done: !!x?.done, custom: !!x?.custom
     })).filter((x: any) => x.id && x.text),
+    // 锁定状态：can_override 只由客户端房主判断，服务端据此决定是否接受 unlock。
+    locks: (() => {
+      const l = obj(c.locks);
+      return {
+        owner: str(l.owner, 20),
+        member_id: str(l.member_id, 20),
+        can_override: l.can_override === true
+      };
+    })(),
     transport_gaps: Array.isArray(c.transport_gaps) ? c.transport_gaps.slice(0, 40) : [],
     trip: {
       start: str(trip.start, 20), end: str(trip.end, 20),
@@ -441,16 +464,54 @@ function validateOp(raw: any, ctx: any): any {
     const hit = ctx.activity.get(activity_id);
     if (ctx.activity.size && !hit) return {error: `找不到行程项 ${activity_id}`};
     if (hit && hit.date !== from_date) return {error: `行程项 ${activity_id} 不在 ${from_date}`};
-    if (hit && hit.locked) return {error: `「${hit.title}」是锁定安排，不能移动`};
+    const unlock = raw.unlock === true && ctx.allowLocked === true;
+    if (hit && hit.locked && !unlock) {
+      return {error: `「${hit.title}」是锁定安排，不能移动（房主可用事实纠错 unlock:true 解锁）`};
+    }
     if (hit && hit.done) return {error: `「${hit.title}」已完成，先取消打卡再移动`};
     const scopeErr = ctx.allowed && (!ctx.allowed.has(to_date) || !ctx.allowed.has(from_date))
       ? `日期超出所选范围（${from_date} → ${to_date}）` : '';
     if (scopeErr) return {error: scopeErr};
     const op: any = {op: kind, activity_id, from_date, to_date};
+    if (unlock) op.unlock = true;
     if (raw.time) {
       if (!isTime(raw.time)) return {error: `时间格式不对：${raw.time}`};
       op.time = str(raw.time, 10);
     }
+    return {op};
+  }
+
+  if (kind === 'update_booking') {
+    const booking_id = str(raw.booking_id || raw.id, 100);
+    if (!booking_id) return {error: '订单修改缺少 booking_id'};
+    const hit = ctx.bookings.get(booking_id);
+    if (ctx.bookings.size && !hit) return {error: `找不到订单 ${booking_id}`};
+    const unlock = raw.unlock === true && ctx.allowLocked === true;
+    if (hit && hit.locked && !unlock) {
+      return {error: `「${hit.title}」是锁定订单，需要房主事实纠错（unlock:true）才能改`};
+    }
+    if (hit && hit.date && ctx.allowed && !ctx.allowed.has(hit.date)) {
+      return {error: `订单日期 ${hit.date} 超出所选范围`};
+    }
+    const start = raw.start != null ? str(raw.start, 10) : '';
+    const end = raw.end != null ? str(raw.end, 10) : '';
+    if (raw.start != null && !isTime(start)) return {error: `开始时间格式不对：${raw.start}`};
+    if (raw.end != null && !isTime(end)) return {error: `结束时间格式不对：${raw.end}`};
+    const status = raw.status != null ? str(raw.status, 30) : '';
+    if (raw.status != null && !bookingStatusOk(status)) {
+      return {error: `订单状态不支持：${status || '（空）'}`};
+    }
+    if (!start && !end && !status && !raw.note) return {error: '订单修改没有提供任何变化'};
+    const op: any = {op: kind, booking_id};
+    if (unlock) op.unlock = true;
+    if (start) op.start = start;
+    if (end) op.end = end;
+    if (status) {
+      op.status = status;
+      op.source = ['reported', 'verified', 'official', 'user'].includes(str(raw.source, 20))
+        ? str(raw.source, 20) : 'user';
+    }
+    if (raw.note) op.note = str(raw.note, 200);
     return {op};
   }
 
@@ -491,24 +552,27 @@ function validateOp(raw: any, ctx: any): any {
     return {op: {op: kind, date, id, status}};
   }
 
-  if (hit && hit.locked) return {error: `「${hit.title}」是锁定安排，不能修改`};
+  if (hit && hit.locked && !(raw.unlock === true && ctx.allowLocked === true)) {
+    return {error: `「${hit.title}」是锁定安排，不能修改（房主可用事实纠错 unlock:true 解锁）`};
+  }
   if (hit && hit.done) return {error: `「${hit.title}」已完成，先取消打卡再修改`};
+  const unlockFlag = hit && hit.locked && raw.unlock === true && ctx.allowLocked === true ? {unlock: true} : {};
 
   if (kind === 'remove') {
-    return {op: {op: kind, date, id}};
+    return {op: {op: kind, date, id, ...unlockFlag}};
   }
   if (kind === 'retime') {
     if (!isTime(raw.time)) return {error: `时间格式不对：${raw.time || '（空）'}`};
-    return {op: {op: kind, date, id, time: str(raw.time, 10)}};
+    return {op: {op: kind, date, id, time: str(raw.time, 10), ...unlockFlag}};
   }
   if (kind === 'replace') {
     const item = cleanItem(raw.item);
     if (!item.time || !isTime(item.time)) return {error: '替换后缺少合法时间'};
     if (!item.title) return {error: '替换后缺少标题'};
-    return {op: {op: kind, date, id, item}};
+    return {op: {op: kind, date, id, item, ...unlockFlag}};
   }
   if (kind === 'update_transport') {
-    const op: any = {op: kind, date, id};
+    const op: any = {op: kind, date, id, ...unlockFlag};
     if (raw.transit) op.transit = str(raw.transit, 40);
     if (raw.time) {
       if (!isTime(raw.time)) return {error: `时间格式不对：${raw.time}`};
@@ -830,6 +894,20 @@ function bookingIds(context: any): Set<string> {
   return s;
 }
 
+function bookingMap(context: any): Map<string, any> {
+  const m = new Map<string, any>();
+  for (const b of context.bookings || []) {
+    const id = str(b.booking_id, 100);
+    if (!id) continue;
+    m.set(id, {
+      date: isoDate(b.date), title: str(b.title, 120),
+      locked: !!b.locked, start: str(b.start, 20), end: str(b.end, 20),
+      status: str(b.status, 30)
+    });
+  }
+  return m;
+}
+
 function validationContext(context: any, scope: string, target: any): any {
   const dates = new Set<string>();
   for (const a of context.activity_index || []) if (isoDate(a.date)) dates.add(isoDate(a.date));
@@ -837,7 +915,9 @@ function validationContext(context: any, scope: string, target: any): any {
   return {
     dates,
     activity: activityMap(context),
+    bookings: bookingMap(context),
     bookingIds: bookingIds(context),
+    allowLocked: context?.locks?.can_override === true,
     allowed: buildScopeDates(context, scope, target)
   };
 }
@@ -1265,7 +1345,8 @@ Deno.serve(async (req: Request) => {
       checklist: (context.checklist || []).length,
       memories: memories.length,
       mode_hint: modeHint,
-      tools_enabled: TOOLS_ENABLED
+      tools_enabled: TOOLS_ENABLED,
+      locks_can_override: context.locks?.can_override === true
     },
     scope,
     target,
