@@ -267,60 +267,53 @@ body:not([data-tab="days"]) #hero{display:none}
 /* map */
 .seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
 .seg::-webkit-scrollbar{display:none}
-.map-frame{margin:2px -4px 0;background:var(--sky-soft);border-radius:16px;padding:6px}
-.map-frame svg{display:block;width:100%;height:auto;border-radius:12px}
-
-/* 动线图：按到访顺序的流程图，优先保证方向一眼可读 */
-.flow-card{padding:14px}
-.flow-head{display:flex;align-items:flex-start;gap:10px;margin:2px 0 8px}
-.flow-head>div{flex:1;min-width:0}
-.flow-kicker{display:block;font-size:8.5px;letter-spacing:.16em;font-weight:800;color:var(--muted);text-transform:uppercase}
-.flow-head b{display:block;font-family:var(--font-display);font-size:19px;line-height:1.15;margin:3px 0 3px;font-weight:800;letter-spacing:-.02em}
-.flow-head div>span:last-child{display:block;font-size:10.5px;line-height:1.45;color:var(--muted);font-weight:600}
-.flow-badge{
+/* 地图：真实经纬度是唯一的路线视图，可缩放、可拖动 */
+.map-card{padding:14px}
+.map-head{display:flex;align-items:flex-start;gap:10px;margin:2px 0 8px}
+.map-head>div{flex:1;min-width:0}
+.map-kicker{display:block;font-size:8.5px;letter-spacing:.16em;font-weight:800;color:var(--muted);text-transform:uppercase}
+.map-head b{display:block;font-family:var(--font-display);font-size:19px;line-height:1.15;margin:3px 0 3px;font-weight:800;letter-spacing:-.02em}
+.map-head div>span:last-child{display:block;font-size:10.5px;line-height:1.45;color:var(--muted);font-weight:600}
+.map-badge{
   flex:0 0 auto;border-radius:999px;padding:4px 9px;background:var(--cobalt-soft);
   color:var(--cobalt-text);font-size:10px;font-weight:800;white-space:nowrap;margin-top:2px;
 }
-.flow-frame{
-  margin:2px -6px 0;padding:2px;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+.map-zoom{
+  position:relative;margin:4px -6px 0;border:1px solid var(--line);border-radius:18px;overflow:hidden;
   background:linear-gradient(165deg,var(--sky-soft),var(--card) 72%);
 }
-.flow-frame svg{display:block;width:100%;height:auto}
-.flow-legend{gap:9px 13px;margin-top:10px}
-.flow-legend .lg-day{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--muted)}
-.flow-legend .lg-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
-.fl-line{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.fl-pill{fill:var(--card);stroke:var(--line);stroke-width:1}
-.fl-pill-txt{fill:var(--ink);font-size:8.8px;font-weight:750;text-anchor:middle}
-.fl-stop-name{fill:var(--ink);font-size:12.5px;font-weight:800;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
-.fl-stop-sub{fill:var(--muted);font-size:9.2px;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
-.fl-stop-num{fill:#fff;font-size:10.5px;font-weight:800;text-anchor:middle;font-family:var(--font-display)}
-.fl-mode{font-size:9px;text-anchor:middle}
-.geo-card summary{
-  display:flex;align-items:baseline;gap:8px;cursor:pointer;list-style:none;
-  padding:2px 0;font-size:12.5px;font-weight:750;
+.map-viewport{
+  position:relative;height:400px;overflow:hidden;touch-action:pan-y;cursor:grab;
+  background:radial-gradient(circle at 72% 18%,rgba(255,255,255,.8),transparent 42%),var(--sky-soft);
 }
-.geo-card summary::-webkit-details-marker{display:none}
-.geo-card summary:after{content:"⌄";margin-left:auto;color:var(--muted);font-size:12px;transition:transform .18s}
-.geo-card[open] summary:after{transform:rotate(180deg)}
-.geo-card summary span{margin-left:auto;color:var(--muted);font-size:10px;font-weight:600}
-.geo-card summary:after{margin-left:6px}
-.geo-card .map-frame{margin-top:10px}
-.geo-stop-label{fill:var(--ink);font-size:10px;font-weight:750;paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
-.geo-stop-sub{fill:var(--muted);font-size:8px;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:3px}
-.geo-region{fill:var(--muted);opacity:.32;font-size:10px;font-weight:800;letter-spacing:.14em}
+.map-viewport.zoomed{touch-action:none}
+.map-viewport.dragging{cursor:grabbing}
+.map-canvas{width:100%;height:100%;transform-origin:0 0;will-change:transform}
+.map-canvas svg{display:block;width:100%;height:100%;user-select:none}
+.map-tools{position:absolute;right:10px;bottom:44px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.map-tools button{
+  width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);font-size:17px;font-weight:800;line-height:1;display:grid;place-items:center;
+  box-shadow:0 2px 8px rgba(24,34,58,.1);cursor:pointer;padding:0;
+}
+.map-tools button:active{transform:scale(.94);background:var(--cobalt-soft)}
+.map-hint{
+  position:absolute;left:10px;bottom:10px;z-index:2;pointer-events:none;
+  font-size:9px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.82);
+  border-radius:999px;padding:3px 8px;backdrop-filter:blur(4px);
+}
+.geo-stop-label{fill:var(--ink);font-weight:750;paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
+.geo-leader{stroke:var(--muted);stroke-width:.9;opacity:.38}
+.geo-region{fill:var(--muted);opacity:.3;font-weight:800;letter-spacing:.12em}
+.geo-pill{fill:var(--card);stroke:var(--line);stroke-width:1}
+.geo-pill-txt{fill:var(--ink);font-weight:750;text-anchor:middle}
 .geo-arrow{stroke-linejoin:round}
-.road{fill:none;stroke:var(--cobalt-bg);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.air{fill:none;stroke:var(--coral-bg);stroke-width:1.8;stroke-dasharray:4 5;stroke-linecap:round;opacity:.8}
-.stop-dot{fill:var(--cobalt-bg);stroke:var(--card);stroke-width:2.5}
-.stop-num{fill:var(--cobalt-fg);font-size:9.5px;font-weight:800;text-anchor:middle;font-family:var(--font-display)}
-.stop-label{fill:var(--ink);font-size:10.5px;font-weight:750;paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
-.dist-label{fill:var(--muted);font-size:8.5px;text-anchor:middle;paint-order:stroke;stroke:var(--card);stroke-width:3px}
 .north{fill:var(--muted);font-size:9px;text-anchor:middle}
 .scalebar{stroke:var(--muted);stroke-width:1.2}
 .scale-txt{fill:var(--muted);font-size:8.5px}
-.map-cap{font-size:10.5px;color:var(--muted);margin-top:9px;display:flex;justify-content:space-between;gap:10px;font-weight:600}
-.map-cap span:last-child{text-align:right}
+.map-legend{gap:9px 13px;margin-top:10px}
+.map-legend .lg-day{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--muted)}
+.map-legend .lg-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
 .stop-list{margin-top:4px}
 .stop-row{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
 .stop-row:last-child{border-bottom:0}
@@ -1023,26 +1016,31 @@ body.sheet-open .ai-fab{display:none}
       <span class="sticker">MAP</span>
     </div>
     <div class="segmented" id="routeSeg">
-      <button data-route-view="map" class="active">动线</button>
+      <button data-route-view="map" class="active">地图</button>
       <button data-route-view="analysis">分析</button>
     </div>
     <div id="route-map">
-      <div class="card flow-card">
+      <div class="card map-card">
         <div class="seg" id="mapDays"></div>
-        <div class="flow-head">
-          <div><span class="flow-kicker" id="flowKicker">TRIP FLOW</span><b id="flowTitle">全程动线</b><span id="flowSub">箭头 = 前进方向 · 数字 = 到访顺序</span></div>
-          <span class="flow-badge" id="flowBadge">11 天</span>
+        <div class="map-head">
+          <div><span class="map-kicker" id="mapKicker">GEO ROUTE</span><b id="mapTitle">全程地理路线</b><span id="mapSub">实际地理位置 · 箭头 = 前进方向 · 数字 = 到访顺序</span></div>
+          <span class="map-badge" id="mapBadge">11 天</span>
         </div>
-        <div class="flow-frame" id="flowFrame"></div>
-        <div class="legend flow-legend" id="flowLegend"></div>
+        <div class="map-zoom" id="mapZoom">
+          <div class="map-viewport" id="mapViewport">
+            <div class="map-canvas" id="mapCanvas"></div>
+          </div>
+          <div class="map-tools">
+            <button data-map-zoom="in" aria-label="放大地图">＋</button>
+            <button data-map-zoom="out" aria-label="缩小地图">−</button>
+            <button data-map-zoom="reset" aria-label="重置地图">↺</button>
+          </div>
+          <div class="map-hint">＋ 放大 · 放大后可拖动 / 双指缩放</div>
+        </div>
+        <div class="legend" id="mapLegend"></div>
       </div>
-      <details class="card geo-card" id="geoCard">
-        <summary><b>真实方位地图</b><span>点开对照地理位置 · 细节看上方动线</span></summary>
-        <div class="map-frame" id="mapFrame"></div>
-        <div class="map-cap"><span>按真实经纬度投影</span><span>非精确比例</span></div>
-      </details>
       <div class="card">
-        <div class="card-head"><h3 id="stopTitle">本日动线</h3><span class="mini">按到访顺序</span></div>
+        <div class="card-head"><h3 id="stopTitle">本日路线</h3><span class="mini">按到访顺序</span></div>
         <div class="stop-list" id="stopList"></div>
       </div>
     </div>
@@ -1201,7 +1199,7 @@ body.sheet-open .ai-fab{display:none}
 </section>
 
 <script>
-const DATA = {"itinerary":{"meta":{"title":"北海道 · 富士山 · 东京","subtitle":"2026 圣诞—2027 元旦 11 日行程","traveler":"王嘉琪","start":"2026-12-24","end":"2027-01-03","version":"0.10.0","source":"TravelItinerary.pdf (签证行程单)","updated":"2026-12-11","pending":[{"text":"UO857 成田航站楼（T2/T3）","status":"待确认"},{"text":"1/1、1/2 迪士尼指定日期票","status":"待确认"},{"text":"12/28 河口湖→新宿巴士时间与预约","status":"待确认"},{"text":"1/3 04:45 筑地→成田出租车","status":"待确认"}],"base_hash":"8d6b6b3ef318","base_version":"0.10.0+8d6b6b3ef318"},"flights":[{"date":"2026-12-24","no":"HB2882","from":"HKG 香港","to":"CTS 新千岁","dep":"—","arr":"13:00","note":"抵达后入境、取行李约 40 分钟"},{"date":"2026-12-26","no":"JL502","from":"CTS 新千岁","to":"HND 羽田","dep":"08:50","arr":"10:25","note":"08:50 起飞 / 10:25 到达；以机票为准"},{"date":"2027-01-03","no":"UO857","from":"NRT 成田","to":"HKG 香港","dep":"08:15","arr":"—","note":"国际航班建议 06:15 前到机场"}],"hotels":[{"id":"otaru_korakuen","name":"Otaru Korakuen おたる宏楽園","addr":"北海道小樽市新光5-18-2（朝里川温泉）","checkin":"2026-12-24","checkout":"2026-12-26","nights":2,"phone":"0134-54-8221","note":"温泉旅馆，在小樽市区以南的朝里川温泉，距小樽站/小樽築港站约 15 分钟车程；确认单写 12/24 起 1 晚、11:00 退房，与当前 2 晚不一致，待确认 12/25 住宿"},{"id":"haostay","name":"HAOSTAY 河口湖美術館前","addr":"2793 Kawaguchi, Fujikawaguchiko, Yamanashi","checkin":"2026-12-26","checkout":"2026-12-28","nights":2,"phone":"055-525-7217"},{"id":"via_inn","name":"VIA INN 新宿","addr":"5-11-16 Shinjuku, Shinjuku-ku, Tokyo","checkin":"2026-12-28","checkout":"2026-12-31","nights":3,"phone":"03-3226-5489"},{"id":"hotel_ginnan","name":"Hotel Ginnan ホテル銀杏","addr":"2-15-4 Tsukiji, Chuo-ku, Tokyo","checkin":"2026-12-31","checkout":"2027-01-03","nights":3,"phone":"—"}],"days":[{"date":"2026-12-24","weekday":"周四","city":"小樽","title":"香港 → 新千岁 → 小樽","hotel":"otaru_korakuen","route":["cts","otaru_korakuen","otaru_canal","otaru_korakuen"],"items":[{"time":"上午","title":"香港国际机场出发","desc":"HB2882 直飞新千岁。建议提前 2.5 小时到机场；冬季航班可能除冰延误。","icon":"plane","id":"d01-01","flex":"fixed","locked":true,"uid":"act_99a410928d0341f7ac2f87b63cb4a356","legacyId":"d01-01","booking_id":"flight-hb2882"},{"time":"13:00","title":"抵达新千岁机场 CTS","desc":"入境 + 取行李约 40 分钟。到达层 JR 站直接买票。","icon":"plane","id":"d01-02","flex":"fixed","locked":true,"uid":"act_9ccfd35ee6644b2294b22a7dc01899c7","legacyId":"d01-02"},{"time":"14:00","title":"JR 快速 Airport 号 → 小樽築港","desc":"约 60–70 分钟，¥1,910 左右。在小樽築港站下车，比小樽站离酒店更近。雪季可能晚点。","transit":"JR 快速エアポート","icon":"train","id":"d01-03","flex":"fixed","uid":"act_b90b26382a38479ba8808994b7112492","legacyId":"d01-03"},{"time":"15:15","title":"出租车 → 朝里川温泉","desc":"小樽築港站打车约 12–15 分钟，¥2,000 左右。酒店在朝里川温泉，不在运河边。","transit":"出租车","icon":"taxi","id":"d01-04","flex":"fixed","uid":"act_413b9726b1e343429a2cde5f7f9d3e5e","legacyId":"d01-04"},{"time":"15:45","title":"入住 おたる宏楽園","desc":"温泉旅馆，放行李、换浴衣，先泡一次汤。房间若含晚餐，确认用餐时间。","icon":"hotel","id":"d01-05","flex":"fixed","locked":true,"uid":"act_db226d5081c440e2a60cc8240217c789","legacyId":"d01-05","booking_id":"hotel-otaru"},{"time":"18:30","title":"晚餐：旅馆会席料理","desc":"北海道海鲜 + 和牛会席，建议订「一泊二食」套餐，省去雪夜找餐厅。","icon":"food","id":"d01-06","flex":"flexible","uid":"act_4fd2eabaf3864c2d9e1c1af84994210c","legacyId":"d01-06"},{"time":"20:00","title":"（可选）小樽运河夜景","desc":"打车约 15 分钟、¥2,500 左右；雪夜路滑，若累了就留在旅馆泡汤。","icon":"camera","id":"d01-07","flex":"optional","optional":true,"uid":"act_61441043e3c64faf8333e1fa04bd80ce","legacyId":"d01-07"}],"tips":["酒店在朝里川温泉（小樽市区以南），不是运河旁，订房时确认小樽站/小樽築港站送迎","北海道 12 月路面结冰，务必穿防滑鞋或买简易冰爪","JR 新千岁→小樽末班约 22:00，航班延误时改乘机场巴士","旅馆一般有露天风吕，抵达当晚泡汤可解飞行疲劳"]},{"date":"2026-12-25","weekday":"周五","city":"小樽","title":"小樽一日：运河 · 堺町 · 玻璃 · 音乐盒","hotel":"otaru_korakuen","route":["otaru_korakuen","otaru_canal","sakaimachi","kitaichi_glass","otaru_musicbox","otaru_korakuen"],"items":[{"time":"08:00","title":"旅馆早餐 / 退房前寄存行李","desc":"确认晚上回旅馆的送迎或打车方式；行李可先放旅馆。","icon":"food","id":"d02-01","flex":"fixed","locked":true,"uid":"act_dc9851a10dbd49eb8be8dfd3cfb84e98","legacyId":"d02-01"},{"time":"09:00","title":"送迎车 / 出租车 → 小樽站","desc":"约 15 分钟。若旅馆有免费送迎，提前一晚预约。","transit":"酒店送迎","icon":"bus","id":"d02-02","flex":"fixed","uid":"act_1cc5ca97fc994cdcaf254f7a7ec4ee4f","legacyId":"d02-02"},{"time":"09:30","title":"三角市场 海鲜早餐","desc":"小樽站旁，海鲜丼/蟹汤。市场窄小拥挤，早去不用排队。","icon":"food","id":"d02-03","flex":"flexible","uid":"act_8c6039186f18472e82cc136be3d47eaf","legacyId":"d02-03"},{"time":"10:30","title":"小樽运河 + 仓库群","desc":"白天看石造仓库，可逛运河旁的手作小店。从三角市场步行约 10 分钟。","icon":"camera","id":"d02-04","flex":"flexible","uid":"act_344ef712831f430b9053b0463370287a","legacyId":"d02-04"},{"time":"11:30","title":"堺町通り 逛街 + 午餐","desc":"小樽最热闹的老街，甜点店密集。午餐推荐若鸡时代（炸鸡）或海鲜食堂。","icon":"shop","id":"d02-05","flex":"flexible","uid":"act_5f2bb81cae544bd8b9c27a5e30bcdbf3","legacyId":"d02-05"},{"time":"13:00","title":"北一硝子 三号馆","desc":"仓库改造的玻璃工艺品店，煤油灯咖啡馆值得进去坐 20 分钟。","icon":"shop","id":"d02-06","flex":"flexible","uid":"act_30c5c78d724148df844831a6cded1d77","legacyId":"d02-06"},{"time":"14:30","title":"小樽音乐盒堂 本馆","desc":"门口蒸汽钟每 15 分钟鸣响；二楼可 DIY 音乐盒（约 30–45 分钟）。","icon":"shop","id":"d02-07","flex":"flexible","uid":"act_fa6043ac70e74895a2d898b87cada7be","legacyId":"d02-07"},{"time":"16:00","title":"LeTAO 本店 / 甜品休息","desc":"双层芝士蛋糕 + 热红茶，二楼窗边可看街景。","icon":"food","id":"d02-08","flex":"flexible","uid":"act_e2a5f22d5b484a73ad1841ad82f87001","legacyId":"d02-08"},{"time":"17:30","title":"（可选）天狗山夜景","desc":"缆车 4 分钟上山，俯瞰小樽港夜景。冬季末班约 20:00，风大注意保暖。","icon":"camera","id":"d02-09","flex":"optional","optional":true,"uid":"act_5c0b4824a9e64c0c8f02a595514f09c9","legacyId":"d02-09"},{"time":"19:00","title":"晚餐 + 打车回旅馆泡汤","desc":"推荐小樽啤酒仓库或运河旁居酒屋；回朝里川温泉打车约 15 分钟。","icon":"food","id":"d02-10","flex":"flexible","uid":"act_83a45d6b3a21453fb5b45a27b705269f","legacyId":"d02-10"}],"tips":["全天步行约 5 km，雪地耗体力，预留休息","音乐盒堂、北一硝子可退税，带护照","天狗山缆车遇强风会停运，出发前看官网","酒店在朝里川温泉，晚上回程打车约 ¥2,500，可请餐厅叫车"]},{"date":"2026-12-26","weekday":"周六","city":"河口湖","title":"小樽 → 新千岁 ✈ 羽田 → 新宿 → 河口湖","hotel":"haostay","route":["otaru_korakuen","cts","hnd","shinjuku_station","kawaguchiko","haostay"],"items":[{"time":"06:00","title":"早餐（简餐）、退房","desc":"确认单退房时间为 11:00；当天赶 08:50 航班，06:00 前退房。提前一晚和前台确认早退与早餐，或改便利店简餐。","icon":"hotel","id":"d03-01","flex":"fixed","uid":"act_53a334abe831490c8d1b7ead0d17cb17","legacyId":"d03-01"},{"time":"06:20","title":"出租车 → 小樽築港站","desc":"约 15 分钟；清晨车少，提前一晚预约出租车或确认旅馆送迎。","transit":"出租车","icon":"taxi","id":"d03-02","flex":"fixed","uid":"act_d65779218a2d442a9a646ccea5b571e4","legacyId":"d03-02"},{"time":"06:45","title":"JR 小樽築港 → 新千岁机场","desc":"JR 快速エアポート约 55–65 分钟，07:45 左右到新千岁；国内线提前 45 分钟到登机口。","transit":"JR 快速エアポート","icon":"train","id":"d03-03","flex":"fixed","uid":"act_ba3ad724818546a99ee3bebf0426cee5","legacyId":"d03-03"},{"time":"08:50","title":"JL502 新千岁 → 羽田","desc":"JL502 计划 08:50 起飞、10:25 到羽田（以机票为准）。国内线提前 45 分钟到登机口。","icon":"plane","id":"d03-04","flex":"flexible","uid":"act_2cbc06a3f50143a8b72a57fc7ade8fb5","legacyId":"d03-04","booking_id":"flight-jl502","locked":true},{"time":"10:45","title":"羽田机场 → 新宿站","desc":"京急空港线到品川换 JR 山手线，约 50 分钟，¥600 左右；11:40 前后到新宿。","transit":"京急 + JR","icon":"train","id":"d03-05","flex":"fixed","uid":"act_140dafbcc92840a5b44522ceee40183c","legacyId":"d03-05"},{"time":"12:00","title":"バスタ新宿 取票 / 午餐","desc":"新宿站南口步行约 5 分钟到バスタ新宿；先确认站台和车票，再买简餐在上车前吃。","icon":"food","id":"d03-09","flex":"fixed","uid":"act_7065003a67cc47de9037c3b81b0da472","legacyId":"d03-09"},{"time":"12:45","title":"高速巴士 新宿 → 河口湖（富士急行）","desc":"バスタ新宿（南口）12:45 发，14:49 到「音楽と森の美術館／ほとりのホテルBan」。座位 01C/01D，订单 3720974，受付 3531559，¥4,400。12:30 前到 3F 检票口。","transit":"富士急行高速巴士","icon":"bus","id":"d03-10","flex":"fixed","locked":true,"uid":"act_4dc083b017514a84b8caf5a594e8a514","legacyId":"d03-10","booking_id":"bus-shinjuku-kawaguchiko"},{"time":"14:55","title":"巴士站 → HAOSTAY 河口湖美術館前","desc":"在「音楽と森の美術館／ほとりのホテルBan」下车，打车约 5 分钟（约 ¥1,200）；沿湖步行约 20 分钟，拖行李建议打车。","icon":"taxi","id":"d03-06","flex":"flexible","uid":"act_115ad88c7a794130b54045d17c96b571","legacyId":"d03-06"},{"time":"15:15","title":"入住 HAOSTAY 河口湖美術館前","desc":"放行李后可去湖边看日落，富士山在西南方向。","icon":"hotel","id":"d03-07","flex":"fixed","locked":true,"uid":"act_4caf1520c3b8461bbe427767f6cb8ee9","legacyId":"d03-07","booking_id":"hotel-haostay"},{"time":"18:30","title":"晚餐：ほうとう（馎饦）","desc":"山梨乡土料理，味噌南瓜宽面，冬天暖身。推荐「小作」「不動」。","icon":"food","id":"d03-08","flex":"flexible","uid":"act_454f6f2168ec443ebb003a8963edafa5","legacyId":"d03-08"}],"tips":["JL502 计划 08:50 起飞、10:25 到羽田；国内线提前 45 分钟到登机口","12/26 高速巴士已订：バスタ新宿 12:45 → 音楽と森の美術館 14:49，座位 01C/01D，¥4,400","航班延误赶不上巴士时，改 JR 中央线到大月，再转富士急行到河口湖；新宿→大月约 1 小时，大月→河口湖约 50 分钟","河口湖冬季气温 -5℃ 至 5℃，比东京冷很多"]},{"date":"2026-12-27","weekday":"周日","city":"河口湖","title":"富士山一日：大石公园 · 缆车 · 音乐之森","hotel":"haostay","route":["haostay","oishi_park","music_forest","ropeway","haostay"],"items":[{"time":"08:00","title":"酒店早餐","desc":"确认当天富士山能见度，可看酒店窗景或富士山 live camera。","icon":"food","id":"d04-01","flex":"flexible","uid":"act_eb045a20f7194d0484a204539a746749","legacyId":"d04-01"},{"time":"09:00","title":"河口湖周游巴士 → 大石公园","desc":"红线巴士约 30 分钟。冬季扫帚草已收割，但富士山+湖面倒影最经典。","transit":"河口湖周游巴士 红线","icon":"bus","id":"d04-02","flex":"flexible","uid":"act_493ed2f9057e4ae58a5f6a2025ccfb8a","legacyId":"d04-02"},{"time":"10:30","title":"湖畔散步 / 河口湖大桥","desc":"沿湖北岸走一段，风小的时候湖面如镜。","icon":"camera","id":"d04-03","flex":"flexible","uid":"act_a94032d7250344aaa18923f882922710","legacyId":"d04-03"},{"time":"12:00","title":"午餐：湖畔ほうとう","desc":"大石公园附近选择少，可回河口湖站周边吃。","icon":"food","id":"d04-04","flex":"flexible","uid":"act_e00040b042ff4676a75018e6cd449a4c","legacyId":"d04-04"},{"time":"13:30","title":"河口湖音乐盒之森美术馆","desc":"欧式庭园 + 自动演奏乐器。逛 1.5 小时后去缆车，顺路不用折返。","icon":"camera","id":"d04-05","flex":"flexible","uid":"act_1366b136f8934957b2740562d4eee410","legacyId":"d04-05"},{"time":"15:30","title":"天上山公园 缆车","desc":"3 分钟到山顶，正面看富士山与河口湖。15:30 上山正好赶上 16:40 日落，排队约 30–60 分钟。","icon":"camera","id":"d04-06","flex":"flexible","uid":"act_bc6445678da44b7d8caf0538184f6aa4","legacyId":"d04-06"},{"time":"17:30","title":"回酒店泡温泉 / 休息","desc":"HAOSTAY 有富士山景浴场，日落前后视野最佳。","icon":"onsen","id":"d04-07","flex":"flexible","uid":"act_455808772e5f43dc83a4e4160b2d8362","legacyId":"d04-07"},{"time":"19:00","title":"晚餐","desc":"酒店周边餐厅少，可在河口湖站前解决或便利店补给。","icon":"food","id":"d04-08","flex":"flexible","uid":"act_ebae312a599349aa9590ba874c790f06","legacyId":"d04-08"}],"tips":["冬季富士山可见率全年最高，但下午易起云，把观景安排在上午","周游巴士 1 日券 ¥1,500，红线班次约 15–30 分钟一班","缆车山顶气温比湖边低 3–5℃，带帽子手套"]},{"date":"2026-12-28","weekday":"周一","city":"东京","title":"河口湖 → 新宿","hotel":"via_inn","route":["haostay","shinjuku_station","via_inn"],"items":[{"time":"08:30","title":"早餐、退房","desc":"行李可让酒店暂存，或直接带上巴士。","icon":"hotel","id":"d05-01","flex":"fixed","locked":true,"uid":"act_406c063d82494e61972654f7127236a7","legacyId":"d05-01"},{"time":"10:00","title":"高速巴士 河口湖 → 新宿","desc":"富士急行巴士，约 1 小时 45 分钟，直达新宿高速巴士总站（Busta）。","transit":"富士急行巴士","icon":"bus","id":"d05-02","flex":"fixed","locked":true,"uid":"act_5ef00f7a227f4d3cb6bcb8f5a4ca55dc","legacyId":"d05-02","booking_id":"bus-kawaguchiko"},{"time":"12:00","title":"抵达新宿 / 寄存行李","desc":"酒店 15:00 才能入住，可先寄存。Busta 到 VIA INN 步行约 8 分钟。","icon":"hotel","id":"d05-03","flex":"flexible","uid":"act_979cf3b66ac0411e97b2d33bf852ece1","legacyId":"d05-03"},{"time":"12:30","title":"午餐：新宿思い出横丁 / 拉面","desc":"思い出横丁烧鸟氛围好；或一兰、Afuri 柚子盐拉面。","icon":"food","id":"d05-04","flex":"flexible","uid":"act_b9231f0b130e4aae8f2a49150322b507","legacyId":"d05-04"},{"time":"14:00","title":"新宿逛街","desc":"伊势丹、LUMINE、歌舞伎町；都厅展望室免费（南展望室开放至 17:30 左右）。","icon":"shop","id":"d05-05","flex":"flexible","uid":"act_1e3adbb841604c6188ddfbe1870789c2","legacyId":"d05-05"},{"time":"17:00","title":"入住 VIA INN 新宿","desc":"地址：新宿区新宿 5-11-16，离新宿三丁目站最近。","icon":"hotel","id":"d05-06","flex":"fixed","locked":true,"uid":"act_ad4447fddb8142e59773aacf2d2c7c5c","legacyId":"d05-06","booking_id":"hotel-via-inn"},{"time":"18:30","title":"晚餐 + 早点休息","desc":"接下来 5 晚都住这里，可把大件行李整理好。","icon":"food","id":"d05-07","flex":"flexible","uid":"act_ee3fb02649ff4d2eb542a97f26cabd57","legacyId":"d05-07"}],"tips":["河口湖→新宿巴士需预约，节假日易满","新宿站被称为「迷宫」，认准东口/南口再出站","都厅展望室免费，但年末年始可能休馆，去前查官网"]},{"date":"2026-12-29","weekday":"周二","city":"东京","title":"明治神宫 · 涩谷 · 新宿御苑（注意休园）","hotel":"via_inn","route":["via_inn","meiji_jingu","shibuya_crossing","shinjuku_gyoen","via_inn"],"items":[{"time":"09:00","title":"明治神宫","desc":"都内最神圣的森林，参道很长。12 月底仍有余叶，清晨人少。","icon":"temple","id":"d06-01","flex":"flexible","uid":"act_9358d30999834a4f81715140a12e26a9","legacyId":"d06-01"},{"time":"11:00","title":"原宿 竹下通 / 表参道","desc":"可丽饼、古着、表参道建筑巡礼。午餐在表参道或涩谷。","icon":"shop","id":"d06-02","flex":"flexible","uid":"act_c34ab4009672445abe30bf41c80d20fd","legacyId":"d06-02"},{"time":"13:30","title":"涩谷十字路口 + Shibuya Sky","desc":"Shibuya Sky 需提前订日落时段（16:00 左右），冬季日落约 16:40。","icon":"camera","id":"d06-03","flex":"flexible","uid":"act_efbc2ca2fc604b1891fd2c4a506b52fe","legacyId":"d06-03"},{"time":"16:30","title":"新宿御苑（原计划）","desc":"⚠️ 12/29–1/3 年末年始休园，且周一休园。此点建议改为代代木公园或直接回新宿。","icon":"warning","id":"d06-04","flex":"flexible","uid":"act_1550bfcf530e432d9d8c354ca0aa9860","legacyId":"d06-04"},{"time":"18:00","title":"新宿晚餐","desc":"推荐思出横丁、烧肉或百货地下美食。","icon":"food","id":"d06-05","flex":"flexible","uid":"act_2215a205941d4de594b1c5fb5ec3de82","legacyId":"d06-05"}],"tips":["新宿御苑年末年始休园，这是行程里最需要调整的一点","Shibuya Sky 日落场次提前 2 周售罄，尽快订","明治神宫 12/31 深夜有初诣，人会非常多"]},{"date":"2026-12-30","weekday":"周三","city":"东京","title":"浅草 · 上野 · 秋叶原","hotel":"via_inn","route":["via_inn","sensoji","ueno_park","akihabara","via_inn"],"items":[{"time":"09:00","title":"浅草寺 + 仲见世","desc":"雷门、五重塔、仲见世小吃。9 点前到可拍到空街。","icon":"temple","id":"d07-01","flex":"flexible","uid":"act_136cc1b24ab9449abffb4ba0898ff693","legacyId":"d07-01"},{"time":"11:30","title":"浅草午餐","desc":"天妇罗（大黑家）、鳗鱼饭、或今半寿喜烧。","icon":"food","id":"d07-02","flex":"flexible","uid":"act_0dc97672443945b597fafa9608c6d0d7","legacyId":"d07-02"},{"time":"13:00","title":"上野公园 + 阿美横町","desc":"⚠️ 东京国立博物馆 12/26–12/31 休馆（2027/1/1 12:00 起开馆）；其他馆年末安排各异，公园本身可逛。阿美横适合买零食伴手礼。","icon":"warning","id":"d07-03","flex":"flexible","uid":"act_5d375b1aa2b34e299d08a62e8d406dc2","legacyId":"d07-03"},{"time":"15:30","title":"秋叶原电器街","desc":"友都八喜、扭蛋会馆、动漫周边。大件电器可退税，注意电压。","icon":"shop","id":"d07-04","flex":"flexible","uid":"act_b7418eefd6284d04a9ecce145c1e1971","legacyId":"d07-04"},{"time":"18:00","title":"晚餐：秋叶原 or 回新宿","desc":"秋叶原居酒屋多；也可回新宿吃。","icon":"food","id":"d07-05","flex":"flexible","uid":"act_c7622405abf547c8837121cc96ea6904","legacyId":"d07-05"}],"tips":["上野主要博物馆年末休馆（东博 12/26–12/31），别把行程全押在美术馆","浅草寺 1/1 初诣人潮爆满，尽量 12/30 完成","秋叶原部分店铺 1/1 休息"]},{"date":"2026-12-31","weekday":"周四","city":"东京","title":"筑地场外市场 · 银座 · 跨年","hotel":"hotel_ginnan","route":["via_inn","tsukiji","ginza","hotel_ginnan"],"items":[{"time":"07:30","title":"新宿退房 → 筑地酒店寄存","desc":"先到 Hotel Ginnan 寄存行李，再逛市场。新宿→筑地约 20–25 分钟。","icon":"train","transit":"地铁","id":"d08-01","flex":"fixed","uid":"act_14d0bb6145f1468991faa24396e986dc","legacyId":"d08-01"},{"time":"08:00","title":"筑地场外市场","desc":"年末最后一天，市场极其拥挤，8 点前到。玉子烧、海胆、金枪鱼丼。","icon":"food","id":"d08-02","flex":"flexible","uid":"act_ec480bce7add4b368f7c30e3fac4c477","legacyId":"d08-02"},{"time":"10:30","title":"银座","desc":"百货 1/1 休息，12/31 多营业至 18:00。银座三越、GINZA SIX。","icon":"shop","id":"d08-03","flex":"flexible","uid":"act_9d0e704327cd448883e26cd7d206a663","legacyId":"d08-03"},{"time":"13:00","title":"午餐：银座寿司 / 天妇罗","desc":"年末名店需预约；也可去百货餐厅层。","icon":"food","id":"d08-04","flex":"flexible","uid":"act_b51db021dece46a798e3f4598f345335","legacyId":"d08-04"},{"time":"15:00","title":"入住 Hotel Ginnan","desc":"地址：中央区筑地 2-15-4。确认明早 04:45 出租车及凌晨退房方式。","icon":"hotel","id":"d08-05","flex":"fixed","locked":true,"uid":"act_208597038fc848659e7ed2484c16425a","legacyId":"d08-05","booking_id":"hotel-ginnan"},{"time":"19:00","title":"跨年晚餐（务必预约）","desc":"12/31 很多餐厅歇业，提前订好。","icon":"food","id":"d08-06","flex":"flexible","uid":"act_cce7ac6311df48f389a82e876e8b97ee","legacyId":"d08-06"},{"time":"22:30","title":"跨年：增上寺 / 明治神宫初诣","desc":"增上寺可看东京塔；明治神宫 0 点后初诣人潮极大，做好排队准备。","icon":"temple","id":"d08-07","flex":"flexible","uid":"act_f7417347301746a08f2488764f4a8e4b","legacyId":"d08-07"}],"tips":["12/31 从新宿换到筑地，先把行李寄到 Hotel Ginnan，别拖着箱子逛市场","筑地场外市场 12/31 营业但 1/1–1/3 多数店铺休息","跨年夜地铁部分线路通宵运行，但极拥挤；回筑地比回新宿近"]},{"date":"2027-01-01","weekday":"周五","city":"东京","title":"东京迪士尼乐园","hotel":"hotel_ginnan","route":["hotel_ginnan","disneyland","hotel_ginnan"],"items":[{"time":"06:45","title":"筑地 → 八丁堀 → 舞滨","desc":"日比谷线换 JR 京叶线，预留 45–60 分钟。","icon":"train","transit":"地铁 + JR","id":"d09-01","flex":"flexible","uid":"act_24abad1a2f8a40aca1b2d1d805ca2cee","legacyId":"d09-01"},{"time":"07:45","title":"抵达乐园排队","desc":"按官方开园时间安排；1/1 是全年最挤的日子之一。","icon":"ticket","id":"d09-02","flex":"fixed","locked":true,"uid":"act_73c137179e97442fb0748e168b50167e","legacyId":"d09-02"},{"time":"08:30","title":"入园（需指定日期票）","desc":"开园前 30 分钟到。先抢 DPA / 40 周年优先入场。","icon":"ticket","id":"d09-03","flex":"fixed","locked":true,"uid":"act_33429599519247369d730f0cf99f2995","legacyId":"d09-03","booking_id":"disney-land"},{"time":"全天","title":"乐园游玩","desc":"建议顺序：美女与野兽 → 飞溅山 → 太空山 → 巡游。午餐错峰 14:00。","icon":"camera","id":"d09-04","flex":"flexible","uid":"act_a0e609e0ecd344719a6685808e4c9275","legacyId":"d09-04"},{"time":"20:30","title":"夜间巡游 / 烟花后离园","desc":"离园高峰在闭园前 30 分钟，可提前或延后 20 分钟走。","icon":"camera","id":"d09-05","flex":"flexible","uid":"act_3d7f9ed77c334aadbb76442dec23a6c0","legacyId":"d09-05"}],"tips":["东京迪士尼已全面实行日期指定票，务必提前在官网购买","1/1–1/3 入园人数全年最高，热门项目排队 120 分钟+","从筑地出发比从新宿少换一次线，但仍建议 06:45 前出门"]},{"date":"2027-01-02","weekday":"周六","city":"东京","title":"东京迪士尼海洋 · 梦幻泉乡","hotel":"hotel_ginnan","route":["hotel_ginnan","disneysea","hotel_ginnan"],"items":[{"time":"06:30","title":"筑地 → 舞滨","desc":"八丁堀换 JR 京叶线，再乘度假区线。","icon":"train","transit":"地铁 + JR","id":"d10-01","flex":"flexible","uid":"act_ac28754bae6749cb8909fd0b290f5eb5","legacyId":"d10-01"},{"time":"07:30","title":"抵达海洋排队","desc":"按官方开园时间入园。","icon":"ticket","id":"d10-02","flex":"fixed","locked":true,"uid":"act_b45ded8c7b2c430f8db468db729dcdb4","legacyId":"d10-02"},{"time":"开园后","title":"梦幻泉乡","desc":"优先冰雪奇缘、乐佩公主；查看 DPA 及排队时间。","icon":"ticket","id":"d10-03","flex":"flexible","uid":"act_443759a388ba4d95a7bec952837159ea","legacyId":"d10-03","booking_id":"disney-sea"},{"time":"下午","title":"翱翔、地心探险、港湾","desc":"按实际开放与等待时间灵活调整。","icon":"camera","id":"d10-04","flex":"flexible","uid":"act_04faa47672f14e699139700ab99b3842","legacyId":"d10-04"},{"time":"19:30","title":"离园返回筑地","desc":"整理行李，确认凌晨送机。","icon":"train","transit":"JR + 地铁","id":"d10-05","flex":"flexible","uid":"act_b77d196f7788463f92a9f176682202ff","legacyId":"d10-05"}],"tips":["今晚住筑地，回酒店比回新宿近；离园后别再安排逛街","迪士尼海洋 1/2 人流极高，开园即入园","今晚务必预约明早 04:45 的出租车去成田"]},{"date":"2027-01-03","weekday":"周日","city":"成田","title":"筑地 → 成田 ✈ 香港","hotel":null,"route":["hotel_ginnan","nrt"],"items":[{"time":"04:30","title":"起床、退房","desc":"前一晚收拾好，前台可能无人，确认钥匙归还方式。","icon":"warning","id":"d11-01","flex":"fixed","locked":true,"uid":"act_a777ed601a9340f39a1100e957ae4783","legacyId":"d11-01"},{"time":"04:45","title":"出租车 筑地 → 成田机场","desc":"约 60–75 分钟，¥25,000–30,000。清晨不堵车。","transit":"出租车","icon":"taxi","id":"d11-02","flex":"fixed","locked":true,"uid":"act_93973d31686f4709be16da7c2a95dcef","legacyId":"d11-02"},{"time":"06:00","title":"抵达成田机场","desc":"UO857 08:15 起飞，国际航班建议提前 2 小时。","icon":"plane","id":"d11-03","flex":"fixed","locked":true,"uid":"act_5da588e6a5ea4b1796c0409c026c4c8f","legacyId":"d11-03"},{"time":"08:15","title":"UO857 成田 → 香港","desc":"结束行程。","icon":"plane","id":"d11-04","flex":"flexible","uid":"act_3ac0048219f34a59afcd24aedc1c4f87","legacyId":"d11-04","booking_id":"flight-uo857"}],"tips":["首班电车到不了 06:15 前，必须打车或前一晚住机场酒店","成田 T? 请核对机票航站楼，UO 多在 T2","退税商品需随身或托运前办理"]}],"bookings":[{"id":"flight-hb2882","type":"flight","title":"HB2882 香港 → 新千岁","date":"2026-12-24","start":"—","end":"13:00","status":"confirmed","locked":true,"source":"行程单","booking_id":"flight-hb2882","from":"HKG 香港国际机场","to":"CTS 新千岁机场","from_place":"hkg","to_place":"cts"},{"id":"flight-jl502","type":"flight","title":"JL502 新千岁 → 羽田","date":"2026-12-26","start":"08:50","end":"10:25","status":"confirmed","locked":true,"source":"用户提供机票 + 航班计划","booking_id":"flight-jl502","from":"CTS 新千岁机场","to":"HND 羽田机场","from_place":"cts","to_place":"hnd","statusNote":"08:50 起飞 / 10:25 到达；以机票为准"},{"id":"flight-uo857","type":"flight","title":"UO857 成田 → 香港","date":"2027-01-03","start":"08:15","end":"—","status":"confirmed","locked":true,"source":"行程单","booking_id":"flight-uo857","from":"NRT 成田机场","to":"HKG 香港国际机场","from_place":"nrt","to_place":"hkg"},{"id":"hotel-otaru","type":"hotel","title":"Otaru Korakuen おたる宏楽園","date":"2026-12-24","endDate":"2026-12-26","status":"confirmed","locked":true,"source":"酒店确认单","booking_id":"hotel-otaru","place_id":"otaru_korakuen","addr":"北海道小樽市新光5-18-2（朝里川温泉）","statusNote":"确认单写 12/24 起 1 晚、11:00 退房；当前行程仍按 2 晚，待确认 12/25 住宿"},{"id":"hotel-haostay","type":"hotel","title":"HAOSTAY 河口湖美術館前","date":"2026-12-26","endDate":"2026-12-28","status":"confirmed","locked":true,"source":"酒店确认单","booking_id":"hotel-haostay","place_id":"haostay","addr":"2793 Kawaguchi, Fujikawaguchiko, Yamanashi"},{"id":"hotel-via-inn","type":"hotel","title":"VIA INN 新宿","date":"2026-12-28","endDate":"2026-12-31","status":"confirmed","locked":true,"source":"酒店确认单","booking_id":"hotel-via-inn","place_id":"via_inn","addr":"5-11-16 Shinjuku, Shinjuku-ku, Tokyo"},{"id":"hotel-ginnan","type":"hotel","title":"Hotel Ginnan ホテル銀杏","date":"2026-12-31","endDate":"2027-01-03","status":"planned","locked":true,"source":"待确认改住筑地","booking_id":"hotel-ginnan","place_id":"hotel_ginnan","addr":"2-15-4 Tsukiji, Chuo-ku, Tokyo"},{"id":"bus-kawaguchiko","type":"bus","title":"河口湖 → 新宿高速巴士","date":"2026-12-28","start":"10:00","end":"12:00","status":"pending","locked":true,"source":"待确认预约","booking_id":"bus-kawaguchiko","from":"河口湖站","to":"新宿站（Busta）"},{"id":"disney-land","type":"ticket","title":"东京迪士尼乐园 1/1","date":"2027-01-01","status":"pending","locked":true,"source":"待确认指定日期票","booking_id":"disney-land","place_id":"disneyland"},{"id":"disney-sea","type":"ticket","title":"东京迪士尼海洋 1/2","date":"2027-01-02","status":"pending","locked":true,"source":"待确认指定日期票","booking_id":"disney-sea","place_id":"disneysea"},{"id":"bus-shinjuku-kawaguchiko","type":"bus","title":"高速巴士 新宿 → 河口湖（富士急行）","date":"2026-12-26","start":"12:45","end":"14:49","status":"confirmed","locked":true,"source":"富士急行确认单","booking_id":"bus-shinjuku-kawaguchiko","from":"バスタ新宿（南口）","to":"音楽と森の美術館／ほとりのホテルBan","booking":"富士急行 订单 3720974 / 受付 3531559","statusNote":"座位 01C/01D · ¥4,400 · 2 位成人"}]},"places":{"hkg":{"id":"hkg","name":"香港国际机场","lat":22.312599,"lon":113.9173,"source":"OpenStreetMap/Nominatim","display_name":"香港國際機場, 東岸路, 赤鱲角, 大嶼山, 離島區, 新界, 香港, 中国"},"cts":{"id":"cts","name":"新千岁机场","lat":42.786787,"lon":141.68296,"source":"OpenStreetMap/Nominatim","display_name":"新千歳空港, 浪漫通り, 千歲市, 石狩振興局, 北海道, 北海道地方, 066-8655, 日本"},"otaru_korakuen":{"id":"otaru_korakuen","name":"おたる宏楽園","lat":43.161656,"lon":141.049953,"source":"OpenStreetMap/Nominatim","display_name":"新光五丁目, 新光, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0152, 日本"},"otaru_canal":{"id":"otaru_canal","name":"小樽运河","lat":43.202023,"lon":141.0006,"source":"OpenStreetMap/Nominatim","display_name":"小樽運河, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0031, 日本"},"sakaimachi":{"id":"sakaimachi","name":"堺町通り","lat":43.190996,"lon":141.006996,"source":"OpenStreetMap/Nominatim","display_name":"小樽堺町郵便局, 堺町通り, 色内一丁目, 東雲町, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0027, 日本"},"kitaichi_glass":{"id":"kitaichi_glass","name":"北一硝子","lat":43.193447,"lon":141.007936,"source":"OpenStreetMap/Nominatim","display_name":"北一硝子特約駐車場, 小樽港線, 色内一丁目, 堺町, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0021, 日本"},"otaru_musicbox":{"id":"otaru_musicbox","name":"小樽音乐盒堂","lat":43.190579,"lon":141.007792,"source":"OpenStreetMap/Nominatim","display_name":"小樽音樂盒堂本館, 入舟線, 入船一丁目, 相生町, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0028, 日本"},"hnd":{"id":"hnd","name":"羽田机场","lat":35.545692,"lon":139.776099,"source":"OpenStreetMap/Nominatim","display_name":"东京国际机场, 羽田空港, 大田區, 东京都/東京都, 144-0041, 日本"},"kawaguchiko":{"id":"kawaguchiko","name":"河口湖","lat":35.51306,"lon":138.744824,"source":"OpenStreetMap/Nominatim","display_name":"河口湖, 富士河口湖町, 南都留郡, 山梨县, 401-0392, 日本"},"haostay":{"id":"haostay","name":"HAOSTAY 河口湖","lat":35.503587,"lon":138.760437,"source":"OpenStreetMap/Nominatim","display_name":"Haostay - Fujikawaguchiko, 青木ヶ原船津線, 船津, 勝山, 富士河口湖町, 南都留郡, 山梨县, 401-0392, 日本"},"oishi_park":{"id":"oishi_park","name":"大石公园","lat":35.52329,"lon":138.746537,"source":"OpenStreetMap/Nominatim","display_name":"大石公園, 大石, 富士河口湖町, 南都留郡, 山梨县, 401-0392, 日本"},"music_forest":{"id":"music_forest","name":"河口湖音乐之森美术馆","lat":35.5177,"lon":138.7665,"source":"manual","display_name":"河口湖畔河口3077-20，人工估算"},"ropeway":{"id":"ropeway","name":"天上山公园缆车","lat":35.50364,"lon":138.777071,"source":"OpenStreetMap/Nominatim","display_name":"天上山公園, 浅川, 富士河口湖町, 南都留郡, 山梨县, 401-0392, 日本"},"shinjuku_station":{"id":"shinjuku_station","name":"新宿站","lat":35.688726,"lon":139.698762,"source":"OpenStreetMap/Nominatim","display_name":"新宿駅;3番出入口, 西新宿一丁目, 西新宿, 新宿区, 东京都/東京都, 160-0023, 日本"},"via_inn":{"id":"via_inn","name":"VIA INN 新宿","lat":35.693326,"lon":139.707415,"source":"OpenStreetMap/Nominatim","display_name":"ヴィアイン新宿, 新宿五丁目, 新宿区, 東京都"},"meiji_jingu":{"id":"meiji_jingu","name":"明治神宫","lat":35.674842,"lon":139.699627,"source":"OpenStreetMap/Nominatim","display_name":"明治神宮, 1, 代々木神園町, 澀谷區, 东京都/東京都, 151-8557, 日本"},"shibuya_crossing":{"id":"shibuya_crossing","name":"涩谷十字路口","lat":35.659495,"lon":139.700498,"source":"OpenStreetMap/Nominatim","display_name":"澀谷路口, 道玄坂, 道玄坂二丁目, 道玄坂, 澀谷區, 东京都/東京都, 150-0043, 日本"},"shinjuku_gyoen":{"id":"shinjuku_gyoen","name":"新宿御苑","lat":35.685072,"lon":139.709547,"source":"OpenStreetMap/Nominatim","display_name":"新宿御苑, 新宿区, 东京都/東京都, 160-0014, 日本"},"sensoji":{"id":"sensoji","name":"浅草寺","lat":35.713403,"lon":139.795526,"source":"OpenStreetMap/Nominatim","display_name":"淺草寺, 1, 浅草二丁目, 浅草, 臺東區, 东京都/東京都, 111-0032, 日本"},"ueno_park":{"id":"ueno_park","name":"上野公园","lat":35.714019,"lon":139.773929,"source":"OpenStreetMap/Nominatim","display_name":"上野恩赐公园, 83, 臺東區, 东京都/東京都, 110-0007, 日本"},"akihabara":{"id":"akihabara","name":"秋叶原","lat":35.701893,"lon":139.774368,"source":"OpenStreetMap/Nominatim","display_name":"秋葉原, 臺東區, 东京都/東京都, 110-0006, 日本"},"tsukiji":{"id":"tsukiji","name":"筑地场外市场","lat":35.665388,"lon":139.770473,"source":"OpenStreetMap/Nominatim","display_name":"築地場外市場, 晴海通り, 築地一丁目, 築地, 中央区, 东京都/東京都, 104-0045, 日本"},"ginza":{"id":"ginza","name":"银座","lat":35.672013,"lon":139.76472,"source":"OpenStreetMap/Nominatim","display_name":"銀座, 中央区, 东京都/東京都, 104-0061, 日本"},"disneyland":{"id":"disneyland","name":"东京迪士尼乐园","lat":35.632659,"lon":139.881417,"source":"OpenStreetMap/Nominatim","display_name":"東京迪士尼樂園;东京迪士尼乐园, 舞浜(大字), 舞浜, 浦安市, 千葉縣, 279-0031, 日本"},"disneysea":{"id":"disneysea","name":"东京迪士尼海洋","lat":35.627259,"lon":139.884411,"source":"OpenStreetMap/Nominatim","display_name":"東京迪士尼海洋, 舞浜, 浦安市, 千葉縣, 279-0031, 日本"},"nrt":{"id":"nrt","name":"成田机场","lat":35.775852,"lon":140.393324,"source":"OpenStreetMap/Nominatim","display_name":"成田國際機場, 成田市, 千葉縣, 286-8585, 日本"},"hotel_ginnan":{"id":"hotel_ginnan","name":"Hotel Ginnan 筑地","lat":35.6681,"lon":139.7723,"source":"manual","display_name":"東京都中央区築地2-15-4（人工估算）"}},"analysis":{"total_planned_km":643.6,"total_optimal_km":640.2,"total_saving_km":3.4,"days":[{"date":"2026-12-24","title":"香港 → 新千岁 → 小樽","planned_km":101.7,"optimal_km":101.7,"saving_km":0.0,"saving_pct":0.0,"backtrack":false,"is_loop":false,"has_air":false,"planned_order":["新千岁机场","おたる宏楽園","小樽运河","おたる宏楽園"],"optimal_order":["新千岁机场","小樽运河","おたる宏楽園","おたる宏楽園"],"legs":[{"from":"新千岁机场","to":"おたる宏楽園","km":86.1,"min":235},{"from":"おたる宏楽園","to":"小樽运河","km":7.8,"min":21},{"from":"小樽运河","to":"おたる宏楽園","km":7.8,"min":21}],"note":""},{"date":"2026-12-25","title":"小樽一日：运河 · 堺町 · 玻璃 · 音乐盒","planned_km":16.4,"optimal_km":15.8,"saving_km":0.6,"saving_pct":3.8,"backtrack":false,"is_loop":true,"has_air":false,"planned_order":["おたる宏楽園","小樽运河","堺町通り","北一硝子","小樽音乐盒堂","おたる宏楽園"],"optimal_order":["おたる宏楽園","北一硝子","小樽运河","堺町通り","小樽音乐盒堂","おたる宏楽園"],"legs":[{"from":"おたる宏楽園","to":"小樽运河","km":7.8,"min":21},{"from":"小樽运河","to":"堺町通り","km":1.7,"min":23},{"from":"堺町通り","to":"北一硝子","km":0.4,"min":5},{"from":"北一硝子","to":"小樽音乐盒堂","km":0.4,"min":5},{"from":"小樽音乐盒堂","to":"おたる宏楽園","km":6.1,"min":17}],"note":""},{"date":"2026-12-26","title":"小樽 → 新千岁 ✈ 羽田 → 新宿 → 河口湖","planned_km":226.0,"optimal_km":226.0,"saving_km":0.0,"saving_pct":0.0,"backtrack":false,"is_loop":false,"has_air":true,"planned_order":["おたる宏楽園","新千岁机场","羽田机场","新宿站","河口湖","HAOSTAY 河口湖"],"optimal_order":["おたる宏楽園","新千岁机场","羽田机场","新宿站","河口湖","HAOSTAY 河口湖"],"legs":[{"from":"おたる宏楽園","to":"新千岁机场","km":86.1,"min":235},{"from":"羽田机场","to":"新宿站","km":22.6,"min":62},{"from":"新宿站","to":"河口湖","km":115.0,"min":314},{"from":"河口湖","to":"HAOSTAY 河口湖","km":2.3,"min":31}],"note":"含航段，顺序由航班决定，不做重排"},{"date":"2026-12-27","title":"富士山一日：大石公园 · 缆车 · 音乐之森","planned_km":10.2,"optimal_km":10.1,"saving_km":0.1,"saving_pct":0.9,"backtrack":false,"is_loop":true,"has_air":false,"planned_order":["HAOSTAY 河口湖","大石公园","河口湖音乐之森美术馆","天上山公园缆车","HAOSTAY 河口湖"],"optimal_order":["HAOSTAY 河口湖","大石公园","河口湖音乐之森美术馆","天上山公园缆车","HAOSTAY 河口湖"],"legs":[{"from":"HAOSTAY 河口湖","to":"大石公园","km":3.3,"min":9},{"from":"大石公园","to":"河口湖音乐之森美术馆","km":2.5,"min":7},{"from":"河口湖音乐之森美术馆","to":"天上山公园缆车","km":2.4,"min":32},{"from":"天上山公园缆车","to":"HAOSTAY 河口湖","km":2.0,"min":27}],"note":""},{"date":"2026-12-28","title":"河口湖 → 新宿","planned_km":114.7,"optimal_km":114.7,"saving_km":-0.0,"saving_pct":-0.0,"backtrack":false,"is_loop":false,"has_air":false,"planned_order":["HAOSTAY 河口湖","新宿站","VIA INN 新宿"],"optimal_order":["HAOSTAY 河口湖","新宿站","VIA INN 新宿"],"legs":[{"from":"HAOSTAY 河口湖","to":"新宿站","km":113.5,"min":310},{"from":"新宿站","to":"VIA INN 新宿","km":1.2,"min":16}],"note":""},{"date":"2026-12-29","title":"明治神宫 · 涩谷 · 新宿御苑（注意休园）","planned_km":10.0,"optimal_km":10.1,"saving_km":-0.1,"saving_pct":-1.1,"backtrack":false,"is_loop":true,"has_air":false,"planned_order":["VIA INN 新宿","明治神宫","涩谷十字路口","新宿御苑","VIA INN 新宿"],"optimal_order":["VIA INN 新宿","明治神宫","涩谷十字路口","新宿御苑","VIA INN 新宿"],"legs":[{"from":"VIA INN 新宿","to":"明治神宫","km":2.8,"min":8},{"from":"明治神宫","to":"涩谷十字路口","km":2.2,"min":29},{"from":"涩谷十字路口","to":"新宿御苑","km":3.8,"min":10},{"from":"新宿御苑","to":"VIA INN 新宿","km":1.2,"min":16}],"note":""},{"date":"2026-12-30","title":"浅草 · 上野 · 秋叶原","planned_km":23.0,"optimal_km":21.8,"saving_km":1.2,"saving_pct":5.0,"backtrack":false,"is_loop":true,"has_air":false,"planned_order":["VIA INN 新宿","浅草寺","上野公园","秋叶原","VIA INN 新宿"],"optimal_order":["VIA INN 新宿","上野公园","浅草寺","秋叶原","VIA INN 新宿"],"legs":[{"from":"VIA INN 新宿","to":"浅草寺","km":10.7,"min":29},{"from":"浅草寺","to":"上野公园","km":2.5,"min":7},{"from":"上野公园","to":"秋叶原","km":1.8,"min":24},{"from":"秋叶原","to":"VIA INN 新宿","km":8.0,"min":22}],"note":""},{"date":"2026-12-31","title":"筑地场外市场 · 银座 · 跨年","planned_km":10.7,"optimal_km":9.0,"saving_km":1.7,"saving_pct":15.7,"backtrack":true,"is_loop":false,"has_air":false,"planned_order":["VIA INN 新宿","筑地场外市场","银座","Hotel Ginnan 筑地"],"optimal_order":["VIA INN 新宿","银座","筑地场外市场","Hotel Ginnan 筑地"],"legs":[{"from":"VIA INN 新宿","to":"筑地场外市场","km":8.4,"min":23},{"from":"筑地场外市场","to":"银座","km":1.2,"min":16},{"from":"银座","to":"Hotel Ginnan 筑地","km":1.1,"min":15}],"note":""},{"date":"2027-01-01","title":"东京迪士尼乐园","planned_km":27.6,"optimal_km":27.6,"saving_km":-0.0,"saving_pct":-0.0,"backtrack":false,"is_loop":true,"has_air":false,"planned_order":["Hotel Ginnan 筑地","东京迪士尼乐园","Hotel Ginnan 筑地"],"optimal_order":["Hotel Ginnan 筑地","东京迪士尼乐园","Hotel Ginnan 筑地"],"legs":[{"from":"Hotel Ginnan 筑地","to":"东京迪士尼乐园","km":13.8,"min":38},{"from":"东京迪士尼乐园","to":"Hotel Ginnan 筑地","km":13.8,"min":38}],"note":""},{"date":"2027-01-02","title":"东京迪士尼海洋 · 梦幻泉乡","planned_km":28.8,"optimal_km":28.9,"saving_km":-0.1,"saving_pct":-0.2,"backtrack":false,"is_loop":true,"has_air":false,"planned_order":["Hotel Ginnan 筑地","东京迪士尼海洋","Hotel Ginnan 筑地"],"optimal_order":["Hotel Ginnan 筑地","东京迪士尼海洋","Hotel Ginnan 筑地"],"legs":[{"from":"Hotel Ginnan 筑地","to":"东京迪士尼海洋","km":14.4,"min":39},{"from":"东京迪士尼海洋","to":"Hotel Ginnan 筑地","km":14.4,"min":39}],"note":""},{"date":"2027-01-03","title":"筑地 → 成田 ✈ 香港","planned_km":74.5,"optimal_km":74.5,"saving_km":-0.0,"saving_pct":-0.0,"backtrack":false,"is_loop":false,"has_air":false,"planned_order":["Hotel Ginnan 筑地","成田机场"],"optimal_order":["Hotel Ginnan 筑地","成田机场"],"legs":[{"from":"Hotel Ginnan 筑地","to":"成田机场","km":74.5,"min":203}],"note":""}],"cross_day_repeats":[{"place":"小樽运河","dates":["2026-12-24","2026-12-25"],"count":2},{"place":"新宿站","dates":["2026-12-26","2026-12-28"],"count":2}],"findings":[{"tag":"跨天 · 约 16 km","title":"12/31 与 1/2 的筑地重复往返","desc":"12/31 从新宿往返筑地/银座，1/2 又要把行李搬到筑地。若酒店可改，建议 12/31 起住 Hotel Ginnan：省一次往返，1/1–1/2 去迪士尼也更近。"},{"tag":"行李","title":"1/2 换酒店 + 迪士尼海洋","desc":"全程最累的一天。建议 1/1 晚把大件行李用宅急便寄到 Hotel Ginnan（约 ¥2,000，次日达），1/2 只带随身包去舞滨。"},{"tag":"已优化 · 省 2.8 km","title":"12/27 河口湖改为顺时针","desc":"大石公园（上午顺光）→ 音乐之森 → 天上山缆车（16:40 日落）→ 酒店，不再东西折返。"},{"tag":"行程失效","title":"12/29 新宿御苑休园","desc":"12/29–1/3 年末年始休园。建议改为代代木公园 + 原宿/涩谷，或换成东京都厅展望室。"},{"tag":"注意","title":"12/30 上野主要博物馆休馆","desc":"东京国立博物馆 12/26–12/31 休馆（2027/1/1 12:00 起开馆）；12/30 当天以上野公园、阿美横町、秋叶原为主。"},{"tag":"必要成本","title":"12/26 河口湖支线","desc":"羽田→河口湖单程 2.5–3 小时，往返是看富士山的必要成本，不算回头路；建议高速巴士提前订票。"},{"tag":"时间风险","title":"1/3 清晨去成田","desc":"08:15 起飞，04:45 必须从筑地打车出发（约 60–75 分钟）。首班电车赶不上，务必前一晚预约出租车。"}],"method":"Haversine 直线距离 × 1.3 路程系数；中间点全排列求最短顺序；起终点按实际固定。"},"guide":{"weather":[{"city":"小樽 / 札幌","temp":"-4℃ ~ 1℃","note":"积雪、路面结冰，体感更冷"},{"city":"河口湖","temp":"-6℃ ~ 5℃","note":"早晚温差大，湖边风冷"},{"city":"东京","temp":"2℃ ~ 12℃","note":"干燥少雨，室内暖气足"}],"tips":[{"cat":"行前与证件","icon":"🛂","items":["护照有效期需覆盖回程后 6 个月；日本签证与护照放在一起，随身不要托运。","打印或离线保存：机票行程单、全部酒店确认单、旅行保险单、行程表（入境可能询问）。","建议购买含「滑雪/冬季运动」与「医疗运送」的旅行保险，北海道雪地摔伤理赔很常见。","把护照、签证、机票拍照存手机加密相册，并留一份给家人。","中国驻日本大使馆：03-3403-3065；外交部全球领事保护热线：+86-10-12308。"]},{"cat":"天气与穿衣","icon":"🧥","items":["洋葱式穿法：发热内衣 + 毛衣 + 羽绒服；室内暖气很足，方便穿脱最重要。","鞋子必须防水防滑，建议带简易冰爪（北海道便利店/药妆店可买）。","手套、围巾、帽子必备；河口湖看富士山时风大，体感比市区低 5℃。","带润唇膏、护手霜、保湿霜；日本冬天室内非常干。","暖宝宝多带几片，相机电池在低温下掉电快，备一块。"]},{"cat":"交通","icon":"🚄","items":["本行程不需要 JR Pass：跨区主要靠飞机，市内用 IC 卡单程即可。","iPhone 可在「钱包」直接加 Suica；Android 建议到机场买 Welcome Suica 或 PASMO。","12/26 羽田→河口湖高速巴士、12/28 河口湖→新宿巴士都要提前网上预约，年末满座风险高。","大件行李建议用「宅急便」跨酒店寄送（约 ¥2,000/件，次日达），1/2 换酒店尤其需要。","出租车贵但必要：雪夜回朝里川温泉、1/3 清晨去成田，建议让酒店前台帮忙叫车。","新宿站是迷宫：认准「东口」「南口」「西口」再出站，跟地面导航走。"]},{"cat":"支付与免税","icon":"💳","items":["仍要带现金：小樽市场、神社、部分小店只收现金，建议人均 3–5 万日元。","Visa / Mastercard 覆盖率高；支付宝、微信在药妆店和百货部分可用。","日本计划自 2026 年 11 月起改为「离境退税」：购物先付含税价，离境时在机场统一退税，务必保留小票与商品。","免税商品（消耗品）离境前不要拆封；衣服、包等可直接使用但需随身带购物记录。","便利店可刷 IC 卡，也可以直接用 Suica 结账。"]},{"cat":"年末年始特别提醒","icon":"🎍","items":["12/31 很多餐厅、小店提前关门，跨年晚餐务必提前预约。","1/1 大部分百货、电器店休息；银座、新宿的购物请安排在 12/30 前。","1/1–1/3 神社初诣人潮巨大，明治神宫、浅草寺周边会交通管制。","1/2 起百货开卖福袋，排队很早；如果不想挤，避开上午。","1/1、1/2 是迪士尼全年最挤的两天，热门项目排队 120 分钟起。"]},{"cat":"迪士尼","icon":"🎫","items":["东京迪士尼已全面实行「日期指定票」，必须在官网或官方 App 提前购买，现场不卖当天票。","善用 DPA（付费快速通行）与 40 周年优先入场，开园前 30–60 分钟到门口。","1/2 换酒店当天，行李可寄存在舞滨站投币柜，或前一晚用宅急便寄到 Hotel Ginnan。","园内可带水壶；便当需在指定野餐区吃，不能边走边吃。","晚上离园高峰在闭园前 30 分钟，可提前或延后 20 分钟错峰。"]},{"cat":"温泉与旅馆","icon":"♨️","items":["入浴前先淋浴；毛巾不要放进浴池；长发盘起。","多数温泉不接受明显纹身，可提前问旅馆是否有私汤或贴纸。","浴衣穿法：左襟压右襟（活人穿法），腰带系在腰上。","一泊二食的晚餐时间通常固定，入住时确认；迟到可能吃不到。","旅馆拖鞋只在室内穿，不要穿到街上。"]},{"cat":"安全与紧急","icon":"🆘","items":["报警 110，火警/急救 119；日本观光厅 24 小时热线 050-3816-2787（中英文）。","地震时：蹲下护头、远离玻璃，不要乘电梯；海边注意海啸警报。","护照丢失：先到就近警察署报案拿「遺失届」，再联系中国驻日使馆补办旅行证。","雪地行走小步慢走，双手不要插口袋；上下台阶扶扶手。","日本医院夜间急诊费用高，保险单据留好。"]},{"cat":"网络与 App","icon":"📱","items":["推荐 eSIM（出发前装好）或随身 WiFi；北海道部分山区信号弱，提前下离线地图。","必备 App：Google Maps、乘换案内、Tabelog、东京迪士尼官方 App、Suica。","把本页面「添加到主屏幕」，离线也能打开行程。","便利店有免费 WiFi，但需要注册；酒店 WiFi 最稳。"]},{"cat":"礼仪与常用语","icon":"🙇","items":["不用给小费；电车内保持安静、不要打电话；不边走边吃。","排队严格按顺序，电梯靠左站（东京）。","すみません（不好意思 / 劳驾）——最万能的一句。","ありがとうございます（谢谢）；お会計お願いします（请结账）。","これはいくらですか（多少钱）；トイレはどこですか（洗手间在哪）。","予約しています（我有预约）；免税でお願いします（请办免税）。"]}],"rainy":[{"city":"小樽","plan":"北一硝子三号馆、音乐盒堂、LeTAO、小樽市立美术馆；室内逛街为主。"},{"city":"河口湖","plan":"河口湖音乐盒之森、富士山博物馆、温泉；放弃大石公园与缆车。"},{"city":"东京","plan":"teamLab Planets、银座/新宿百货、东京国立博物馆（12/26–12/31 休馆，1/1 12:00 起开馆）、歌舞伎町。"}],"checklist":[{"group":"证件与文件","items":["护照 + 日本签证","机票行程单（离线）","酒店确认单（4 家）","旅行保险单","护照/签证复印件","证件照 2 张备用"]},{"group":"电子设备","items":["手机 + 充电器","充电宝（≤100Wh，随身）","日本 A 型插头/转换头","eSIM 已激活","相机 + 备用电池","离线地图已下载"]},{"group":"衣物","items":["羽绒服","发热内衣 ×3","毛衣 ×2","防水防滑鞋","手套 / 围巾 / 帽子","墨镜（雪地反光）","睡衣 / 浴衣（旅馆有）"]},{"group":"随身与药品","items":["常用药 / 感冒药 / 肠胃药","创可贴 + 跌打药","暖宝宝","折叠伞","零钱包（硬币多）","购物袋","保温杯"]},{"group":"行前待办","items":["迪士尼 1/1、1/2 指定日期票","羽田→河口湖巴士预约","河口湖→新宿巴士预约","1/3 清晨出租车预约","12/31 跨年晚餐预约","信用卡开通境外支付","下载并登录 Suica"]}]},"generated":"2026-12-11"};
+const DATA = {"itinerary":{"meta":{"title":"北海道 · 富士山 · 东京","subtitle":"2026 圣诞—2027 元旦 11 日行程","traveler":"王嘉琪","start":"2026-12-24","end":"2027-01-03","version":"0.11.0","source":"TravelItinerary.pdf (签证行程单)","updated":"2026-12-11","pending":[{"text":"UO857 成田航站楼（T2/T3）","status":"待确认"},{"text":"1/1、1/2 迪士尼指定日期票","status":"待确认"},{"text":"12/28 河口湖→新宿巴士时间与预约","status":"待确认"},{"text":"1/3 04:45 筑地→成田出租车","status":"待确认"}],"base_hash":"8d6b6b3ef318","base_version":"0.11.0+8d6b6b3ef318"},"flights":[{"date":"2026-12-24","no":"HB2882","from":"HKG 香港","to":"CTS 新千岁","dep":"—","arr":"13:00","note":"抵达后入境、取行李约 40 分钟"},{"date":"2026-12-26","no":"JL502","from":"CTS 新千岁","to":"HND 羽田","dep":"08:50","arr":"10:25","note":"08:50 起飞 / 10:25 到达；以机票为准"},{"date":"2027-01-03","no":"UO857","from":"NRT 成田","to":"HKG 香港","dep":"08:15","arr":"—","note":"国际航班建议 06:15 前到机场"}],"hotels":[{"id":"otaru_korakuen","name":"Otaru Korakuen おたる宏楽園","addr":"北海道小樽市新光5-18-2（朝里川温泉）","checkin":"2026-12-24","checkout":"2026-12-26","nights":2,"phone":"0134-54-8221","note":"温泉旅馆，在小樽市区以南的朝里川温泉，距小樽站/小樽築港站约 15 分钟车程；确认单写 12/24 起 1 晚、11:00 退房，与当前 2 晚不一致，待确认 12/25 住宿"},{"id":"haostay","name":"HAOSTAY 河口湖美術館前","addr":"2793 Kawaguchi, Fujikawaguchiko, Yamanashi","checkin":"2026-12-26","checkout":"2026-12-28","nights":2,"phone":"055-525-7217"},{"id":"via_inn","name":"VIA INN 新宿","addr":"5-11-16 Shinjuku, Shinjuku-ku, Tokyo","checkin":"2026-12-28","checkout":"2026-12-31","nights":3,"phone":"03-3226-5489"},{"id":"hotel_ginnan","name":"Hotel Ginnan ホテル銀杏","addr":"2-15-4 Tsukiji, Chuo-ku, Tokyo","checkin":"2026-12-31","checkout":"2027-01-03","nights":3,"phone":"—"}],"days":[{"date":"2026-12-24","weekday":"周四","city":"小樽","title":"香港 → 新千岁 → 小樽","hotel":"otaru_korakuen","route":["cts","otaru_korakuen","otaru_canal","otaru_korakuen"],"items":[{"time":"上午","title":"香港国际机场出发","desc":"HB2882 直飞新千岁。建议提前 2.5 小时到机场；冬季航班可能除冰延误。","icon":"plane","id":"d01-01","flex":"fixed","locked":true,"uid":"act_99a410928d0341f7ac2f87b63cb4a356","legacyId":"d01-01","booking_id":"flight-hb2882"},{"time":"13:00","title":"抵达新千岁机场 CTS","desc":"入境 + 取行李约 40 分钟。到达层 JR 站直接买票。","icon":"plane","id":"d01-02","flex":"fixed","locked":true,"uid":"act_9ccfd35ee6644b2294b22a7dc01899c7","legacyId":"d01-02"},{"time":"14:00","title":"JR 快速 Airport 号 → 小樽築港","desc":"约 60–70 分钟，¥1,910 左右。在小樽築港站下车，比小樽站离酒店更近。雪季可能晚点。","transit":"JR 快速エアポート","icon":"train","id":"d01-03","flex":"fixed","uid":"act_b90b26382a38479ba8808994b7112492","legacyId":"d01-03"},{"time":"15:15","title":"出租车 → 朝里川温泉","desc":"小樽築港站打车约 12–15 分钟，¥2,000 左右。酒店在朝里川温泉，不在运河边。","transit":"出租车","icon":"taxi","id":"d01-04","flex":"fixed","uid":"act_413b9726b1e343429a2cde5f7f9d3e5e","legacyId":"d01-04"},{"time":"15:45","title":"入住 おたる宏楽園","desc":"温泉旅馆，放行李、换浴衣，先泡一次汤。房间若含晚餐，确认用餐时间。","icon":"hotel","id":"d01-05","flex":"fixed","locked":true,"uid":"act_db226d5081c440e2a60cc8240217c789","legacyId":"d01-05","booking_id":"hotel-otaru"},{"time":"18:30","title":"晚餐：旅馆会席料理","desc":"北海道海鲜 + 和牛会席，建议订「一泊二食」套餐，省去雪夜找餐厅。","icon":"food","id":"d01-06","flex":"flexible","uid":"act_4fd2eabaf3864c2d9e1c1af84994210c","legacyId":"d01-06"},{"time":"20:00","title":"（可选）小樽运河夜景","desc":"打车约 15 分钟、¥2,500 左右；雪夜路滑，若累了就留在旅馆泡汤。","icon":"camera","id":"d01-07","flex":"optional","optional":true,"uid":"act_61441043e3c64faf8333e1fa04bd80ce","legacyId":"d01-07"}],"tips":["酒店在朝里川温泉（小樽市区以南），不是运河旁，订房时确认小樽站/小樽築港站送迎","北海道 12 月路面结冰，务必穿防滑鞋或买简易冰爪","JR 新千岁→小樽末班约 22:00，航班延误时改乘机场巴士","旅馆一般有露天风吕，抵达当晚泡汤可解飞行疲劳"]},{"date":"2026-12-25","weekday":"周五","city":"小樽","title":"小樽一日：运河 · 堺町 · 玻璃 · 音乐盒","hotel":"otaru_korakuen","route":["otaru_korakuen","otaru_canal","sakaimachi","kitaichi_glass","otaru_musicbox","otaru_korakuen"],"items":[{"time":"08:00","title":"旅馆早餐 / 退房前寄存行李","desc":"确认晚上回旅馆的送迎或打车方式；行李可先放旅馆。","icon":"food","id":"d02-01","flex":"fixed","locked":true,"uid":"act_dc9851a10dbd49eb8be8dfd3cfb84e98","legacyId":"d02-01"},{"time":"09:00","title":"送迎车 / 出租车 → 小樽站","desc":"约 15 分钟。若旅馆有免费送迎，提前一晚预约。","transit":"酒店送迎","icon":"bus","id":"d02-02","flex":"fixed","uid":"act_1cc5ca97fc994cdcaf254f7a7ec4ee4f","legacyId":"d02-02"},{"time":"09:30","title":"三角市场 海鲜早餐","desc":"小樽站旁，海鲜丼/蟹汤。市场窄小拥挤，早去不用排队。","icon":"food","id":"d02-03","flex":"flexible","uid":"act_8c6039186f18472e82cc136be3d47eaf","legacyId":"d02-03"},{"time":"10:30","title":"小樽运河 + 仓库群","desc":"白天看石造仓库，可逛运河旁的手作小店。从三角市场步行约 10 分钟。","icon":"camera","id":"d02-04","flex":"flexible","uid":"act_344ef712831f430b9053b0463370287a","legacyId":"d02-04"},{"time":"11:30","title":"堺町通り 逛街 + 午餐","desc":"小樽最热闹的老街，甜点店密集。午餐推荐若鸡时代（炸鸡）或海鲜食堂。","icon":"shop","id":"d02-05","flex":"flexible","uid":"act_5f2bb81cae544bd8b9c27a5e30bcdbf3","legacyId":"d02-05"},{"time":"13:00","title":"北一硝子 三号馆","desc":"仓库改造的玻璃工艺品店，煤油灯咖啡馆值得进去坐 20 分钟。","icon":"shop","id":"d02-06","flex":"flexible","uid":"act_30c5c78d724148df844831a6cded1d77","legacyId":"d02-06"},{"time":"14:30","title":"小樽音乐盒堂 本馆","desc":"门口蒸汽钟每 15 分钟鸣响；二楼可 DIY 音乐盒（约 30–45 分钟）。","icon":"shop","id":"d02-07","flex":"flexible","uid":"act_fa6043ac70e74895a2d898b87cada7be","legacyId":"d02-07"},{"time":"16:00","title":"LeTAO 本店 / 甜品休息","desc":"双层芝士蛋糕 + 热红茶，二楼窗边可看街景。","icon":"food","id":"d02-08","flex":"flexible","uid":"act_e2a5f22d5b484a73ad1841ad82f87001","legacyId":"d02-08"},{"time":"17:30","title":"（可选）天狗山夜景","desc":"缆车 4 分钟上山，俯瞰小樽港夜景。冬季末班约 20:00，风大注意保暖。","icon":"camera","id":"d02-09","flex":"optional","optional":true,"uid":"act_5c0b4824a9e64c0c8f02a595514f09c9","legacyId":"d02-09"},{"time":"19:00","title":"晚餐 + 打车回旅馆泡汤","desc":"推荐小樽啤酒仓库或运河旁居酒屋；回朝里川温泉打车约 15 分钟。","icon":"food","id":"d02-10","flex":"flexible","uid":"act_83a45d6b3a21453fb5b45a27b705269f","legacyId":"d02-10"}],"tips":["全天步行约 5 km，雪地耗体力，预留休息","音乐盒堂、北一硝子可退税，带护照","天狗山缆车遇强风会停运，出发前看官网","酒店在朝里川温泉，晚上回程打车约 ¥2,500，可请餐厅叫车"]},{"date":"2026-12-26","weekday":"周六","city":"河口湖","title":"小樽 → 新千岁 ✈ 羽田 → 新宿 → 河口湖","hotel":"haostay","route":["otaru_korakuen","cts","hnd","shinjuku_station","kawaguchiko","haostay"],"items":[{"time":"06:00","title":"早餐（简餐）、退房","desc":"确认单退房时间为 11:00；当天赶 08:50 航班，06:00 前退房。提前一晚和前台确认早退与早餐，或改便利店简餐。","icon":"hotel","id":"d03-01","flex":"fixed","uid":"act_53a334abe831490c8d1b7ead0d17cb17","legacyId":"d03-01"},{"time":"06:20","title":"出租车 → 小樽築港站","desc":"约 15 分钟；清晨车少，提前一晚预约出租车或确认旅馆送迎。","transit":"出租车","icon":"taxi","id":"d03-02","flex":"fixed","uid":"act_d65779218a2d442a9a646ccea5b571e4","legacyId":"d03-02"},{"time":"06:45","title":"JR 小樽築港 → 新千岁机场","desc":"JR 快速エアポート约 55–65 分钟，07:45 左右到新千岁；国内线提前 45 分钟到登机口。","transit":"JR 快速エアポート","icon":"train","id":"d03-03","flex":"fixed","uid":"act_ba3ad724818546a99ee3bebf0426cee5","legacyId":"d03-03"},{"time":"08:50","title":"JL502 新千岁 → 羽田","desc":"JL502 计划 08:50 起飞、10:25 到羽田（以机票为准）。国内线提前 45 分钟到登机口。","icon":"plane","id":"d03-04","flex":"flexible","uid":"act_2cbc06a3f50143a8b72a57fc7ade8fb5","legacyId":"d03-04","booking_id":"flight-jl502","locked":true},{"time":"10:45","title":"羽田机场 → 新宿站","desc":"京急空港线到品川换 JR 山手线，约 50 分钟，¥600 左右；11:40 前后到新宿。","transit":"京急 + JR","icon":"train","id":"d03-05","flex":"fixed","uid":"act_140dafbcc92840a5b44522ceee40183c","legacyId":"d03-05"},{"time":"12:00","title":"バスタ新宿 取票 / 午餐","desc":"新宿站南口步行约 5 分钟到バスタ新宿；先确认站台和车票，再买简餐在上车前吃。","icon":"food","id":"d03-09","flex":"fixed","uid":"act_7065003a67cc47de9037c3b81b0da472","legacyId":"d03-09"},{"time":"12:45","title":"高速巴士 新宿 → 河口湖（富士急行）","desc":"バスタ新宿（南口）12:45 发，14:49 到「音楽と森の美術館／ほとりのホテルBan」。座位 01C/01D，订单 3720974，受付 3531559，¥4,400。12:30 前到 3F 检票口。","transit":"富士急行高速巴士","icon":"bus","id":"d03-10","flex":"fixed","locked":true,"uid":"act_4dc083b017514a84b8caf5a594e8a514","legacyId":"d03-10","booking_id":"bus-shinjuku-kawaguchiko"},{"time":"14:55","title":"巴士站 → HAOSTAY 河口湖美術館前","desc":"在「音楽と森の美術館／ほとりのホテルBan」下车，打车约 5 分钟（约 ¥1,200）；沿湖步行约 20 分钟，拖行李建议打车。","icon":"taxi","id":"d03-06","flex":"flexible","uid":"act_115ad88c7a794130b54045d17c96b571","legacyId":"d03-06"},{"time":"15:15","title":"入住 HAOSTAY 河口湖美術館前","desc":"放行李后可去湖边看日落，富士山在西南方向。","icon":"hotel","id":"d03-07","flex":"fixed","locked":true,"uid":"act_4caf1520c3b8461bbe427767f6cb8ee9","legacyId":"d03-07","booking_id":"hotel-haostay"},{"time":"18:30","title":"晚餐：ほうとう（馎饦）","desc":"山梨乡土料理，味噌南瓜宽面，冬天暖身。推荐「小作」「不動」。","icon":"food","id":"d03-08","flex":"flexible","uid":"act_454f6f2168ec443ebb003a8963edafa5","legacyId":"d03-08"}],"tips":["JL502 计划 08:50 起飞、10:25 到羽田；国内线提前 45 分钟到登机口","12/26 高速巴士已订：バスタ新宿 12:45 → 音楽と森の美術館 14:49，座位 01C/01D，¥4,400","航班延误赶不上巴士时，改 JR 中央线到大月，再转富士急行到河口湖；新宿→大月约 1 小时，大月→河口湖约 50 分钟","河口湖冬季气温 -5℃ 至 5℃，比东京冷很多"]},{"date":"2026-12-27","weekday":"周日","city":"河口湖","title":"富士山一日：大石公园 · 缆车 · 音乐之森","hotel":"haostay","route":["haostay","oishi_park","music_forest","ropeway","haostay"],"items":[{"time":"08:00","title":"酒店早餐","desc":"确认当天富士山能见度，可看酒店窗景或富士山 live camera。","icon":"food","id":"d04-01","flex":"flexible","uid":"act_eb045a20f7194d0484a204539a746749","legacyId":"d04-01"},{"time":"09:00","title":"河口湖周游巴士 → 大石公园","desc":"红线巴士约 30 分钟。冬季扫帚草已收割，但富士山+湖面倒影最经典。","transit":"河口湖周游巴士 红线","icon":"bus","id":"d04-02","flex":"flexible","uid":"act_493ed2f9057e4ae58a5f6a2025ccfb8a","legacyId":"d04-02"},{"time":"10:30","title":"湖畔散步 / 河口湖大桥","desc":"沿湖北岸走一段，风小的时候湖面如镜。","icon":"camera","id":"d04-03","flex":"flexible","uid":"act_a94032d7250344aaa18923f882922710","legacyId":"d04-03"},{"time":"12:00","title":"午餐：湖畔ほうとう","desc":"大石公园附近选择少，可回河口湖站周边吃。","icon":"food","id":"d04-04","flex":"flexible","uid":"act_e00040b042ff4676a75018e6cd449a4c","legacyId":"d04-04"},{"time":"13:30","title":"河口湖音乐盒之森美术馆","desc":"欧式庭园 + 自动演奏乐器。逛 1.5 小时后去缆车，顺路不用折返。","icon":"camera","id":"d04-05","flex":"flexible","uid":"act_1366b136f8934957b2740562d4eee410","legacyId":"d04-05"},{"time":"15:30","title":"天上山公园 缆车","desc":"3 分钟到山顶，正面看富士山与河口湖。15:30 上山正好赶上 16:40 日落，排队约 30–60 分钟。","icon":"camera","id":"d04-06","flex":"flexible","uid":"act_bc6445678da44b7d8caf0538184f6aa4","legacyId":"d04-06"},{"time":"17:30","title":"回酒店泡温泉 / 休息","desc":"HAOSTAY 有富士山景浴场，日落前后视野最佳。","icon":"onsen","id":"d04-07","flex":"flexible","uid":"act_455808772e5f43dc83a4e4160b2d8362","legacyId":"d04-07"},{"time":"19:00","title":"晚餐","desc":"酒店周边餐厅少，可在河口湖站前解决或便利店补给。","icon":"food","id":"d04-08","flex":"flexible","uid":"act_ebae312a599349aa9590ba874c790f06","legacyId":"d04-08"}],"tips":["冬季富士山可见率全年最高，但下午易起云，把观景安排在上午","周游巴士 1 日券 ¥1,500，红线班次约 15–30 分钟一班","缆车山顶气温比湖边低 3–5℃，带帽子手套"]},{"date":"2026-12-28","weekday":"周一","city":"东京","title":"河口湖 → 新宿","hotel":"via_inn","route":["haostay","shinjuku_station","via_inn"],"items":[{"time":"08:30","title":"早餐、退房","desc":"行李可让酒店暂存，或直接带上巴士。","icon":"hotel","id":"d05-01","flex":"fixed","locked":true,"uid":"act_406c063d82494e61972654f7127236a7","legacyId":"d05-01"},{"time":"10:00","title":"高速巴士 河口湖 → 新宿","desc":"富士急行巴士，约 1 小时 45 分钟，直达新宿高速巴士总站（Busta）。","transit":"富士急行巴士","icon":"bus","id":"d05-02","flex":"fixed","locked":true,"uid":"act_5ef00f7a227f4d3cb6bcb8f5a4ca55dc","legacyId":"d05-02","booking_id":"bus-kawaguchiko"},{"time":"12:00","title":"抵达新宿 / 寄存行李","desc":"酒店 15:00 才能入住，可先寄存。Busta 到 VIA INN 步行约 8 分钟。","icon":"hotel","id":"d05-03","flex":"flexible","uid":"act_979cf3b66ac0411e97b2d33bf852ece1","legacyId":"d05-03"},{"time":"12:30","title":"午餐：新宿思い出横丁 / 拉面","desc":"思い出横丁烧鸟氛围好；或一兰、Afuri 柚子盐拉面。","icon":"food","id":"d05-04","flex":"flexible","uid":"act_b9231f0b130e4aae8f2a49150322b507","legacyId":"d05-04"},{"time":"14:00","title":"新宿逛街","desc":"伊势丹、LUMINE、歌舞伎町；都厅展望室免费（南展望室开放至 17:30 左右）。","icon":"shop","id":"d05-05","flex":"flexible","uid":"act_1e3adbb841604c6188ddfbe1870789c2","legacyId":"d05-05"},{"time":"17:00","title":"入住 VIA INN 新宿","desc":"地址：新宿区新宿 5-11-16，离新宿三丁目站最近。","icon":"hotel","id":"d05-06","flex":"fixed","locked":true,"uid":"act_ad4447fddb8142e59773aacf2d2c7c5c","legacyId":"d05-06","booking_id":"hotel-via-inn"},{"time":"18:30","title":"晚餐 + 早点休息","desc":"接下来 5 晚都住这里，可把大件行李整理好。","icon":"food","id":"d05-07","flex":"flexible","uid":"act_ee3fb02649ff4d2eb542a97f26cabd57","legacyId":"d05-07"}],"tips":["河口湖→新宿巴士需预约，节假日易满","新宿站被称为「迷宫」，认准东口/南口再出站","都厅展望室免费，但年末年始可能休馆，去前查官网"]},{"date":"2026-12-29","weekday":"周二","city":"东京","title":"明治神宫 · 涩谷 · 新宿御苑（注意休园）","hotel":"via_inn","route":["via_inn","meiji_jingu","shibuya_crossing","shinjuku_gyoen","via_inn"],"items":[{"time":"09:00","title":"明治神宫","desc":"都内最神圣的森林，参道很长。12 月底仍有余叶，清晨人少。","icon":"temple","id":"d06-01","flex":"flexible","uid":"act_9358d30999834a4f81715140a12e26a9","legacyId":"d06-01"},{"time":"11:00","title":"原宿 竹下通 / 表参道","desc":"可丽饼、古着、表参道建筑巡礼。午餐在表参道或涩谷。","icon":"shop","id":"d06-02","flex":"flexible","uid":"act_c34ab4009672445abe30bf41c80d20fd","legacyId":"d06-02"},{"time":"13:30","title":"涩谷十字路口 + Shibuya Sky","desc":"Shibuya Sky 需提前订日落时段（16:00 左右），冬季日落约 16:40。","icon":"camera","id":"d06-03","flex":"flexible","uid":"act_efbc2ca2fc604b1891fd2c4a506b52fe","legacyId":"d06-03"},{"time":"16:30","title":"新宿御苑（原计划）","desc":"⚠️ 12/29–1/3 年末年始休园，且周一休园。此点建议改为代代木公园或直接回新宿。","icon":"warning","id":"d06-04","flex":"flexible","uid":"act_1550bfcf530e432d9d8c354ca0aa9860","legacyId":"d06-04"},{"time":"18:00","title":"新宿晚餐","desc":"推荐思出横丁、烧肉或百货地下美食。","icon":"food","id":"d06-05","flex":"flexible","uid":"act_2215a205941d4de594b1c5fb5ec3de82","legacyId":"d06-05"}],"tips":["新宿御苑年末年始休园，这是行程里最需要调整的一点","Shibuya Sky 日落场次提前 2 周售罄，尽快订","明治神宫 12/31 深夜有初诣，人会非常多"]},{"date":"2026-12-30","weekday":"周三","city":"东京","title":"浅草 · 上野 · 秋叶原","hotel":"via_inn","route":["via_inn","sensoji","ueno_park","akihabara","via_inn"],"items":[{"time":"09:00","title":"浅草寺 + 仲见世","desc":"雷门、五重塔、仲见世小吃。9 点前到可拍到空街。","icon":"temple","id":"d07-01","flex":"flexible","uid":"act_136cc1b24ab9449abffb4ba0898ff693","legacyId":"d07-01"},{"time":"11:30","title":"浅草午餐","desc":"天妇罗（大黑家）、鳗鱼饭、或今半寿喜烧。","icon":"food","id":"d07-02","flex":"flexible","uid":"act_0dc97672443945b597fafa9608c6d0d7","legacyId":"d07-02"},{"time":"13:00","title":"上野公园 + 阿美横町","desc":"⚠️ 东京国立博物馆 12/26–12/31 休馆（2027/1/1 12:00 起开馆）；其他馆年末安排各异，公园本身可逛。阿美横适合买零食伴手礼。","icon":"warning","id":"d07-03","flex":"flexible","uid":"act_5d375b1aa2b34e299d08a62e8d406dc2","legacyId":"d07-03"},{"time":"15:30","title":"秋叶原电器街","desc":"友都八喜、扭蛋会馆、动漫周边。大件电器可退税，注意电压。","icon":"shop","id":"d07-04","flex":"flexible","uid":"act_b7418eefd6284d04a9ecce145c1e1971","legacyId":"d07-04"},{"time":"18:00","title":"晚餐：秋叶原 or 回新宿","desc":"秋叶原居酒屋多；也可回新宿吃。","icon":"food","id":"d07-05","flex":"flexible","uid":"act_c7622405abf547c8837121cc96ea6904","legacyId":"d07-05"}],"tips":["上野主要博物馆年末休馆（东博 12/26–12/31），别把行程全押在美术馆","浅草寺 1/1 初诣人潮爆满，尽量 12/30 完成","秋叶原部分店铺 1/1 休息"]},{"date":"2026-12-31","weekday":"周四","city":"东京","title":"筑地场外市场 · 银座 · 跨年","hotel":"hotel_ginnan","route":["via_inn","tsukiji","ginza","hotel_ginnan"],"items":[{"time":"07:30","title":"新宿退房 → 筑地酒店寄存","desc":"先到 Hotel Ginnan 寄存行李，再逛市场。新宿→筑地约 20–25 分钟。","icon":"train","transit":"地铁","id":"d08-01","flex":"fixed","uid":"act_14d0bb6145f1468991faa24396e986dc","legacyId":"d08-01"},{"time":"08:00","title":"筑地场外市场","desc":"年末最后一天，市场极其拥挤，8 点前到。玉子烧、海胆、金枪鱼丼。","icon":"food","id":"d08-02","flex":"flexible","uid":"act_ec480bce7add4b368f7c30e3fac4c477","legacyId":"d08-02"},{"time":"10:30","title":"银座","desc":"百货 1/1 休息，12/31 多营业至 18:00。银座三越、GINZA SIX。","icon":"shop","id":"d08-03","flex":"flexible","uid":"act_9d0e704327cd448883e26cd7d206a663","legacyId":"d08-03"},{"time":"13:00","title":"午餐：银座寿司 / 天妇罗","desc":"年末名店需预约；也可去百货餐厅层。","icon":"food","id":"d08-04","flex":"flexible","uid":"act_b51db021dece46a798e3f4598f345335","legacyId":"d08-04"},{"time":"15:00","title":"入住 Hotel Ginnan","desc":"地址：中央区筑地 2-15-4。确认明早 04:45 出租车及凌晨退房方式。","icon":"hotel","id":"d08-05","flex":"fixed","locked":true,"uid":"act_208597038fc848659e7ed2484c16425a","legacyId":"d08-05","booking_id":"hotel-ginnan"},{"time":"19:00","title":"跨年晚餐（务必预约）","desc":"12/31 很多餐厅歇业，提前订好。","icon":"food","id":"d08-06","flex":"flexible","uid":"act_cce7ac6311df48f389a82e876e8b97ee","legacyId":"d08-06"},{"time":"22:30","title":"跨年：增上寺 / 明治神宫初诣","desc":"增上寺可看东京塔；明治神宫 0 点后初诣人潮极大，做好排队准备。","icon":"temple","id":"d08-07","flex":"flexible","uid":"act_f7417347301746a08f2488764f4a8e4b","legacyId":"d08-07"}],"tips":["12/31 从新宿换到筑地，先把行李寄到 Hotel Ginnan，别拖着箱子逛市场","筑地场外市场 12/31 营业但 1/1–1/3 多数店铺休息","跨年夜地铁部分线路通宵运行，但极拥挤；回筑地比回新宿近"]},{"date":"2027-01-01","weekday":"周五","city":"东京","title":"东京迪士尼乐园","hotel":"hotel_ginnan","route":["hotel_ginnan","disneyland","hotel_ginnan"],"items":[{"time":"06:45","title":"筑地 → 八丁堀 → 舞滨","desc":"日比谷线换 JR 京叶线，预留 45–60 分钟。","icon":"train","transit":"地铁 + JR","id":"d09-01","flex":"flexible","uid":"act_24abad1a2f8a40aca1b2d1d805ca2cee","legacyId":"d09-01"},{"time":"07:45","title":"抵达乐园排队","desc":"按官方开园时间安排；1/1 是全年最挤的日子之一。","icon":"ticket","id":"d09-02","flex":"fixed","locked":true,"uid":"act_73c137179e97442fb0748e168b50167e","legacyId":"d09-02"},{"time":"08:30","title":"入园（需指定日期票）","desc":"开园前 30 分钟到。先抢 DPA / 40 周年优先入场。","icon":"ticket","id":"d09-03","flex":"fixed","locked":true,"uid":"act_33429599519247369d730f0cf99f2995","legacyId":"d09-03","booking_id":"disney-land"},{"time":"全天","title":"乐园游玩","desc":"建议顺序：美女与野兽 → 飞溅山 → 太空山 → 巡游。午餐错峰 14:00。","icon":"camera","id":"d09-04","flex":"flexible","uid":"act_a0e609e0ecd344719a6685808e4c9275","legacyId":"d09-04"},{"time":"20:30","title":"夜间巡游 / 烟花后离园","desc":"离园高峰在闭园前 30 分钟，可提前或延后 20 分钟走。","icon":"camera","id":"d09-05","flex":"flexible","uid":"act_3d7f9ed77c334aadbb76442dec23a6c0","legacyId":"d09-05"}],"tips":["东京迪士尼已全面实行日期指定票，务必提前在官网购买","1/1–1/3 入园人数全年最高，热门项目排队 120 分钟+","从筑地出发比从新宿少换一次线，但仍建议 06:45 前出门"]},{"date":"2027-01-02","weekday":"周六","city":"东京","title":"东京迪士尼海洋 · 梦幻泉乡","hotel":"hotel_ginnan","route":["hotel_ginnan","disneysea","hotel_ginnan"],"items":[{"time":"06:30","title":"筑地 → 舞滨","desc":"八丁堀换 JR 京叶线，再乘度假区线。","icon":"train","transit":"地铁 + JR","id":"d10-01","flex":"flexible","uid":"act_ac28754bae6749cb8909fd0b290f5eb5","legacyId":"d10-01"},{"time":"07:30","title":"抵达海洋排队","desc":"按官方开园时间入园。","icon":"ticket","id":"d10-02","flex":"fixed","locked":true,"uid":"act_b45ded8c7b2c430f8db468db729dcdb4","legacyId":"d10-02"},{"time":"开园后","title":"梦幻泉乡","desc":"优先冰雪奇缘、乐佩公主；查看 DPA 及排队时间。","icon":"ticket","id":"d10-03","flex":"flexible","uid":"act_443759a388ba4d95a7bec952837159ea","legacyId":"d10-03","booking_id":"disney-sea"},{"time":"下午","title":"翱翔、地心探险、港湾","desc":"按实际开放与等待时间灵活调整。","icon":"camera","id":"d10-04","flex":"flexible","uid":"act_04faa47672f14e699139700ab99b3842","legacyId":"d10-04"},{"time":"19:30","title":"离园返回筑地","desc":"整理行李，确认凌晨送机。","icon":"train","transit":"JR + 地铁","id":"d10-05","flex":"flexible","uid":"act_b77d196f7788463f92a9f176682202ff","legacyId":"d10-05"}],"tips":["今晚住筑地，回酒店比回新宿近；离园后别再安排逛街","迪士尼海洋 1/2 人流极高，开园即入园","今晚务必预约明早 04:45 的出租车去成田"]},{"date":"2027-01-03","weekday":"周日","city":"成田","title":"筑地 → 成田 ✈ 香港","hotel":null,"route":["hotel_ginnan","nrt"],"items":[{"time":"04:30","title":"起床、退房","desc":"前一晚收拾好，前台可能无人，确认钥匙归还方式。","icon":"warning","id":"d11-01","flex":"fixed","locked":true,"uid":"act_a777ed601a9340f39a1100e957ae4783","legacyId":"d11-01"},{"time":"04:45","title":"出租车 筑地 → 成田机场","desc":"约 60–75 分钟，¥25,000–30,000。清晨不堵车。","transit":"出租车","icon":"taxi","id":"d11-02","flex":"fixed","locked":true,"uid":"act_93973d31686f4709be16da7c2a95dcef","legacyId":"d11-02"},{"time":"06:00","title":"抵达成田机场","desc":"UO857 08:15 起飞，国际航班建议提前 2 小时。","icon":"plane","id":"d11-03","flex":"fixed","locked":true,"uid":"act_5da588e6a5ea4b1796c0409c026c4c8f","legacyId":"d11-03"},{"time":"08:15","title":"UO857 成田 → 香港","desc":"结束行程。","icon":"plane","id":"d11-04","flex":"flexible","uid":"act_3ac0048219f34a59afcd24aedc1c4f87","legacyId":"d11-04","booking_id":"flight-uo857"}],"tips":["首班电车到不了 06:15 前，必须打车或前一晚住机场酒店","成田 T? 请核对机票航站楼，UO 多在 T2","退税商品需随身或托运前办理"]}],"bookings":[{"id":"flight-hb2882","type":"flight","title":"HB2882 香港 → 新千岁","date":"2026-12-24","start":"—","end":"13:00","status":"confirmed","locked":true,"source":"行程单","booking_id":"flight-hb2882","from":"HKG 香港国际机场","to":"CTS 新千岁机场","from_place":"hkg","to_place":"cts"},{"id":"flight-jl502","type":"flight","title":"JL502 新千岁 → 羽田","date":"2026-12-26","start":"08:50","end":"10:25","status":"confirmed","locked":true,"source":"用户提供机票 + 航班计划","booking_id":"flight-jl502","from":"CTS 新千岁机场","to":"HND 羽田机场","from_place":"cts","to_place":"hnd","statusNote":"08:50 起飞 / 10:25 到达；以机票为准"},{"id":"flight-uo857","type":"flight","title":"UO857 成田 → 香港","date":"2027-01-03","start":"08:15","end":"—","status":"confirmed","locked":true,"source":"行程单","booking_id":"flight-uo857","from":"NRT 成田机场","to":"HKG 香港国际机场","from_place":"nrt","to_place":"hkg"},{"id":"hotel-otaru","type":"hotel","title":"Otaru Korakuen おたる宏楽園","date":"2026-12-24","endDate":"2026-12-26","status":"confirmed","locked":true,"source":"酒店确认单","booking_id":"hotel-otaru","place_id":"otaru_korakuen","addr":"北海道小樽市新光5-18-2（朝里川温泉）","statusNote":"确认单写 12/24 起 1 晚、11:00 退房；当前行程仍按 2 晚，待确认 12/25 住宿"},{"id":"hotel-haostay","type":"hotel","title":"HAOSTAY 河口湖美術館前","date":"2026-12-26","endDate":"2026-12-28","status":"confirmed","locked":true,"source":"酒店确认单","booking_id":"hotel-haostay","place_id":"haostay","addr":"2793 Kawaguchi, Fujikawaguchiko, Yamanashi"},{"id":"hotel-via-inn","type":"hotel","title":"VIA INN 新宿","date":"2026-12-28","endDate":"2026-12-31","status":"confirmed","locked":true,"source":"酒店确认单","booking_id":"hotel-via-inn","place_id":"via_inn","addr":"5-11-16 Shinjuku, Shinjuku-ku, Tokyo"},{"id":"hotel-ginnan","type":"hotel","title":"Hotel Ginnan ホテル銀杏","date":"2026-12-31","endDate":"2027-01-03","status":"planned","locked":true,"source":"待确认改住筑地","booking_id":"hotel-ginnan","place_id":"hotel_ginnan","addr":"2-15-4 Tsukiji, Chuo-ku, Tokyo"},{"id":"bus-kawaguchiko","type":"bus","title":"河口湖 → 新宿高速巴士","date":"2026-12-28","start":"10:00","end":"12:00","status":"pending","locked":true,"source":"待确认预约","booking_id":"bus-kawaguchiko","from":"河口湖站","to":"新宿站（Busta）"},{"id":"disney-land","type":"ticket","title":"东京迪士尼乐园 1/1","date":"2027-01-01","status":"pending","locked":true,"source":"待确认指定日期票","booking_id":"disney-land","place_id":"disneyland"},{"id":"disney-sea","type":"ticket","title":"东京迪士尼海洋 1/2","date":"2027-01-02","status":"pending","locked":true,"source":"待确认指定日期票","booking_id":"disney-sea","place_id":"disneysea"},{"id":"bus-shinjuku-kawaguchiko","type":"bus","title":"高速巴士 新宿 → 河口湖（富士急行）","date":"2026-12-26","start":"12:45","end":"14:49","status":"confirmed","locked":true,"source":"富士急行确认单","booking_id":"bus-shinjuku-kawaguchiko","from":"バスタ新宿（南口）","to":"音楽と森の美術館／ほとりのホテルBan","booking":"富士急行 订单 3720974 / 受付 3531559","statusNote":"座位 01C/01D · ¥4,400 · 2 位成人"}]},"places":{"hkg":{"id":"hkg","name":"香港国际机场","lat":22.312599,"lon":113.9173,"source":"OpenStreetMap/Nominatim","display_name":"香港國際機場, 東岸路, 赤鱲角, 大嶼山, 離島區, 新界, 香港, 中国"},"cts":{"id":"cts","name":"新千岁机场","lat":42.786787,"lon":141.68296,"source":"OpenStreetMap/Nominatim","display_name":"新千歳空港, 浪漫通り, 千歲市, 石狩振興局, 北海道, 北海道地方, 066-8655, 日本"},"otaru_korakuen":{"id":"otaru_korakuen","name":"おたる宏楽園","lat":43.161656,"lon":141.049953,"source":"OpenStreetMap/Nominatim","display_name":"新光五丁目, 新光, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0152, 日本"},"otaru_canal":{"id":"otaru_canal","name":"小樽运河","lat":43.202023,"lon":141.0006,"source":"OpenStreetMap/Nominatim","display_name":"小樽運河, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0031, 日本"},"sakaimachi":{"id":"sakaimachi","name":"堺町通り","lat":43.190996,"lon":141.006996,"source":"OpenStreetMap/Nominatim","display_name":"小樽堺町郵便局, 堺町通り, 色内一丁目, 東雲町, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0027, 日本"},"kitaichi_glass":{"id":"kitaichi_glass","name":"北一硝子","lat":43.193447,"lon":141.007936,"source":"OpenStreetMap/Nominatim","display_name":"北一硝子特約駐車場, 小樽港線, 色内一丁目, 堺町, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0021, 日本"},"otaru_musicbox":{"id":"otaru_musicbox","name":"小樽音乐盒堂","lat":43.190579,"lon":141.007792,"source":"OpenStreetMap/Nominatim","display_name":"小樽音樂盒堂本館, 入舟線, 入船一丁目, 相生町, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0028, 日本"},"hnd":{"id":"hnd","name":"羽田机场","lat":35.545692,"lon":139.776099,"source":"OpenStreetMap/Nominatim","display_name":"东京国际机场, 羽田空港, 大田區, 东京都/東京都, 144-0041, 日本"},"kawaguchiko":{"id":"kawaguchiko","name":"河口湖","lat":35.51306,"lon":138.744824,"source":"OpenStreetMap/Nominatim","display_name":"河口湖, 富士河口湖町, 南都留郡, 山梨县, 401-0392, 日本"},"haostay":{"id":"haostay","name":"HAOSTAY 河口湖","lat":35.503587,"lon":138.760437,"source":"OpenStreetMap/Nominatim","display_name":"Haostay - Fujikawaguchiko, 青木ヶ原船津線, 船津, 勝山, 富士河口湖町, 南都留郡, 山梨县, 401-0392, 日本"},"oishi_park":{"id":"oishi_park","name":"大石公园","lat":35.52329,"lon":138.746537,"source":"OpenStreetMap/Nominatim","display_name":"大石公園, 大石, 富士河口湖町, 南都留郡, 山梨县, 401-0392, 日本"},"music_forest":{"id":"music_forest","name":"河口湖音乐之森美术馆","lat":35.5177,"lon":138.7665,"source":"manual","display_name":"河口湖畔河口3077-20，人工估算"},"ropeway":{"id":"ropeway","name":"天上山公园缆车","lat":35.50364,"lon":138.777071,"source":"OpenStreetMap/Nominatim","display_name":"天上山公園, 浅川, 富士河口湖町, 南都留郡, 山梨县, 401-0392, 日本"},"shinjuku_station":{"id":"shinjuku_station","name":"新宿站","lat":35.688726,"lon":139.698762,"source":"OpenStreetMap/Nominatim","display_name":"新宿駅;3番出入口, 西新宿一丁目, 西新宿, 新宿区, 东京都/東京都, 160-0023, 日本"},"via_inn":{"id":"via_inn","name":"VIA INN 新宿","lat":35.693326,"lon":139.707415,"source":"OpenStreetMap/Nominatim","display_name":"ヴィアイン新宿, 新宿五丁目, 新宿区, 東京都"},"meiji_jingu":{"id":"meiji_jingu","name":"明治神宫","lat":35.674842,"lon":139.699627,"source":"OpenStreetMap/Nominatim","display_name":"明治神宮, 1, 代々木神園町, 澀谷區, 东京都/東京都, 151-8557, 日本"},"shibuya_crossing":{"id":"shibuya_crossing","name":"涩谷十字路口","lat":35.659495,"lon":139.700498,"source":"OpenStreetMap/Nominatim","display_name":"澀谷路口, 道玄坂, 道玄坂二丁目, 道玄坂, 澀谷區, 东京都/東京都, 150-0043, 日本"},"shinjuku_gyoen":{"id":"shinjuku_gyoen","name":"新宿御苑","lat":35.685072,"lon":139.709547,"source":"OpenStreetMap/Nominatim","display_name":"新宿御苑, 新宿区, 东京都/東京都, 160-0014, 日本"},"sensoji":{"id":"sensoji","name":"浅草寺","lat":35.713403,"lon":139.795526,"source":"OpenStreetMap/Nominatim","display_name":"淺草寺, 1, 浅草二丁目, 浅草, 臺東區, 东京都/東京都, 111-0032, 日本"},"ueno_park":{"id":"ueno_park","name":"上野公园","lat":35.714019,"lon":139.773929,"source":"OpenStreetMap/Nominatim","display_name":"上野恩赐公园, 83, 臺東區, 东京都/東京都, 110-0007, 日本"},"akihabara":{"id":"akihabara","name":"秋叶原","lat":35.701893,"lon":139.774368,"source":"OpenStreetMap/Nominatim","display_name":"秋葉原, 臺東區, 东京都/東京都, 110-0006, 日本"},"tsukiji":{"id":"tsukiji","name":"筑地场外市场","lat":35.665388,"lon":139.770473,"source":"OpenStreetMap/Nominatim","display_name":"築地場外市場, 晴海通り, 築地一丁目, 築地, 中央区, 东京都/東京都, 104-0045, 日本"},"ginza":{"id":"ginza","name":"银座","lat":35.672013,"lon":139.76472,"source":"OpenStreetMap/Nominatim","display_name":"銀座, 中央区, 东京都/東京都, 104-0061, 日本"},"disneyland":{"id":"disneyland","name":"东京迪士尼乐园","lat":35.632659,"lon":139.881417,"source":"OpenStreetMap/Nominatim","display_name":"東京迪士尼樂園;东京迪士尼乐园, 舞浜(大字), 舞浜, 浦安市, 千葉縣, 279-0031, 日本"},"disneysea":{"id":"disneysea","name":"东京迪士尼海洋","lat":35.627259,"lon":139.884411,"source":"OpenStreetMap/Nominatim","display_name":"東京迪士尼海洋, 舞浜, 浦安市, 千葉縣, 279-0031, 日本"},"nrt":{"id":"nrt","name":"成田机场","lat":35.775852,"lon":140.393324,"source":"OpenStreetMap/Nominatim","display_name":"成田國際機場, 成田市, 千葉縣, 286-8585, 日本"},"hotel_ginnan":{"id":"hotel_ginnan","name":"Hotel Ginnan 筑地","lat":35.6681,"lon":139.7723,"source":"manual","display_name":"東京都中央区築地2-15-4（人工估算）"}},"analysis":{"total_planned_km":643.6,"total_optimal_km":640.2,"total_saving_km":3.4,"days":[{"date":"2026-12-24","title":"香港 → 新千岁 → 小樽","planned_km":101.7,"optimal_km":101.7,"saving_km":0.0,"saving_pct":0.0,"backtrack":false,"is_loop":false,"has_air":false,"planned_order":["新千岁机场","おたる宏楽園","小樽运河","おたる宏楽園"],"optimal_order":["新千岁机场","小樽运河","おたる宏楽園","おたる宏楽園"],"legs":[{"from":"新千岁机场","to":"おたる宏楽園","km":86.1,"min":235},{"from":"おたる宏楽園","to":"小樽运河","km":7.8,"min":21},{"from":"小樽运河","to":"おたる宏楽園","km":7.8,"min":21}],"note":""},{"date":"2026-12-25","title":"小樽一日：运河 · 堺町 · 玻璃 · 音乐盒","planned_km":16.4,"optimal_km":15.8,"saving_km":0.6,"saving_pct":3.8,"backtrack":false,"is_loop":true,"has_air":false,"planned_order":["おたる宏楽園","小樽运河","堺町通り","北一硝子","小樽音乐盒堂","おたる宏楽園"],"optimal_order":["おたる宏楽園","北一硝子","小樽运河","堺町通り","小樽音乐盒堂","おたる宏楽園"],"legs":[{"from":"おたる宏楽園","to":"小樽运河","km":7.8,"min":21},{"from":"小樽运河","to":"堺町通り","km":1.7,"min":23},{"from":"堺町通り","to":"北一硝子","km":0.4,"min":5},{"from":"北一硝子","to":"小樽音乐盒堂","km":0.4,"min":5},{"from":"小樽音乐盒堂","to":"おたる宏楽園","km":6.1,"min":17}],"note":""},{"date":"2026-12-26","title":"小樽 → 新千岁 ✈ 羽田 → 新宿 → 河口湖","planned_km":226.0,"optimal_km":226.0,"saving_km":0.0,"saving_pct":0.0,"backtrack":false,"is_loop":false,"has_air":true,"planned_order":["おたる宏楽園","新千岁机场","羽田机场","新宿站","河口湖","HAOSTAY 河口湖"],"optimal_order":["おたる宏楽園","新千岁机场","羽田机场","新宿站","河口湖","HAOSTAY 河口湖"],"legs":[{"from":"おたる宏楽園","to":"新千岁机场","km":86.1,"min":235},{"from":"羽田机场","to":"新宿站","km":22.6,"min":62},{"from":"新宿站","to":"河口湖","km":115.0,"min":314},{"from":"河口湖","to":"HAOSTAY 河口湖","km":2.3,"min":31}],"note":"含航段，顺序由航班决定，不做重排"},{"date":"2026-12-27","title":"富士山一日：大石公园 · 缆车 · 音乐之森","planned_km":10.2,"optimal_km":10.1,"saving_km":0.1,"saving_pct":0.9,"backtrack":false,"is_loop":true,"has_air":false,"planned_order":["HAOSTAY 河口湖","大石公园","河口湖音乐之森美术馆","天上山公园缆车","HAOSTAY 河口湖"],"optimal_order":["HAOSTAY 河口湖","大石公园","河口湖音乐之森美术馆","天上山公园缆车","HAOSTAY 河口湖"],"legs":[{"from":"HAOSTAY 河口湖","to":"大石公园","km":3.3,"min":9},{"from":"大石公园","to":"河口湖音乐之森美术馆","km":2.5,"min":7},{"from":"河口湖音乐之森美术馆","to":"天上山公园缆车","km":2.4,"min":32},{"from":"天上山公园缆车","to":"HAOSTAY 河口湖","km":2.0,"min":27}],"note":""},{"date":"2026-12-28","title":"河口湖 → 新宿","planned_km":114.7,"optimal_km":114.7,"saving_km":-0.0,"saving_pct":-0.0,"backtrack":false,"is_loop":false,"has_air":false,"planned_order":["HAOSTAY 河口湖","新宿站","VIA INN 新宿"],"optimal_order":["HAOSTAY 河口湖","新宿站","VIA INN 新宿"],"legs":[{"from":"HAOSTAY 河口湖","to":"新宿站","km":113.5,"min":310},{"from":"新宿站","to":"VIA INN 新宿","km":1.2,"min":16}],"note":""},{"date":"2026-12-29","title":"明治神宫 · 涩谷 · 新宿御苑（注意休园）","planned_km":10.0,"optimal_km":10.1,"saving_km":-0.1,"saving_pct":-1.1,"backtrack":false,"is_loop":true,"has_air":false,"planned_order":["VIA INN 新宿","明治神宫","涩谷十字路口","新宿御苑","VIA INN 新宿"],"optimal_order":["VIA INN 新宿","明治神宫","涩谷十字路口","新宿御苑","VIA INN 新宿"],"legs":[{"from":"VIA INN 新宿","to":"明治神宫","km":2.8,"min":8},{"from":"明治神宫","to":"涩谷十字路口","km":2.2,"min":29},{"from":"涩谷十字路口","to":"新宿御苑","km":3.8,"min":10},{"from":"新宿御苑","to":"VIA INN 新宿","km":1.2,"min":16}],"note":""},{"date":"2026-12-30","title":"浅草 · 上野 · 秋叶原","planned_km":23.0,"optimal_km":21.8,"saving_km":1.2,"saving_pct":5.0,"backtrack":false,"is_loop":true,"has_air":false,"planned_order":["VIA INN 新宿","浅草寺","上野公园","秋叶原","VIA INN 新宿"],"optimal_order":["VIA INN 新宿","上野公园","浅草寺","秋叶原","VIA INN 新宿"],"legs":[{"from":"VIA INN 新宿","to":"浅草寺","km":10.7,"min":29},{"from":"浅草寺","to":"上野公园","km":2.5,"min":7},{"from":"上野公园","to":"秋叶原","km":1.8,"min":24},{"from":"秋叶原","to":"VIA INN 新宿","km":8.0,"min":22}],"note":""},{"date":"2026-12-31","title":"筑地场外市场 · 银座 · 跨年","planned_km":10.7,"optimal_km":9.0,"saving_km":1.7,"saving_pct":15.7,"backtrack":true,"is_loop":false,"has_air":false,"planned_order":["VIA INN 新宿","筑地场外市场","银座","Hotel Ginnan 筑地"],"optimal_order":["VIA INN 新宿","银座","筑地场外市场","Hotel Ginnan 筑地"],"legs":[{"from":"VIA INN 新宿","to":"筑地场外市场","km":8.4,"min":23},{"from":"筑地场外市场","to":"银座","km":1.2,"min":16},{"from":"银座","to":"Hotel Ginnan 筑地","km":1.1,"min":15}],"note":""},{"date":"2027-01-01","title":"东京迪士尼乐园","planned_km":27.6,"optimal_km":27.6,"saving_km":-0.0,"saving_pct":-0.0,"backtrack":false,"is_loop":true,"has_air":false,"planned_order":["Hotel Ginnan 筑地","东京迪士尼乐园","Hotel Ginnan 筑地"],"optimal_order":["Hotel Ginnan 筑地","东京迪士尼乐园","Hotel Ginnan 筑地"],"legs":[{"from":"Hotel Ginnan 筑地","to":"东京迪士尼乐园","km":13.8,"min":38},{"from":"东京迪士尼乐园","to":"Hotel Ginnan 筑地","km":13.8,"min":38}],"note":""},{"date":"2027-01-02","title":"东京迪士尼海洋 · 梦幻泉乡","planned_km":28.8,"optimal_km":28.9,"saving_km":-0.1,"saving_pct":-0.2,"backtrack":false,"is_loop":true,"has_air":false,"planned_order":["Hotel Ginnan 筑地","东京迪士尼海洋","Hotel Ginnan 筑地"],"optimal_order":["Hotel Ginnan 筑地","东京迪士尼海洋","Hotel Ginnan 筑地"],"legs":[{"from":"Hotel Ginnan 筑地","to":"东京迪士尼海洋","km":14.4,"min":39},{"from":"东京迪士尼海洋","to":"Hotel Ginnan 筑地","km":14.4,"min":39}],"note":""},{"date":"2027-01-03","title":"筑地 → 成田 ✈ 香港","planned_km":74.5,"optimal_km":74.5,"saving_km":-0.0,"saving_pct":-0.0,"backtrack":false,"is_loop":false,"has_air":false,"planned_order":["Hotel Ginnan 筑地","成田机场"],"optimal_order":["Hotel Ginnan 筑地","成田机场"],"legs":[{"from":"Hotel Ginnan 筑地","to":"成田机场","km":74.5,"min":203}],"note":""}],"cross_day_repeats":[{"place":"小樽运河","dates":["2026-12-24","2026-12-25"],"count":2},{"place":"新宿站","dates":["2026-12-26","2026-12-28"],"count":2}],"findings":[{"tag":"跨天 · 约 16 km","title":"12/31 与 1/2 的筑地重复往返","desc":"12/31 从新宿往返筑地/银座，1/2 又要把行李搬到筑地。若酒店可改，建议 12/31 起住 Hotel Ginnan：省一次往返，1/1–1/2 去迪士尼也更近。"},{"tag":"行李","title":"1/2 换酒店 + 迪士尼海洋","desc":"全程最累的一天。建议 1/1 晚把大件行李用宅急便寄到 Hotel Ginnan（约 ¥2,000，次日达），1/2 只带随身包去舞滨。"},{"tag":"已优化 · 省 2.8 km","title":"12/27 河口湖改为顺时针","desc":"大石公园（上午顺光）→ 音乐之森 → 天上山缆车（16:40 日落）→ 酒店，不再东西折返。"},{"tag":"行程失效","title":"12/29 新宿御苑休园","desc":"12/29–1/3 年末年始休园。建议改为代代木公园 + 原宿/涩谷，或换成东京都厅展望室。"},{"tag":"注意","title":"12/30 上野主要博物馆休馆","desc":"东京国立博物馆 12/26–12/31 休馆（2027/1/1 12:00 起开馆）；12/30 当天以上野公园、阿美横町、秋叶原为主。"},{"tag":"必要成本","title":"12/26 河口湖支线","desc":"羽田→河口湖单程 2.5–3 小时，往返是看富士山的必要成本，不算回头路；建议高速巴士提前订票。"},{"tag":"时间风险","title":"1/3 清晨去成田","desc":"08:15 起飞，04:45 必须从筑地打车出发（约 60–75 分钟）。首班电车赶不上，务必前一晚预约出租车。"}],"method":"Haversine 直线距离 × 1.3 路程系数；中间点全排列求最短顺序；起终点按实际固定。"},"guide":{"weather":[{"city":"小樽 / 札幌","temp":"-4℃ ~ 1℃","note":"积雪、路面结冰，体感更冷"},{"city":"河口湖","temp":"-6℃ ~ 5℃","note":"早晚温差大，湖边风冷"},{"city":"东京","temp":"2℃ ~ 12℃","note":"干燥少雨，室内暖气足"}],"tips":[{"cat":"行前与证件","icon":"🛂","items":["护照有效期需覆盖回程后 6 个月；日本签证与护照放在一起，随身不要托运。","打印或离线保存：机票行程单、全部酒店确认单、旅行保险单、行程表（入境可能询问）。","建议购买含「滑雪/冬季运动」与「医疗运送」的旅行保险，北海道雪地摔伤理赔很常见。","把护照、签证、机票拍照存手机加密相册，并留一份给家人。","中国驻日本大使馆：03-3403-3065；外交部全球领事保护热线：+86-10-12308。"]},{"cat":"天气与穿衣","icon":"🧥","items":["洋葱式穿法：发热内衣 + 毛衣 + 羽绒服；室内暖气很足，方便穿脱最重要。","鞋子必须防水防滑，建议带简易冰爪（北海道便利店/药妆店可买）。","手套、围巾、帽子必备；河口湖看富士山时风大，体感比市区低 5℃。","带润唇膏、护手霜、保湿霜；日本冬天室内非常干。","暖宝宝多带几片，相机电池在低温下掉电快，备一块。"]},{"cat":"交通","icon":"🚄","items":["本行程不需要 JR Pass：跨区主要靠飞机，市内用 IC 卡单程即可。","iPhone 可在「钱包」直接加 Suica；Android 建议到机场买 Welcome Suica 或 PASMO。","12/26 羽田→河口湖高速巴士、12/28 河口湖→新宿巴士都要提前网上预约，年末满座风险高。","大件行李建议用「宅急便」跨酒店寄送（约 ¥2,000/件，次日达），1/2 换酒店尤其需要。","出租车贵但必要：雪夜回朝里川温泉、1/3 清晨去成田，建议让酒店前台帮忙叫车。","新宿站是迷宫：认准「东口」「南口」「西口」再出站，跟地面导航走。"]},{"cat":"支付与免税","icon":"💳","items":["仍要带现金：小樽市场、神社、部分小店只收现金，建议人均 3–5 万日元。","Visa / Mastercard 覆盖率高；支付宝、微信在药妆店和百货部分可用。","日本计划自 2026 年 11 月起改为「离境退税」：购物先付含税价，离境时在机场统一退税，务必保留小票与商品。","免税商品（消耗品）离境前不要拆封；衣服、包等可直接使用但需随身带购物记录。","便利店可刷 IC 卡，也可以直接用 Suica 结账。"]},{"cat":"年末年始特别提醒","icon":"🎍","items":["12/31 很多餐厅、小店提前关门，跨年晚餐务必提前预约。","1/1 大部分百货、电器店休息；银座、新宿的购物请安排在 12/30 前。","1/1–1/3 神社初诣人潮巨大，明治神宫、浅草寺周边会交通管制。","1/2 起百货开卖福袋，排队很早；如果不想挤，避开上午。","1/1、1/2 是迪士尼全年最挤的两天，热门项目排队 120 分钟起。"]},{"cat":"迪士尼","icon":"🎫","items":["东京迪士尼已全面实行「日期指定票」，必须在官网或官方 App 提前购买，现场不卖当天票。","善用 DPA（付费快速通行）与 40 周年优先入场，开园前 30–60 分钟到门口。","1/2 换酒店当天，行李可寄存在舞滨站投币柜，或前一晚用宅急便寄到 Hotel Ginnan。","园内可带水壶；便当需在指定野餐区吃，不能边走边吃。","晚上离园高峰在闭园前 30 分钟，可提前或延后 20 分钟错峰。"]},{"cat":"温泉与旅馆","icon":"♨️","items":["入浴前先淋浴；毛巾不要放进浴池；长发盘起。","多数温泉不接受明显纹身，可提前问旅馆是否有私汤或贴纸。","浴衣穿法：左襟压右襟（活人穿法），腰带系在腰上。","一泊二食的晚餐时间通常固定，入住时确认；迟到可能吃不到。","旅馆拖鞋只在室内穿，不要穿到街上。"]},{"cat":"安全与紧急","icon":"🆘","items":["报警 110，火警/急救 119；日本观光厅 24 小时热线 050-3816-2787（中英文）。","地震时：蹲下护头、远离玻璃，不要乘电梯；海边注意海啸警报。","护照丢失：先到就近警察署报案拿「遺失届」，再联系中国驻日使馆补办旅行证。","雪地行走小步慢走，双手不要插口袋；上下台阶扶扶手。","日本医院夜间急诊费用高，保险单据留好。"]},{"cat":"网络与 App","icon":"📱","items":["推荐 eSIM（出发前装好）或随身 WiFi；北海道部分山区信号弱，提前下离线地图。","必备 App：Google Maps、乘换案内、Tabelog、东京迪士尼官方 App、Suica。","把本页面「添加到主屏幕」，离线也能打开行程。","便利店有免费 WiFi，但需要注册；酒店 WiFi 最稳。"]},{"cat":"礼仪与常用语","icon":"🙇","items":["不用给小费；电车内保持安静、不要打电话；不边走边吃。","排队严格按顺序，电梯靠左站（东京）。","すみません（不好意思 / 劳驾）——最万能的一句。","ありがとうございます（谢谢）；お会計お願いします（请结账）。","これはいくらですか（多少钱）；トイレはどこですか（洗手间在哪）。","予約しています（我有预约）；免税でお願いします（请办免税）。"]}],"rainy":[{"city":"小樽","plan":"北一硝子三号馆、音乐盒堂、LeTAO、小樽市立美术馆；室内逛街为主。"},{"city":"河口湖","plan":"河口湖音乐盒之森、富士山博物馆、温泉；放弃大石公园与缆车。"},{"city":"东京","plan":"teamLab Planets、银座/新宿百货、东京国立博物馆（12/26–12/31 休馆，1/1 12:00 起开馆）、歌舞伎町。"}],"checklist":[{"group":"证件与文件","items":["护照 + 日本签证","机票行程单（离线）","酒店确认单（4 家）","旅行保险单","护照/签证复印件","证件照 2 张备用"]},{"group":"电子设备","items":["手机 + 充电器","充电宝（≤100Wh，随身）","日本 A 型插头/转换头","eSIM 已激活","相机 + 备用电池","离线地图已下载"]},{"group":"衣物","items":["羽绒服","发热内衣 ×3","毛衣 ×2","防水防滑鞋","手套 / 围巾 / 帽子","墨镜（雪地反光）","睡衣 / 浴衣（旅馆有）"]},{"group":"随身与药品","items":["常用药 / 感冒药 / 肠胃药","创可贴 + 跌打药","暖宝宝","折叠伞","零钱包（硬币多）","购物袋","保温杯"]},{"group":"行前待办","items":["迪士尼 1/1、1/2 指定日期票","羽田→河口湖巴士预约","河口湖→新宿巴士预约","1/3 清晨出租车预约","12/31 跨年晚餐预约","信用卡开通境外支付","下载并登录 Suica"]}]},"generated":"2026-12-11"};
 const SYNC = {"url":"https://sulfmudodvkhafadarcz.supabase.co","anonKey":"sb_publishable_M6mS_muXeWZ6ZXejt037YQ_pLDvrv1J","revisions":true,"agent":true};
 const PREFERENCES_SEED = "# PREFERENCES.md — 日本行程 2026\n\n> 给 Japan Trip Agent 读取的长期偏好。页面「行程管家 → 记忆 → 偏好 Markdown（PREFERENCES.md）」是运行时副本，会随房间同步；本文件是仓库里的种子 / 导出格式。\n>\n> **不要写**：护照号、银行卡、房间码、私人电话、支付资料。\n>\n> 最后整理：2026-12-10。以下内容来自现有行程与架构文档，标为「待确认」的项目需要本人确认后才算硬约束。\n\n## 同行与总目标\n\n- 2 人同行（情侣），2026-12-24 至 2027-01-03，共 11 天。\n- 城市顺序：北海道小樽 → 河口湖 → 东京。\n- 旅行主题：游戏、自然、温泉、美食美酒甜品、逛街伴手礼。\n- 希望管家像读过全部资料的同行朋友：先理解问题、给有依据的可执行建议；只有明确要求时才改行程。\n\n## 已确认的硬约束\n\n- 往返机票已定；航班与酒店入住 / 退房时间属于锁定项，不能由管家改时间。\n- 2026-12-28 河口湖 → 新宿 13:10–14:55 高速巴士已购票，属于锁定项，不是待购事项。\n- 住宿按当前行程：12/24–26 小樽宏乐园；12/26–28 HAOSTAY 河口湖美术馆前（注意不是同名其他分店）；12/28–31 VIA INN 新宿；12/31–1/3 Hotel Ginnan 筑地。\n- 行程中未购票的地面移动可以调整；管家给方案后必须经本人确认才生效。\n\n## 交通偏好（默认建议，可修改）\n\n- 城际优先少换乘、时间可控：JR / 新干线 / 高速巴士 / 飞机按实际情况比较，不盲目追求最便宜。\n- 市内兼顾费用与体力：优先 JR / 地铁 / 步行，少打车；大城市可考虑 24/48 小时券。\n- 机场往返预留缓冲；冬季北海道与富士山地区额外预留 20–30 分钟。\n- 跨城当天不要紧接固定预约项目；宁可少一个景点，也不要把换乘排死。\n- 交通方案要写清楚：方式、起终点、出发 / 到达、耗时、票价、是否需预订、备选方案与可信度。\n\n## 节奏与体验\n\n- 每天最多 2 个重点景点为宜；午后留一段坐咖啡馆 / 休息的时间。\n- 温泉、自然、美食是重点；排队超过 45 分钟的网红店可以用同类替代。\n- 逛街伴手礼放在东京段，避免全程背着走。\n- 遇到下雨、下雪、累了或临时停运时，优先给轻量替代方案，不强行执行原计划。\n\n## 饮食\n\n- 待确认：忌口 / 过敏、是否吃生鱼、每天餐饮预算。\n- 待确认：是否接受排队、是否需要预约制餐厅。\n- 已知方向：美食美酒甜品是旅行主题之一，愿意为有特色的店留时间。\n\n## 预算与预订\n\n- 待确认：全程总预算、每日餐饮上限、交通预算上限。\n- 待确认：迪士尼 1/1、1/2 指定日期票是否已购；12/26 羽田 → 河口湖巴士是否已预约；1/3 清晨送机是否已预约。\n- 管家不能自动下单、付款、改签或取消；只能给方案、官方链接和待办。\n\n## 临时偏好（有有效期，过期请删除）\n\n- 待填写。例如：「12/27 如果下雪，不去高处观景台」「今天不想走超过 8,000 步」。\n\n## 官方查询入口\n\n需要实时时刻、余票、天气、航班状态时，优先打开官方页面核对，不把模型记忆当实时事实：\n\n- JR 东日本：<https://www.jreast.co.jp/>\n- JR 北海道：<https://www.jrhokkaido.co.jp/>\n- 富士急行巴士：<https://bus.fujikyu.co.jp/>\n- 羽田机场：<https://tokyo-haneda.com/>\n- 成田机场：<https://www.narita-airport.jp/>\n- 日本气象厅：<https://www.jma.go.jp/bosai/forecast/>\n\n## 给管家的写法约定\n\n- 回答先给结论，再给理由；具体到日期、活动名、订单号。\n- 没有官方来源的时刻、票价、余票、天气，标「未联网核实」或「估算」，不假装实时。\n- 工具不可用或查不到时，给出 1–3 个相关官方页面链接，让本人直接点开核对。\n- 改行程必须走 proposal → 预览 → 确认；锁定项不能改时间。\n";
 const ITIN = DATA.itinerary, PLACES = DATA.places, ANA = DATA.analysis, GUIDE = DATA.guide;
@@ -1946,19 +1944,14 @@ const SHORT_LABELS = {
   ueno_park:'上野公园', akihabara:'秋叶原', tsukiji:'筑地', ginza:'银座',
   disneyland:'迪士尼乐园', disneysea:'迪士尼海洋', hotel_ginnan:'筑地酒店'
 };
-// 全程动线用城市级短名，单日动线保留“酒店 / 站”以便分清起点终点
+// 全程地图用城市级短名；单日地图保留“酒店 / 站”，方便分清起点终点
 const FULL_LABELS = { otaru_korakuen:'小樽', shinjuku_station:'新宿', disneyland:'迪士尼', haostay:'河口湖酒店' };
 const GEO_LABELS = { hkg:'香港', cts:'新千岁', otaru_korakuen:'小樽', hnd:'羽田', shinjuku_station:'新宿', kawaguchiko:'河口湖', nrt:'成田', disneyland:'迪士尼', tsukiji:'筑地' };
+// 全程只画“过夜 / 起降”的城市级节点；东京市内细节放到单日地图
 const OVERVIEW_SPEC = [
   { id:'hkg', day:0 }, { id:'cts', day:0 }, { id:'otaru_korakuen', day:0 },
   { id:'cts', day:2 }, { id:'hnd', day:2 }, { id:'shinjuku_station', day:2 },
   { id:'kawaguchiko', day:2 }, { id:'shinjuku_station', day:4 },
-  { id:'tsukiji', day:7 }, { id:'disneyland', day:8 },
-  { id:'nrt', day:10 }, { id:'hkg', day:10 }
-];
-const GEO_OVERVIEW_SPEC = [
-  { id:'hkg', day:0 }, { id:'cts', day:0 }, { id:'otaru_korakuen', day:0 },
-  { id:'shinjuku_station', day:2 }, { id:'kawaguchiko', day:2 },
   { id:'nrt', day:10 }, { id:'hkg', day:10 }
 ];
 
@@ -2190,65 +2183,166 @@ function pillWidth(s) {
   return Array.from(String(s || '')).reduce((w, ch) => w + (/[　-鿿]/.test(ch) ? 8.8 : 5.15), 0);
 }
 
-function flowSVG(stops, opts = {}) {
-  const W = 360, TOP = 56, ROW = opts.row || 86, BOT = 34;
-  const H = Math.max(160, TOP + (stops.length - 1) * ROW + BOT);
-  const xs = i => i % 2 === 0 ? 66 : W - 66;
-  const ys = i => TOP + i * ROW;
-  const lines = [], arrows = [], pills = [], nodes = [];
-  stops.forEach((s, i) => {
-    if (!s.leg || i >= stops.length - 1) return;
-    const p0 = { x:xs(i), y:ys(i) }, p3 = { x:xs(i+1), y:ys(i+1) };
-    const p1 = { x:xs(i), y:ys(i) + ROW * .45 };
-    const p2 = { x:xs(i+1), y:ys(i+1) - ROW * .45 };
-    const d = `M${p0.x},${p0.y} C${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y}`;
-    const color = s.leg.color || stops[i+1].color;
-    lines.push(`<path class="fl-line" d="${d}" stroke="var(--card)" stroke-width="10" opacity=".95"/>`);
-    lines.push(`<path class="fl-line" d="${d}" stroke="${color}" stroke-width="5" ${s.leg.air ? 'stroke-dasharray="8 7"' : ''}/>`);
-    const ap = cubicPoint(p0, p1, p2, p3, .78), at = cubicTangent(p0, p1, p2, p3, .78);
-    arrows.push(arrowSVG(ap, at, color, 7.5));
-    const mp = cubicPoint(p0, p1, p2, p3, .5);
-    const label = s.leg.label;
-    if (label) {
-      const w = Math.max(34, pillWidth(label) + 12), h = 18;
-      pills.push(`<rect class="fl-pill" x="${(mp.x-w/2).toFixed(1)}" y="${(mp.y-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="${h/2}"/>`);
-      pills.push(`<text class="fl-pill-txt" x="${mp.x.toFixed(1)}" y="${(mp.y+3.1).toFixed(1)}">${esc(label)}</text>`);
+/* ---------------- 地理路线图：唯一路线视图，可缩放 / 拖动 ---------------- */
+let MAP_ZOOM = { s: 1, x: 0, y: 0 };
+
+function mapViewport() { return $('#mapViewport'); }
+function clampMapZoom() {
+  const vp = mapViewport();
+  if (!vp) return;
+  const w = vp.clientWidth, h = vp.clientHeight;
+  MAP_ZOOM.s = Math.max(1, Math.min(5, MAP_ZOOM.s));
+  if (MAP_ZOOM.s <= 1.001) { MAP_ZOOM.s = 1; MAP_ZOOM.x = 0; MAP_ZOOM.y = 0; return; }
+  MAP_ZOOM.x = Math.min(0, Math.max(w - w * MAP_ZOOM.s, MAP_ZOOM.x));
+  MAP_ZOOM.y = Math.min(0, Math.max(h - h * MAP_ZOOM.s, MAP_ZOOM.y));
+}
+function applyMapZoom() {
+  const c = $('#mapCanvas');
+  if (!c) return;
+  c.style.transform = `translate3d(${MAP_ZOOM.x.toFixed(1)}px,${MAP_ZOOM.y.toFixed(1)}px,0) scale(${MAP_ZOOM.s.toFixed(3)})`;
+  const vp = mapViewport();
+  if (vp) vp.classList.toggle('zoomed', MAP_ZOOM.s > 1.01);
+  // 图标 / 文字反向缩放：放大时位置拉开，但图标不跟着变大，临近点才看得清
+  const inv = 1 / MAP_ZOOM.s;
+  c.querySelectorAll('g[data-fx]').forEach(g => {
+    const x = +g.dataset.fx, y = +g.dataset.fy;
+    g.setAttribute('transform', `translate(${x} ${y}) scale(${inv}) translate(${-x} ${-y})`);
+  });
+  c.querySelectorAll('path[data-w]').forEach(p => {
+    p.setAttribute('stroke-width', (+p.dataset.w / MAP_ZOOM.s).toFixed(2));
+    if (p.dataset.dash) p.setAttribute('stroke-dasharray', p.dataset.dash.split(' ').map(v => (v / MAP_ZOOM.s).toFixed(1)).join(' '));
+  });
+}
+function resetMapZoom() {
+  MAP_ZOOM = { s: 1, x: 0, y: 0 };
+  applyMapZoom();
+}
+function zoomMapAt(ns, cx, cy) {
+  ns = Math.max(1, Math.min(5, ns));
+  const s0 = MAP_ZOOM.s;
+  const px = (cx - MAP_ZOOM.x) / s0, py = (cy - MAP_ZOOM.y) / s0;
+  MAP_ZOOM.s = ns;
+  MAP_ZOOM.x = cx - px * ns;
+  MAP_ZOOM.y = cy - py * ns;
+  clampMapZoom();
+  applyMapZoom();
+}
+function bindMapZoom() {
+  const vp = mapViewport();
+  if (!vp || vp.dataset.zoomReady) return;
+  vp.dataset.zoomReady = '1';
+  const pointers = new Map();
+  let gesture = null;
+  const sync = () => {
+    if (pointers.size === 1) {
+      const p = [...pointers.values()][0];
+      gesture = { kind:'pan', sx:p.x, sy:p.y, x:MAP_ZOOM.x, y:MAP_ZOOM.y };
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const r = vp.getBoundingClientRect();
+      gesture = {
+        kind:'pinch', dist:Math.hypot(a.x-b.x, a.y-b.y) || 1,
+        cx:(a.x+b.x)/2-r.left, cy:(a.y+b.y)/2-r.top,
+        s:MAP_ZOOM.s, x:MAP_ZOOM.x, y:MAP_ZOOM.y
+      };
+    } else gesture = null;
+  };
+  vp.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    try { vp.setPointerCapture(e.pointerId); } catch (_) {}
+    vp.classList.add('dragging');
+    sync();
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (!gesture) { sync(); return; }
+    if (gesture.kind === 'pan' && pointers.size === 1) {
+      MAP_ZOOM.x = gesture.x + e.clientX - gesture.sx;
+      MAP_ZOOM.y = gesture.y + e.clientY - gesture.sy;
+      clampMapZoom();
+      applyMapZoom();
+    } else if (gesture.kind === 'pinch' && pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const r = vp.getBoundingClientRect();
+      const dist = Math.hypot(a.x-b.x, a.y-b.y) || 1;
+      const mx = (a.x+b.x)/2-r.left, my = (a.y+b.y)/2-r.top;
+      const ns = Math.max(1, Math.min(5, gesture.s * dist / gesture.dist));
+      const px = (gesture.cx - gesture.x) / gesture.s, py = (gesture.cy - gesture.y) / gesture.s;
+      MAP_ZOOM.s = ns;
+      MAP_ZOOM.x = mx - px * ns;
+      MAP_ZOOM.y = my - py * ns;
+      clampMapZoom();
+      applyMapZoom();
     }
   });
-  stops.forEach((s, i) => {
-    const x = xs(i), y = ys(i);
-    const left = i % 2 === 0;
-    const tx = left ? x + 23 : x - 23;
-    const anchor = left ? 'start' : 'end';
-    const namePrefix = opts.full ? `<tspan fill="${s.color}">D${s.day + 1}</tspan> · ` : '';
-    const sub = [s.time, s.activity].filter(Boolean).join(' · ');
-    nodes.push(`<circle cx="${x}" cy="${y}" r="18" fill="${s.color}" opacity=".14"/>`);
-    nodes.push(`<circle cx="${x}" cy="${y}" r="12.5" fill="${s.color}" stroke="var(--card)" stroke-width="4"/>`);
-    nodes.push(`<text class="fl-stop-num" x="${x}" y="${y + 3.5}">${i + 1}</text>`);
-    nodes.push(`<text class="fl-stop-name" x="${tx}" y="${y + 2}" text-anchor="${anchor}">${namePrefix}${esc(cut(s.name, 9))}</text>`);
-    nodes.push(`<text class="fl-stop-sub" x="${tx}" y="${y + 16}" text-anchor="${anchor}">${esc(cut(sub, 18))}</text>`);
+  const up = e => {
+    pointers.delete(e.pointerId);
+    if (!pointers.size) vp.classList.remove('dragging');
+    sync();
+  };
+  vp.addEventListener('pointerup', up);
+  vp.addEventListener('pointercancel', up);
+  let lastTap = 0;
+  vp.addEventListener('touchend', e => {
+    if (e.touches.length || e.changedTouches.length !== 1) return;
+    const now = Date.now();
+    if (now - lastTap < 300) {
+      const r = vp.getBoundingClientRect(), t = e.changedTouches[0];
+      zoomMapAt(MAP_ZOOM.s > 1.05 ? 1 : 2, t.clientX - r.left, t.clientY - r.top);
+    }
+    lastTap = now;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.full ? '全程动线图' : '单日动线图'}">
-    <defs>
-      <linearGradient id="flowBg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="var(--sky-soft)"/><stop offset="1" stop-color="var(--card)"/>
-      </linearGradient>
-      <pattern id="flowGrid" width="22" height="22" patternUnits="userSpaceOnUse">
-        <path d="M22 0H0V22" fill="none" stroke="var(--sky-text)" stroke-width=".5" opacity=".14"/>
-      </pattern>
-    </defs>
-    <rect width="${W}" height="${H}" rx="18" fill="url(#flowBg)"/>
-    <rect width="${W}" height="${H}" rx="18" fill="url(#flowGrid)"/>
-    ${lines.join('')}${arrows.join('')}${pills.join('')}${nodes.join('')}
-  </svg>`;
+  vp.addEventListener('wheel', e => {
+    // 触控板双指缩放会带 ctrlKey；不劫持普通页面滚动
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const r = vp.getBoundingClientRect();
+    zoomMapAt(MAP_ZOOM.s * (e.deltaY > 0 ? .88 : 1.14), e.clientX-r.left, e.clientY-r.top);
+  }, { passive:false });
+  vp.addEventListener('dblclick', e => {
+    const r = vp.getBoundingClientRect();
+    zoomMapAt(MAP_ZOOM.s > 1.05 ? 1 : 1.9, e.clientX-r.left, e.clientY-r.top);
+  });
+  const tools = $('#mapZoom');
+  if (tools && !tools.dataset.zoomReady) {
+    tools.dataset.zoomReady = '1';
+    tools.addEventListener('click', e => {
+      const b = e.target.closest('[data-map-zoom]');
+      if (!b) return;
+      const r = vp.getBoundingClientRect();
+      if (b.dataset.mapZoom === 'in') zoomMapAt(MAP_ZOOM.s * 1.45, r.width/2, r.height/2);
+      else if (b.dataset.mapZoom === 'out') zoomMapAt(MAP_ZOOM.s / 1.45, r.width/2, r.height/2);
+      else resetMapZoom();
+    });
+  }
+}
+
+function geoTextW(s, font) {
+  return Array.from(String(s || '')).reduce((w, ch) =>
+    w + (/[　-鿿]/.test(ch) ? font : font * .55), 0);
+}
+function geoOverlap(a, b, pad = 0) {
+  return !(a.x + a.w + pad <= b.x || b.x + b.w + pad <= a.x ||
+           a.y + a.h + pad <= b.y || b.y + b.h + pad <= a.y);
+}
+function geoPointIn(p, b) {
+  return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+}
+// 固定屏幕尺寸的小组件（图标、地名、距离胶囊）；缩放时由 applyMapZoom 反向缩放
+function geoFixed(x, y, inner) {
+  return `<g data-fx="${x.toFixed(1)}" data-fy="${y.toFixed(1)}">${inner}</g>`;
 }
 
 function geoMapSVG(stops, opts = {}) {
-  const W = 360, H = opts.h || 300, PAD = 42;
+  const W = 360, H = opts.h || 360, PAD = opts.full ? 46 : 50;
   const valid = stops.filter(s => PLACES[s.id]);
   if (!valid.length) return '';
   const raw = valid.map(s => PLACES[s.id]);
-  const proj = raw.map(p => merc(p.lat, p.lon));
+  const lat0 = (Math.min(...raw.map(p => p.lat)) + Math.max(...raw.map(p => p.lat))) / 2 * Math.PI / 180;
+  const kx = Math.cos(lat0);
+  const proj = raw.map(p => ({ x: p.lon * kx, y: -p.lat }));
   let minx = Math.min(...proj.map(p => p.x)), maxx = Math.max(...proj.map(p => p.x));
   let miny = Math.min(...proj.map(p => p.y)), maxy = Math.max(...proj.map(p => p.y));
   if (maxx - minx < 1e-6) { minx -= .01; maxx += .01; }
@@ -2256,58 +2350,165 @@ function geoMapSVG(stops, opts = {}) {
   const s = Math.min((W - 2 * PAD) / (maxx - minx), (H - 2 * PAD) / (maxy - miny));
   const ox = (W - (maxx - minx) * s) / 2, oy = (H - (maxy - miny) * s) / 2;
   const X = x => ox + (x - minx) * s;
-  const Y = y => oy + (maxy - y) * s;
-  const pts = proj.map(p => ({ x:X(p.x), y:Y(p.y) }));
-  const paths = [], arrows = [], nodes = [];
+  const Y = y => oy + (y - miny) * s;
+  const seen = {};
+  const pts = proj.map((p, i) => {
+    const id = valid[i].id;
+    const dup = seen[id] || 0;
+    seen[id] = dup + 1;
+    let x = X(p.x) + dup * 10;
+    let y = Y(p.y) + dup * 8;
+    x = Math.max(14, Math.min(W - 14, x));
+    y = Math.max(24, Math.min(H - 24, y));
+    return { x, y, dup };
+  });
+  // 图标是固定屏幕尺寸；坐标只差几个像素的点会互相遮挡，做最小限度的避让。
+  // 只推开过近的点，长距离关系仍按真实投影；缩放后固定尺寸图标会进一步分开。
+  if (pts.length > 1) {
+    const minDist = opts.full ? 24 : 30;
+    for (let iter = 0; iter < 60; iter++) {
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          let dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y;
+          let dist = Math.hypot(dx, dy);
+          if (dist >= minDist) continue;
+          if (dist < .01) { dx = Math.cos(i + j); dy = Math.sin(i + j); dist = 1; }
+          const push = (minDist - dist) / 2;
+          pts[i].x -= dx / dist * push; pts[i].y -= dy / dist * push;
+          pts[j].x += dx / dist * push; pts[j].y += dy / dist * push;
+        }
+      }
+      pts.forEach(p => {
+        p.x = Math.max(15, Math.min(W - 15, p.x));
+        p.y = Math.max(26, Math.min(H - 26, p.y));
+      });
+    }
+  }
+  const paths = [], arrows = [], pills = [], nodes = [], labels = [], leaders = [];
+  const pillBoxes = [], labelBoxes = [];
 
+  // 实际地理连线：曲线只为区分去 / 回，端点仍是真实投影位置
   valid.forEach((st, i) => {
     if (i === 0) return;
     const p1 = pts[i-1], p2 = pts[i];
-    const prev = valid[i-1];
+    const leg = valid[i-1].leg || {};
     const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
-    const bend = Math.min(26, len * .16);
+    const air = !!leg.air;
+    const bend = Math.min(air ? 34 : 22, len * (air ? .22 : .17)) * (i % 2 ? 1 : -1);
     const c = { x:(p1.x+p2.x)/2 - dy/len*bend, y:(p1.y+p2.y)/2 + dx/len*bend };
     const color = st.color || dayColor(st.day);
     const d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} Q${c.x.toFixed(1)},${c.y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
-    const air = (AIRPORTS.has(prev.id) && AIRPORTS.has(st.id)) || (st.leg && st.leg.air);
-    paths.push(`<path d="${d}" fill="none" stroke="var(--card)" stroke-width="6.5" opacity=".9"/>`);
-    paths.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" ${air ? 'stroke-dasharray="5 5"' : ''}/>`);
+    paths.push(`<path data-w="${opts.full ? 7 : 8}" d="${d}" fill="none" stroke="var(--card)" stroke-width="${opts.full ? 7 : 8}" opacity=".92" stroke-linecap="round"/>`);
+    paths.push(`<path data-w="${opts.full ? 3 : 3.6}"${air ? ' data-dash="6 5"' : ''} d="${d}" fill="none" stroke="${color}" stroke-width="${opts.full ? 3 : 3.6}" stroke-linecap="round" ${air ? 'stroke-dasharray="6 5"' : ''}/>`);
     const ap = quadPoint(p1, c, p2, .62), at = quadTangent(p1, c, p2, .62);
-    arrows.push(arrowSVG(ap, at, color, 6.5));
+    arrows.push(geoFixed(ap.x, ap.y, arrowSVG(ap, at, color, opts.full ? 6 : 7)));
+
+    const km = leg.km;
+    const showPill = leg.label && (air || (opts.full ? (km || 0) >= 20 : valid.length <= 5 ? (km || 0) >= .8 : (km || 0) >= 3));
+    if (!showPill) return;
+    const mp = quadPoint(p1, c, p2, .52), tan = quadTangent(p1, c, p2, .52);
+    const tl = Math.hypot(tan.x, tan.y) || 1;
+    const nx = -tan.y / tl, ny = tan.x / tl;
+    const label = leg.label;
+    const tw = Math.max(38, geoTextW(label, 8.2) + 11), th = 16;
+    let box = null;
+    [9, -9, 16, -16].forEach(off => {
+      if (box) return;
+      let bx = mp.x + nx * off - tw/2, by = mp.y + ny * off - th/2;
+      bx = Math.max(5, Math.min(W - 5 - tw, bx));
+      by = Math.max(22, Math.min(H - 24 - th, by));
+      const cand = { x:bx, y:by, w:tw, h:th };
+      if (pillBoxes.some(o => geoOverlap(o, cand, 3))) return;
+      if (pts.some(p => geoPointIn(p, { x:cand.x-3, y:cand.y-3, w:cand.w+6, h:cand.h+6 }))) return;
+      box = cand;
+    });
+    if (!box) return;  // 宁可少一个距离胶囊，也不要把两个胶囊叠在一起
+    pillBoxes.push(box);
+    const pcx = box.x + box.w/2, pcy = box.y + box.h/2;
+    pills.push(geoFixed(pcx, pcy,
+      `<rect class="geo-pill" x="${box.x.toFixed(1)}" y="${box.y.toFixed(1)}" width="${box.w.toFixed(1)}" height="${box.h}" rx="8"/>` +
+      `<text class="geo-pill-txt" x="${pcx.toFixed(1)}" y="${(box.y + 11.2).toFixed(1)}" font-size="8.2">${esc(label)}</text>`
+    ));
   });
 
-  const used = new Set();
+  // 地名标签分散到点周围，避免东京圈 / 小樽圈叠字
   valid.forEach((st, i) => {
     const p = pts[i];
-    const key = st.id;
-    const dup = used.has(key);
-    used.add(key);
-    const label = (opts.labels && opts.labels[st.id]) || GEO_LABELS[st.id] || st.name;
-    const anchor = p.x > W * .62 ? 'end' : 'start';
-    const approxW = Array.from(label).length * 10;
-    let tx = p.x + (anchor === 'end' ? -11 : 11);
-    tx = anchor === 'end' ? Math.max(8 + approxW, tx) : Math.min(W - 8 - approxW, tx);
-    const ty = p.y + (i % 2 ? 19 : -11);
-    nodes.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="8.5" fill="${st.color}" stroke="var(--card)" stroke-width="2.6"/>`);
-    nodes.push(`<text x="${p.x.toFixed(1)}" y="${(p.y+3).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">${i+1}</text>`);
-    // 起终点同一个地方（酒店 / 香港）只保留一次地名，避免标签叠在一起
-    if (!dup) nodes.push(`<text class="geo-stop-label" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}">${esc(label)}</text>`);
+    const dup = p.dup;
+    const label = opts.full ? (GEO_LABELS[st.id] || st.name) : st.name;
+    const font = opts.full ? 9 : 10;
+    if (dup > 0 || !label) return;
+    const tw = geoTextW(label, font), th = font + 4;
+    const cands = [
+      { dx:12, dy:-7, a:'start' }, { dx:-12, dy:-7, a:'end' },
+      { dx:12, dy:14, a:'start' }, { dx:-12, dy:14, a:'end' },
+      { dx:0, dy:-16, a:'middle' }, { dx:0, dy:21, a:'middle' },
+      { dx:31, dy:-23, a:'start' }, { dx:-31, dy:-23, a:'end' },
+      { dx:31, dy:27, a:'start' }, { dx:-31, dy:27, a:'end' },
+      { dx:44, dy:-32, a:'start' }, { dx:-44, dy:-32, a:'end' },
+      { dx:44, dy:6, a:'start' }, { dx:-44, dy:6, a:'end' },
+      { dx:40, dy:36, a:'start' }, { dx:-40, dy:36, a:'end' }
+    ];
+    let best = null, bestScore = Infinity;
+    cands.forEach((c, ci) => {
+      const x = p.x + c.dx + (c.a === 'start' ? 0 : c.a === 'end' ? -tw : -tw/2);
+      const y = p.y + c.dy - th/2;
+      const box = { x, y, w:tw, h:th };
+      let score = ci * 1.1;
+      labelBoxes.forEach(o => { if (geoOverlap(o, box, 1)) score += 900; });
+      pillBoxes.forEach(o => { if (geoOverlap(o, box, 1)) score += 420; });
+      pts.forEach(q => { if (geoPointIn(q, { x:box.x-3, y:box.y-3, w:box.w+6, h:box.h+6 })) score += 1200; });
+      if (x < 4 || y < 4 || x + tw > W - 4 || y + th > H - 4) score += 700;
+      if (score < bestScore) { bestScore = score; best = { box, c }; }
+    });
+    if (!best) return;
+    let { box, c } = best;
+    box.x = Math.max(4, Math.min(W - 4 - tw, box.x));
+    box.y = Math.max(4, Math.min(H - 4 - th, box.y));
+    labelBoxes.push(box);
+    const cx = box.x + (c.a === 'middle' ? tw/2 : c.a === 'end' ? tw : 0);
+    const cy = box.y + th/2;
+    if (Math.hypot(cx - p.x, cy - p.y) > 17) {
+      leaders.push(`<line class="geo-leader" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}"/>`);
+    }
+    labels.push(geoFixed(cx, cy,
+      `<text class="geo-stop-label" x="${cx.toFixed(1)}" y="${(box.y + font * .82).toFixed(1)}" text-anchor="${c.a}" font-size="${font}">${esc(label)}</text>`
+    ));
   });
 
-  // 全图只保留地点名；区域英文标签容易和成田/东京标签压在一起
-  const regions = '';
+  valid.forEach((st, i) => {
+    const p = pts[i], r = opts.full ? 8 : 9.5;
+    nodes.push(geoFixed(p.x, p.y,
+      `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(r + 3).toFixed(1)}" fill="${st.color}" opacity=".15"/>` +
+      `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${st.color}" stroke="var(--card)" stroke-width="2.6"/>` +
+      `<text x="${p.x.toFixed(1)}" y="${(p.y + (opts.full ? 2.7 : 3.2)).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="${opts.full ? 8 : 9.4}" font-weight="800">${i + 1}</text>`
+    ));
+  });
 
-  const scaleKm = niceNum(1400 / s);
+  let regions = '';
+  if (opts.full) {
+    const mark = { lat:43.55, lon:142.9 }, tokyo = { lat:35.9, lon:141.0 }, fuji = { lat:35.3, lon:138.3 }, hk = { lat:21.9, lon:113.2 };
+    const regionAt = (p, t, a) => {
+      const x = X(p.lon * kx), y = Y(-p.lat);
+      if (x < 8 || x > W - 8 || y < 18 || y > H - 24) return '';
+      return geoFixed(x, y, `<text class="geo-region" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" font-size="8.4">${t}</text>`);
+    };
+    regions = regionAt(mark, '北海道', 'end') + regionAt(tokyo, '东京', 'start') + regionAt(fuji, '富士山', 'end') + regionAt(hk, '香港', 'end');
+  }
+
+  let scaleKm = niceNum(70 / s);
+  if (scaleKm * s > 115) scaleKm = niceNum(50 / s);
   const scalePx = scaleKm * s;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="真实方位地图">
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.full ? '全程地理路线图' : '单日地理路线图'}">
     <defs>
       <pattern id="geoGrid" width="24" height="24" patternUnits="userSpaceOnUse">
         <path d="M24 0H0V24" fill="none" stroke="var(--sky-text)" stroke-width=".4" opacity=".18"/>
       </pattern>
     </defs>
-    <rect width="${W}" height="${H}" fill="var(--sky-soft)" rx="12"/>
-    <rect width="${W}" height="${H}" fill="url(#geoGrid)" rx="12"/>
-    ${paths.join('')}${arrows.join('')}${regions}${nodes.join('')}
+    <rect width="${W}" height="${H}" fill="var(--sky-soft)"/>
+    <rect width="${W}" height="${H}" fill="url(#geoGrid)"/>
+    ${regions}
+    ${paths.join('')}${arrows.join('')}${pills.join('')}${leaders.join('')}${labels.join('')}${nodes.join('')}
     <g transform="translate(${W-20},18)">
       <path d="M0,-10 L4.5,6 L0,3 L-4.5,6 Z" fill="var(--ink)"/>
       <text class="north" x="0" y="18">N</text>
@@ -2322,36 +2523,36 @@ function geoMapSVG(stops, opts = {}) {
 }
 
 function renderMap(kind) {
+  if (kind !== 'all') kind = Number(kind);
   state.mapDay = kind;
   const isAll = kind === 'all';
   let spec = isAll ? OVERVIEW_SPEC : (DAYS[kind].route || []).map(id => ({ id, day:kind }));
   if (!isAll && kind === 0 && !spec.some(s => s.id === 'hkg')) spec = [{ id:'hkg', day:0 }, ...spec];
   if (!isAll && kind === DAYS.length - 1 && !spec.some(s => s.id === 'hkg')) spec = [...spec, { id:'hkg', day:kind }];
   const stops = buildStops(spec, isAll);
-  if (isAll) {
-    // 全程序号跨天连续；geo 小图只保留城市级节点，避免东京圈标签重叠
-    const geoStops = buildStops(GEO_OVERVIEW_SPEC, true);
-    geoStops.forEach((s, i) => { if (i < geoStops.length - 1) s.leg = legMeta(s, geoStops[i+1]); });
-    $('#mapFrame').innerHTML = geoMapSVG(geoStops, { h:330, full:true });
-  } else {
-    $('#mapFrame').innerHTML = geoMapSVG(stops, { h:290, full:false });
-  }
-  $('#flowFrame').innerHTML = flowSVG(stops, { row:isAll ? 74 : 86, full:isAll });
-  $('#flowKicker').textContent = isAll ? 'TRIP FLOW' : `DAY ${String(kind+1).padStart(2,'0')} FLOW`;
-  $('#flowTitle').textContent = isAll ? '全程动线' : `D${kind + 1} 单日动线`;
-  $('#flowSub').textContent = isAll
-    ? '颜色 = 日期 · 箭头 = 前进方向 · 数字 = 到访顺序'
-    : `${DAYS[kind].title} · 箭头 = 前进方向`;
-  $('#flowBadge').textContent = isAll ? `${DAYS.length} 天 · ${stops.length} 站` : `${stops.length} 站`;
+  const h = isAll ? 390 : 340;
+  const vp = $('#mapViewport');
+  if (vp) vp.style.height = h + 'px';
+  const canvas = $('#mapCanvas');
+  if (canvas) canvas.innerHTML = geoMapSVG(stops, { h, full:isAll });
+  bindMapZoom();
+  resetMapZoom();
+
+  $('#mapKicker').textContent = isAll ? 'GEO ROUTE' : `DAY ${String(kind+1).padStart(2,'0')} GEO`;
+  $('#mapTitle').textContent = isAll ? '全程地理路线' : `D${kind + 1} 地理路线`;
+  $('#mapSub').textContent = isAll
+    ? '城市级概览 · 颜色 = 日期 · 单日地图看市内细节'
+    : `${DAYS[kind].title} · 真实方位 · 邻近点避让`;
+  $('#mapBadge').textContent = `${stops.length} 站`;
   if (isAll) {
     const usedDays = [...new Set(stops.map(s => s.day))];
-    $('#flowLegend').innerHTML = usedDays.map(d =>
+    $('#mapLegend').innerHTML = usedDays.map(d =>
       `<span class="lg-day"><i class="lg-dot" style="background:${dayColor(d)}"></i>D${d+1} ${sl(DAYS[d].date)}</span>`
     ).join('');
   } else {
     const modes = [...new Set(stops.filter(s => s.leg).map(s => s.leg.mode))];
-    $('#flowLegend').innerHTML = modes.map(m => `<span>${MODE_META[m].icon} ${MODE_META[m].label}</span>`).join('')
-      + '<span>箭头 = 前进方向</span>';
+    $('#mapLegend').innerHTML = modes.map(m => `<span>${MODE_META[m].icon} ${MODE_META[m].label}</span>`).join('')
+      + '<span>＋ 放大后可拖动 / 双指缩放</span>';
   }
 
   $('#stopTitle').textContent = isAll ? '全程停靠点' : '本日停靠点';
