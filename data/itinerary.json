@@ -5,14 +5,10 @@
     "traveler": "王嘉琪",
     "start": "2026-12-24",
     "end": "2027-01-03",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "source": "TravelItinerary.pdf (签证行程单)",
     "updated": "2026-12-11",
     "pending": [
-      {
-        "text": "JL502 新千岁→羽田的实际起降时间",
-        "status": "待确认"
-      },
       {
         "text": "UO857 成田航站楼（T2/T3）",
         "status": "待确认"
@@ -46,9 +42,9 @@
       "no": "JL502",
       "from": "CTS 新千岁",
       "to": "HND 羽田",
-      "dep": "待确认",
-      "arr": "待确认",
-      "note": "行程单未写时间，务必在 JAL 官网核对"
+      "dep": "08:50",
+      "arr": "10:25",
+      "note": "08:50 起飞 / 10:25 到达；以机票为准"
     },
     {
       "date": "2027-01-03",
@@ -122,7 +118,8 @@
           "flex": "fixed",
           "locked": true,
           "uid": "act_99a410928d0341f7ac2f87b63cb4a356",
-          "legacyId": "d01-01"
+          "legacyId": "d01-01",
+          "booking_id": "flight-hb2882"
         },
         {
           "time": "13:00",
@@ -166,7 +163,8 @@
           "flex": "fixed",
           "locked": true,
           "uid": "act_db226d5081c440e2a60cc8240217c789",
-          "legacyId": "d01-05"
+          "legacyId": "d01-05",
+          "booking_id": "hotel-otaru"
         },
         {
           "time": "18:30",
@@ -379,6 +377,7 @@
           "flex": "flexible",
           "uid": "act_2cbc06a3f50143a8b72a57fc7ade8fb5",
           "legacyId": "d03-04",
+          "booking_id": "flight-jl502",
           "locked": true
         },
         {
@@ -412,7 +411,8 @@
           "flex": "fixed",
           "locked": true,
           "uid": "act_4dc083b017514a84b8caf5a594e8a514",
-          "legacyId": "d03-10"
+          "legacyId": "d03-10",
+          "booking_id": "bus-shinjuku-kawaguchiko"
         },
         {
           "time": "14:55",
@@ -433,7 +433,8 @@
           "flex": "fixed",
           "locked": true,
           "uid": "act_4caf1520c3b8461bbe427767f6cb8ee9",
-          "legacyId": "d03-07"
+          "legacyId": "d03-07",
+          "booking_id": "hotel-haostay"
         },
         {
           "time": "18:30",
@@ -588,7 +589,8 @@
           "flex": "fixed",
           "locked": true,
           "uid": "act_5ef00f7a227f4d3cb6bcb8f5a4ca55dc",
-          "legacyId": "d05-02"
+          "legacyId": "d05-02",
+          "booking_id": "bus-kawaguchiko"
         },
         {
           "time": "12:00",
@@ -629,7 +631,8 @@
           "flex": "fixed",
           "locked": true,
           "uid": "act_ad4447fddb8142e59773aacf2d2c7c5c",
-          "legacyId": "d05-06"
+          "legacyId": "d05-06",
+          "booking_id": "hotel-via-inn"
         },
         {
           "time": "18:30",
@@ -853,7 +856,8 @@
           "flex": "fixed",
           "locked": true,
           "uid": "act_208597038fc848659e7ed2484c16425a",
-          "legacyId": "d08-05"
+          "legacyId": "d08-05",
+          "booking_id": "hotel-ginnan"
         },
         {
           "time": "19:00",
@@ -925,7 +929,8 @@
           "flex": "fixed",
           "locked": true,
           "uid": "act_33429599519247369d730f0cf99f2995",
-          "legacyId": "d09-03"
+          "legacyId": "d09-03",
+          "booking_id": "disney-land"
         },
         {
           "time": "全天",
@@ -996,7 +1001,8 @@
           "id": "d10-03",
           "flex": "flexible",
           "uid": "act_443759a388ba4d95a7bec952837159ea",
-          "legacyId": "d10-03"
+          "legacyId": "d10-03",
+          "booking_id": "disney-sea"
         },
         {
           "time": "下午",
@@ -1079,7 +1085,8 @@
           "id": "d11-04",
           "flex": "flexible",
           "uid": "act_3ac0048219f34a59afcd24aedc1c4f87",
-          "legacyId": "d11-04"
+          "legacyId": "d11-04",
+          "booking_id": "flight-uo857"
         }
       ],
       "tips": [
