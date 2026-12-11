@@ -108,7 +108,7 @@
       "legacyId": "d03-01",
       "uid": "act_53a334abe831490c8d1b7ead0d17cb17",
       "date": "2026-12-26",
-      "title": "早餐、退房"
+      "title": "早餐（简餐）、退房"
     },
     {
       "legacyId": "d03-02",
@@ -132,13 +132,25 @@
       "legacyId": "d03-05",
       "uid": "act_140dafbcc92840a5b44522ceee40183c",
       "date": "2026-12-26",
-      "title": "羽田机场 → 河口湖"
+      "title": "羽田机场 → 新宿站"
+    },
+    {
+      "legacyId": "d03-09",
+      "uid": "act_7065003a67cc47de9037c3b81b0da472",
+      "date": "2026-12-26",
+      "title": "バスタ新宿 取票 / 午餐"
+    },
+    {
+      "legacyId": "d03-10",
+      "uid": "act_4dc083b017514a84b8caf5a594e8a514",
+      "date": "2026-12-26",
+      "title": "高速巴士 新宿 → 河口湖（富士急行）"
     },
     {
       "legacyId": "d03-06",
       "uid": "act_115ad88c7a794130b54045d17c96b571",
       "date": "2026-12-26",
-      "title": "河口湖站 → 酒店"
+      "title": "巴士站 → HAOSTAY 河口湖美術館前"
     },
     {
       "legacyId": "d03-07",

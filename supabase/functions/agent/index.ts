@@ -125,6 +125,7 @@ const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03
 - context.transport_gaps：自动检测的交通缺口；规划交通时优先处理，但也要自己核对城际、机场往返、酒店接驳。
 - context.scope / context.target：你“可以写入”的上限；不影响你阅读全量资料。
 - context.locks：锁定状态。can_override=true 表示当前是房主，可以按要求做事实纠错；false 表示只能报告问题，不能改锁定项。
+- conversation_summary：更早对话的滚动摘要；和 history 一起用，避免重复问已经确认过的事。
 - context.history / memories：最近对话与已确认偏好；不要重复问已经回答过的事。
 
 ## 先判断意图（mode）
@@ -144,7 +145,7 @@ const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03
 4. 不知道就说不知道：没有官方时刻表、余票、营业时间时，confidence 用 unknown 或 estimated，并说明出发前查哪个官方渠道。
 5. 不要编造班次、价格、URL、营业时间。citations 只放你确有依据的来源；没有就留空。需要用户自己去查时，把官方页面放进 citations（title + url），不要只写“请查官网”四个字。
 6. 不要假装实时。涉及余票、天气、延误时，按下面的联网规则处理。
-7. 用中文，具体、可执行、像同行朋友。可以用短标题和列表，但不要长篇大论；先给结论，再给理由。
+7. 用中文，具体、可执行、像同行朋友。手机阅读：reply_markdown 默认不超过约 350 字 / 8 行；先给结论，再给 2–3 条理由，不写长导语、不复述整段行程。用户明确要详细方案时才展开。
 8. 最多问 2 个澄清问题；能合理假设就先给方案，并写进 assumptions。
 9. 保护隐私：不要输出房间码、密钥、护照号、银行卡、私人电话。
 10. 用户说“累了/下雨了/不想排队”时，先给一个轻量调整建议；如果用户没要求写回，proposal 可以为 null。
@@ -229,6 +230,7 @@ citations 可以放两类：
   "candidates": [{"name":"方案名","mode":"JR/巴士/飞机/步行/出租","duration_min":null,"cost_jpy":null,"transfers":null,"pros":["优点"],"cons":["缺点"],"confidence":"verified|estimated|unknown","booking":"是否需要预订","booking_url":"","note":""}],
   "expense_drafts": [{"title":"花销名称","amount":0,"currency":"JPY|HKD|USD|CNY","category":"food|transit|stay|ticket|shop|onsen|other","payer":"付款人姓名","split":"equal|payer|other|m1|m2|custom","split_amount_jpy":null,"date":"YYYY-MM-DD","note":""}],
   "checklist_ops": [{"op":"add|update|delete|done|undone","id":"context.checklist 里的 id（add 时可空）","group":"分组","text":"清单内容"}],
+  "conversation_summary": "不超过 120 字：对话主题、已确认结论/更正、未决事项。下一轮会作为滚动摘要回传，不要写行程细节。",
   "open_tasks": ["还需要用户确认或出发前处理的事项"],
   "citations": [{"evidence_id":"ev_...","title":"来源标题","url":"","source":"official|user|provider","observed_at":""}],
   "assumptions": ["你做出的合理假设"],
@@ -1059,6 +1061,8 @@ Deno.serve(async (req: Request) => {
 
   const message = String(body.message || '').trim().slice(0, 2000);
   if (!message) return json({error: '消息为空'}, 400);
+  // 滚动摘要：客户端回传上一轮的对话摘要，用来补足只回放 8 条消息的上下文。
+  const conversationSummary = String(body.summary || '').trim().slice(0, 1200);
 
   const context = cleanContext(body.context);
   // v0.6.5 之前的页面不会发送 context.ledger，也没有记账确认卡。
@@ -1154,7 +1158,8 @@ Deno.serve(async (req: Request) => {
     base_version: baseVersion,
     context,
     memories,
-    history
+    history,
+    conversation_summary: conversationSummary
   });
 
   const warnings: string[] = [];
@@ -1312,6 +1317,7 @@ Deno.serve(async (req: Request) => {
     mode,
     reply,
     reply_markdown: reply,
+    conversation_summary: str(parsed.conversation_summary, 600),
     patch: finalProposal,
     proposal: finalProposal,
     audit: cleanAudit(parsed.audit, computedAudit),

@@ -3595,6 +3595,7 @@ const OVERLAY_KEY = 'jp2026.overlay.v2';
 const OVERLAY_V1_KEY = 'jp2026.overlay.v1';
 const MEMORY_KEY = 'jp2026.memories.v1';
 const CHAT_KEY = 'jp2026.agent.chat.v1';
+const CHAT_SUMMARY_KEY = 'jp2026.agent.summary.v1';
 const LOCKS_KEY = 'jp2026.locks.v1';
 // revisions 需先运行 supabase/migrations/2026-12-09-v0.5-revisions.sql；
 // 未开启时仍走 v0.4 的 itinerary_patch 记录同步。
@@ -3606,6 +3607,7 @@ const BASE_DAYS = JSON.parse(JSON.stringify(ITIN.days));
 let OVERLAY = null;
 let MEMORIES = [];
 let CHAT = [];
+let CHAT_SUMMARY = '';
 let LOCKS = null;
 let AGENT_VIEW = 'chat';
 let AGENT_BUSY = false;
@@ -3681,9 +3683,15 @@ function loadChat() {
     return {...m, patch: {...m.patch, ops, schema_version: 2}};
   });
 }
+function loadChatSummary() {
+  const s = safeGet(CHAT_SUMMARY_KEY, '');
+  return typeof s === 'string' ? s.trim().slice(0, 600) : '';
+}
+function saveChatSummary() { safeSet(CHAT_SUMMARY_KEY, CHAT_SUMMARY); }
 OVERLAY = loadOverlay();
 MEMORIES = loadMemories();
 CHAT = loadChat();
+CHAT_SUMMARY = loadChatSummary();
 LOCKS = loadLocks();
 
 function saveOverlay() {
@@ -4918,6 +4926,7 @@ function normalizeAgentResult(data) {
   const checklistOps = normalizeChecklistOps(d.checklist_ops ?? d.checklistOps ?? d.checklist);
   return {
     text: String(d.reply_markdown ?? d.reply ?? d.text ?? '').slice(0, 6000),
+    summary: String(d.conversation_summary || '').slice(0, 600),
     patch, mode, audit, candidates, citations, officialLinks, expenseDrafts, checklistOps, evidence, toolTrace,
     toolTraceSummary: String(d.tool_trace_summary || '').slice(0, 160),
     usage: d.usage && typeof d.usage === 'object' ? d.usage : null,
@@ -5193,6 +5202,7 @@ async function callAgentAPI(text, requestId) {
         base_version: BASE_VERSION,
         context: agentContext(requestId),
         memories: enabledMemories().map(m => ({text:m.text, type:m.type, scope:m.scope})),
+        summary: CHAT_SUMMARY,
         history: CHAT.slice(-8).map(m => ({role:m.role, text:String(m.text).slice(0, 800)}))
       })
     });
@@ -5264,6 +5274,7 @@ async function sendAgent(text) {
       }
     } catch (e) {}
   }
+  if (reply.summary) { CHAT_SUMMARY = reply.summary; saveChatSummary(); }
   CHAT.push({role:'assistant', text:reply.text, patch:reply.patch || null,
     lockOffer: reply.lockOffer || null, lockDone: false,
     mode:reply.mode || (reply.patch ? 'plan' : 'ask'),
