@@ -197,11 +197,18 @@ def main() -> None:
     if args.no_wait:
         return
     deploy = wait_ready(tok, deploy_id)
-    # 部署专属 URL 受 Deployment Protection 保护（302 到登录页），对外的生产域名才是别名
+    # Vercel 偶尔把 production 部署停在 STAGED，不会自动指向正式域名；需要显式 promote。
+    if (deploy or {}).get('readySubstate') == 'STAGED' and proj and proj.get('id'):
+        request('POST', f'/v9/projects/{proj.get("id")}/promote/{deploy_id}', tok,
+                payload={}, timeout=60)
+        print('  状态：已提升为生产版本')
+        _, deploy = request('GET', f'/v13/deployments/{deploy_id}', tok, timeout=40)
+    # 部署专属 URL 受 Deployment Protection 保护（302 到登录页），对外的生产域名才是正式域名
     aliases = [a if isinstance(a, str) else a.get('alias')
                for a in deploy.get('alias', []) or []]
     aliases = [a for a in aliases if a]
-    url = aliases[0] if aliases else f'{name}.vercel.app'
+    # 正式域名优先；部署专属别名可能启用 Deployment Protection，不适合做验收地址。
+    url = f'{name}.vercel.app' if proj else (aliases[0] if aliases else f'{name}.vercel.app')
     if not url.startswith('http'):
         url = 'https://' + url
     print(f'已上线：{url}')
