@@ -1,6 +1,6 @@
 # MAP_DESIGN · 冬日浅色路线地图（v0.14.0-preview.1）
 
-本文记录 2026-12-11 预览分支 `preview/winter-atlas` 的地图设计、实现边界与回滚方式。生产环境仍为 v0.13.0，待视觉确认后再合并 / 部署。
+本文记录 2026-12-11 预览分支 `preview/winter-atlas` 的地图设计、实现边界与回滚方式。地图版本为 `0.14.0-preview.1`，已按用户授权部署到个人 Vercel 供手机测试；`0.14.1` 只更新机票 / 巴士数据与行李贴士，未改地图渲染层。
 
 ## 1. 目标
 
@@ -121,7 +121,7 @@ MAP_FALLBACK_REASON: '' | offline-init | offline | tile-error | manual | no-leaf
 
 ## 10. 回滚
 
-预览分支未合并、未部署生产，生产仍是 v0.13.0。回滚方式：
+`0.14.0-preview.1` 已按用户授权部署到个人 Vercel 预览环境。回滚方式：
 
 ```bash
 # 回到稳定版
@@ -130,11 +130,12 @@ git checkout master
 # 丢弃本机预览分支（确认不需要后）
 git branch -D preview/winter-atlas
 
-# 若将来已合并但想回到 v0.13.0
+# 若已合并但想回到 v0.13.0
 git revert <merge-commit>
 # 或
 git checkout v0.13.0
 python scripts/build_site.py
+python scripts/deploy_vercel.py
 ```
 
-线上回滚（仅在未来部署后需要）：Vercel 项目 → Deployments → 找到 v0.13.0 的生产部署 → Promote to Production；或在 `master` 上重新运行 `python scripts/deploy_vercel.py`。
+线上回滚：Vercel 项目 → Deployments → 找到 v0.13.0 的生产部署 → Promote to Production；或在 `master` 上重新运行 `python scripts/deploy_vercel.py`。
