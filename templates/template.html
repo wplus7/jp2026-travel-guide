@@ -5583,7 +5583,7 @@ let LOCK_IMPORT = {text: '', items: [], note: ''};
 let AGENT_PREVIEW = null;
 let STUDIO_TEXT = '';
 let AGENT_TARGET_DAY = 0;
-let AGENT_SCOPE = 'day';
+let AGENT_SCOPE = 'full'; // 默认整趟行程都可提问/修改；单日改动由用户在话里写日期
 let AGENT_RANGE_START = 0;
 let AGENT_RANGE_END = 0;
 let AGENT_REQUEST_SEQ = 0;
@@ -6061,19 +6061,76 @@ function transportLine(t) {
   if (t.booking) parts.push('预订 ' + t.booking);
   return parts.join(' · ');
 }
+function dedupePiece(x) {
+  let s = String(x || '').trim();
+  for (let guard = 0; guard < 5; guard++) {
+    let next = s;
+    const m = /^([\s\S]+?)\s+\1$/.exec(s);
+    if (m && m[1].trim()) {
+      next = m[1].trim();
+    } else {
+      const mid = Math.floor(s.length / 2);
+      for (let k = Math.max(1, mid - 4); k <= Math.min(s.length - 1, mid + 4); k++) {
+        const left = s.slice(0, k).trim(), right = s.slice(k).trim();
+        if (left && left === right) { next = left; break; }
+      }
+    }
+    if (next === s) break;
+    s = next;
+  }
+  return s;
+}
+function dedupeRepeatedText(s) {
+  const t = String(s || '').trim();
+  if (!t) return t;
+  // 相邻重复的句子 / 分句，以及同一段里原样重复两遍（如 “A A”）
+  const parts = (t.match(/[^。；;！!？?\n]+[。；;！!？?\n]*/g) || []).map(dedupePiece).filter(Boolean);
+  const out = [];
+  for (const p of parts) if (!out.length || out[out.length - 1] !== p) out.push(p);
+  return out.join('');
+}
+function itemTimeMinutes(t) {
+  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(t || '').trim());
+  return m ? +m[1] * 60 + +m[2] : null;
+}
+/* 按时间先后稳定排序，并清理重复文案；无时间的项目保持相对顺序排在最后。 */
+function sortDayItemsByTime(d) {
+  if (!d || !Array.isArray(d.items)) return d;
+  d.items = d.items
+    .map((it, i) => ({it, i, m: itemTimeMinutes(it && it.time)}))
+    .sort((a, b) => {
+      if (a.m == null && b.m == null) return a.i - b.i;
+      if (a.m == null) return 1;
+      if (b.m == null) return -1;
+      return a.m - b.m || a.i - b.i;
+    })
+    .map(x => {
+      const it = x.it;
+      if (it && typeof it === 'object') {
+        if (it.desc) it.desc = dedupeRepeatedText(it.desc);
+        if (it.transit) it.transit = dedupeRepeatedText(it.transit);
+      }
+      return it;
+    });
+  return d;
+}
+function normalizeDaysOrder(days) {
+  for (const d of days || []) sortDayItemsByTime(d);
+  return days;
+}
 function normalizeItem(raw, forInsert = false) {
   const o = raw && typeof raw === 'object' ? raw : {};
   const item = {
     id: stableId(o.id || o.uid || ''),
     time: normTime(o.time) || isoTime(o.start),
     title: String(o.title || '').trim().slice(0, 80),
-    desc: String(o.desc || '').trim().slice(0, 400),
+    desc: dedupeRepeatedText(String(o.desc || '').trim()).slice(0, 400),
     icon: OP_ICONS.has(o.icon) ? o.icon : 'camera',
     flex: ['fixed','flexible','optional'].includes(o.flex) ? o.flex : 'flexible'
   };
   if (o.uid) item.uid = stableId(o.uid);
   if (o.legacyId) item.legacyId = String(o.legacyId);
-  if (o.transit) item.transit = String(o.transit).trim().slice(0, 40);
+  if (o.transit) item.transit = dedupeRepeatedText(String(o.transit).trim()).slice(0, 40);
   const tr = normalizeTransport(o.transport);
   if (tr) item.transport = tr;
   if (o.status && ['done','skipped','planned'].includes(o.status)) item.status = o.status;
@@ -6209,7 +6266,7 @@ function applyPatchToDays(days, patch) {
       }
       const t = normTime(op.time) || isoTime(op.start);
       if (t) cur.time = t;
-      if (op.note) cur.desc = (String(cur.desc || '') + ' ' + String(op.note)).trim().slice(0, 400);
+      if (op.note) cur.desc = dedupeRepeatedText((String(cur.desc || '') + ' ' + String(op.note)).trim()).slice(0, 400);
     } else if (kind === 'replace') {
       const rawMerged = Object.assign({}, cur, op.item || {});
       // replace 里只给部分 transport 字段时，与现有交通方案合并，避免丢字段。
@@ -6227,6 +6284,8 @@ function applyPatchToDays(days, patch) {
     }
   }
   if (errors.length) return {days, errors, warnings};
+  // 任何 patch 应用后都按时间重排，避免 retime / replace 把先后顺序打乱。
+  normalizeDaysOrder(working);
   // 同一时间重复只提示，不阻止；旅行中手动调整经常允许并行候选。
   for (const d of working) {
     const byTime = new Map();
@@ -6245,7 +6304,8 @@ function effectiveDays() {
     if (!r.errors.length) days = r.days;
   }
   // 房主的锁定覆盖优先于任何 patch（例如 patch 把某项 replace 成 locked:false）。
-  return applyLockOverrides(days);
+  // 最后再按时间排序一次，兼容旧版本已保存但顺序错乱的 patch。
+  return applyLockOverrides(normalizeDaysOrder(days));
 }
 function rebuildDays() {
   const eff = effectiveDays();
@@ -7520,7 +7580,7 @@ function dismissChecklistOps(msgIdx) {
 }
 function chatHTML() {
   if (!CHAT.length) {
-    return `<div class="ai-empty"><b>我看得到全部 11 天行程、预订和你的长期说明。</b><br>可以问我“12/26 怎么去河口湖”“哪天最累”“交通还缺哪几段”，也可以让我补交通、按预算重排、或临时改今天。<br>把 Agoda、航司或高速巴士的确认邮件粘进来，我会认出对应安排，确认后帮你锁死。<br>先回答，再决定要不要改；调整确认后才生效，随时可撤销。</div>`;
+    return `<div class="ai-empty"><b>我看得到全部 11 天行程、预订和你的长期说明。</b><br>可以问我“12/26 怎么去河口湖”“哪天最累”“交通还缺哪几段”，也可以让我补交通、按预算重排；要改某一天就直接在话里写日期，例如“12/25 下午想去看企鹅”。<br>把 Agoda、航司或高速巴士的确认邮件粘进来，我会认出对应安排，确认后帮你锁死。<br>先回答，再决定要不要改；调整确认后才生效，随时可撤销。</div>`;
   }
   return CHAT.map((m, i) => {
     if (m.role === 'user') return `<div class="ai-msg user"><div class="bubble">${esc(m.text)}</div></div>`;
@@ -7529,7 +7589,7 @@ function chatHTML() {
       lockOfferHTML(m.lockOffer, i, m.lockDone),
       expenseDraftsHTML(m.expenseDrafts, i),
       checklistOpsHTML(m.checklistOps, i),
-      agentAuditHTML(m.audit),
+      agentAuditHTML(mode === 'plan' ? [] : m.audit),
       agentCandidatesHTML(m.candidates),
       agentTasksHTML(m.openTasks),
       agentEvidenceHTML(m.evidence),
@@ -7601,55 +7661,19 @@ function cancelAgentPreview() {
   AGENT_PREVIEW = null;
 }
 function renderChatView() {
-  const d = agentDayObj();
   const online = !!agentEndpoint();
-  const dayOpts = sel => DAYS.map((x, i) =>
-    `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(md(x.date))} ${esc(x.city)}</option>`).join('');
-  const showDay = AGENT_SCOPE === 'day' || AGENT_SCOPE === 'remaining';
-  const showRange = AGENT_SCOPE === 'range';
-  const scopeLabel = AGENT_SCOPE === 'full' ? '全程 11 天'
-    : AGENT_SCOPE === 'remaining' ? `${md(DAYS[clampDay(AGENT_TARGET_DAY)].date)} 起` : '';
   $('#agentBody').innerHTML = `
     <div class="ai-mode">
       <span class="pill ${online ? 'on' : ''}">${online ? '云端 DeepSeek' : '本地规则'}</span>
+      <span>全程 ${DAYS.length} 天</span>
       <span>记忆 ${enabledMemories().length} 条</span>
-      <span class="ai-scope">范围<select id="agentScope">
-        <option value="day" ${AGENT_SCOPE === 'day' ? 'selected' : ''}>当天</option>
-        <option value="range" ${AGENT_SCOPE === 'range' ? 'selected' : ''}>日期区间</option>
-        <option value="remaining" ${AGENT_SCOPE === 'remaining' ? 'selected' : ''}>剩余全程</option>
-        <option value="full" ${AGENT_SCOPE === 'full' ? 'selected' : ''}>全程</option>
-      </select></span>
-      <span class="ai-day-pick" id="agentDayWrap" ${showDay ? '' : 'hidden'}>${AGENT_SCOPE === 'remaining' ? '从' : '调整'}<select id="agentDayPick">${dayOpts(AGENT_TARGET_DAY)}</select></span>
-      <span class="ai-scope" id="agentRangeWrap" ${showRange ? '' : 'hidden'}>从<select id="agentFrom">${dayOpts(AGENT_RANGE_START)}</select>到<select id="agentTo">${dayOpts(AGENT_RANGE_END)}</select></span>
-      ${scopeLabel ? `<span>${esc(scopeLabel)}</span>` : ''}
     </div>
     <div class="ai-state-chips">${AGENT_CHIPS.map(c => `<button data-state-chip="${esc(c.text)}" data-chip-scope="${esc(c.scope || '')}">${esc(c.label)}</button>`).join('')}</div>
     <div class="agent-log" id="agentLog">${chatHTML()}</div>
     ${patchPreviewHTML()}`;
-  $('#sheetFoot').innerHTML = `<div class="ai-compose"><textarea id="aiInput" rows="1" placeholder="${AGENT_BUSY ? '正在读全量行程、预订与交通缺口…' : (AGENT_SCOPE === 'day' ? '问点什么，或说想怎么调整今天…' : '问点什么，或说想怎么调整这段行程…')}" ${AGENT_BUSY ? 'disabled' : ''}></textarea><button id="aiSend" aria-label="发送" ${AGENT_BUSY ? 'disabled' : ''}>↑</button></div>`;
+  $('#sheetFoot').innerHTML = `<div class="ai-compose"><textarea id="aiInput" rows="1" placeholder="${AGENT_BUSY ? '正在读全量行程、预订与交通缺口…' : '问点什么，或说想调整哪一天（如「12/25 下午…」）…'}" ${AGENT_BUSY ? 'disabled' : ''}></textarea><button id="aiSend" aria-label="发送" ${AGENT_BUSY ? 'disabled' : ''}>↑</button></div>`;
   const send = $('#aiSend');
   if (send) send.onclick = () => { const el = $('#aiInput'); if (el) sendAgent(el.value); };
-  const scopeSel = $('#agentScope');
-  if (scopeSel) scopeSel.onchange = () => {
-    AGENT_SCOPE = scopeSel.value;
-    if (AGENT_SCOPE === 'range') {
-      AGENT_RANGE_START = AGENT_TARGET_DAY;
-      AGENT_RANGE_END = Math.min(DAYS.length - 1, AGENT_TARGET_DAY + 2);
-    }
-    cancelAgentPreview();
-    renderAgentView();
-  };
-  const dayPick = $('#agentDayPick');
-  if (dayPick) dayPick.onchange = () => {
-    AGENT_TARGET_DAY = clampDay(dayPick.value);
-    state.day = AGENT_TARGET_DAY;
-    if (state.tab === 'days') renderDay(state.day);
-    cancelAgentPreview();
-    renderAgentView();
-  };
-  const from = $('#agentFrom'), to = $('#agentTo');
-  if (from) from.onchange = () => { AGENT_RANGE_START = clampDay(from.value); cancelAgentPreview(); renderAgentView(); };
-  if (to) to.onchange = () => { AGENT_RANGE_END = clampDay(to.value); cancelAgentPreview(); renderAgentView(); };
   requestAnimationFrame(() => {
     const log = $('#agentLog');
     if (log) log.scrollIntoView({block:'end'});
@@ -7937,11 +7961,13 @@ function initCopilot() {
     if (tab) { AGENT_VIEW = tab.dataset.agentView; cancelAgentPreview(); renderAgentView(); return; }
     const chip = e.target.closest('[data-state-chip]');
     if (chip) {
-      // 「帮我补交通」默认按剩余全程来规划，否则会被当天 scope 拒绝。
-      if (chip.dataset.chipScope && PATCH_SCOPES.has(chip.dataset.chipScope)) {
-        AGENT_SCOPE = chip.dataset.chipScope;
+      let chipText = chip.dataset.stateChip;
+      // 状态快捷按钮默认针对当前查看的那一天；在消息里带上日期，避免 AI 猜错天。
+      if (!chip.dataset.chipScope) {
+        const d = DAYS[clampDay(AGENT_TARGET_DAY)];
+        if (d) chipText = `（${md(d.date)}）${chipText}`;
       }
-      sendAgent(chip.dataset.stateChip);
+      sendAgent(chipText);
       return;
     }
     const pm = e.target.closest('[data-preview-msg]');

@@ -483,7 +483,7 @@ export async function runToolLoop({
     if (stopped === 'answer') stopped = 'json_final';
   }
 
-  return {message: last, trace, rounds, tool_calls: toolCalls, stopped};
+  return {message: last, messages, trace, rounds, tool_calls: toolCalls, stopped};
 }
 
 /** Compact evidence list for the API response / UI. */

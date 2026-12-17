@@ -11,7 +11,7 @@
 // 可选：
 //   npx supabase secrets set DEEPSEEK_MODEL=deepseek-flash
 //   npx supabase secrets set AGENT_DAILY_LIMIT=60
-//   npx supabase secrets set AGENT_MAX_TOKENS=2400
+//   npx supabase secrets set AGENT_MAX_TOKENS=4096
 //   npx supabase secrets set ALLOW_ORIGIN=https://你的站点.vercel.app
 // 工具循环（默认开启）：
 //   npx supabase secrets set AGENT_TOOLS=1
@@ -68,7 +68,7 @@ console.log('agent key source', {
 const DEEPSEEK_KEY = Deno.env.get('DEEPSEEK_API_KEY') || '';
 const MODEL = Deno.env.get('DEEPSEEK_MODEL') || 'deepseek-chat';
 const DAILY_LIMIT = Math.max(1, Number(Deno.env.get('AGENT_DAILY_LIMIT')) || 60);
-const MAX_TOKENS = Math.max(800, Math.min(4096, Number(Deno.env.get('AGENT_MAX_TOKENS')) || 3000));
+const MAX_TOKENS = Math.max(1000, Math.min(8192, Number(Deno.env.get('AGENT_MAX_TOKENS')) || 4096));
 const MAX_BODY = 393216; // 384KB，足够全量简报 + 活动索引 + 历史
 const TOOLS_ENABLED = Deno.env.get('AGENT_TOOLS') !== '0';
 const MAX_ROUNDS = Math.max(1, Math.min(6, Number(Deno.env.get('AGENT_MAX_ROUNDS')) || 4));
@@ -145,10 +145,12 @@ const SYSTEM = `你是 Japan Trip Agent，一对情侣 2026-12-24 至 2027-01-03
 4. 不知道就说不知道：没有官方时刻表、余票、营业时间时，confidence 用 unknown 或 estimated，并说明出发前查哪个官方渠道。
 5. 不要编造班次、价格、URL、营业时间。citations 只放你确有依据的来源；没有就留空。需要用户自己去查时，把官方页面放进 citations（title + url），不要只写“请查官网”四个字。
 6. 不要假装实时。涉及余票、天气、延误时，按下面的联网规则处理。
-7. 用中文，具体、可执行、像同行朋友。手机阅读：reply_markdown 默认不超过约 350 字 / 8 行；先给结论，再给 2–3 条理由，不写长导语、不复述整段行程。用户明确要详细方案时才展开。
-8. 最多问 2 个澄清问题；能合理假设就先给方案，并写进 assumptions。
-9. 保护隐私：不要输出房间码、密钥、护照号、银行卡、私人电话。
-10. 用户说“累了/下雨了/不想排队”时，先给一个轻量调整建议；如果用户没要求写回，proposal 可以为 null。
+7. 用中文，具体、可执行、像同行朋友。手机阅读：reply_markdown 必须很短——默认不超过 180 字 / 4 行；只写结论 + 最多 3 条必要要点；不写寒暄、不写长导语、不复述整段行程、不解释输出格式。调整方案的内容放在 proposal.ops，由页面展示 diff，不要在 reply_markdown 里整段重述。
+8. 只输出与本次问题有关的字段：非体检/应急请求不要输出 audit；没有方案对比就不要输出 candidates；没有需要就不要输出 open_tasks / followups / assumptions / warnings。空数组或空字符串直接省略。
+9. 最多问 2 个澄清问题；能合理假设就先给方案，并写进 assumptions。
+10. 保护隐私：不要输出房间码、密钥、护照号、银行卡、私人电话。
+11. 用户说“累了/下雨了/不想排队”时，先给一个轻量调整建议；如果用户没要求写回，proposal 可以为 null。
+12. 整个 JSON 输出必须完整闭合、尽量精简（目标 700 字以内），防止被长度截断：title ≤ 16 字、summary ≤ 40 字、reason ≤ 60 字；每个 op 的 desc 只写必要交通/注意事项，不重复粘贴。
 ${TOOLS_SECTION}
 
 ## 记账（只识别，绝对不能声称已写入）
@@ -169,7 +171,7 @@ ${TOOLS_SECTION}
 - 清单属于两人的共享数据；如果用户只是问“要带什么”，先回答建议，不要自动生成 checklist_ops。
 
 ## 写入规则（只有 proposal 非 null 时）
-1. 只能改 context.scope / context.target 指定的范围。scope=day 只改当天；range 只改区间；remaining 只改从目标日起；full 才可改全程；item 只改指定活动。不要越界。
+1. 只能改 context.scope / context.target 指定的范围。默认 scope=full，表示整趟行程都可以按用户请求修改；如果用户消息里明确写了日期（如 12/25、2026-12-25、明天/后天），只对那一天或那个日期区间生成 ops，不要顺手改其他天；没写日期时也只改与请求直接相关的最少内容。scope=day 只改当天；range 只改区间；remaining 只改从目标日起；item 只改指定活动。不要越界。
 2. locked=true 的航班、入住、退房、门票、高速巴士默认不能改活动或改时间；update_booking_status 只能改状态，不能改时间。唯一例外是下面的“事实纠错”。
 3. 已完成的活动只能 set_activity_status，不能移动、删除、改时间。
 4. 单日最多 12 个 op，整案最多 60 个；优先少改，不要一次重排全部行程。
@@ -222,15 +224,15 @@ citations 可以放两类：
 2. 官方查询入口：没有 evidence_id，只给 title + url + source:"official"，用于工具不可用时让用户直接点开。第二类不要伪装成本次查询结果。
 
 ## 只输出一个 JSON 对象
-先完成必要的工具调用，再输出下面这个 JSON；最后一轮不要再调用工具。
+先完成必要的工具调用，再输出下面这个完整闭合的 JSON；最后一轮不要再调用工具。只保留本次需要的字段，空字段直接省略（不要为了填格式而写空数组或客套话）。
 {
   "mode": "ask|audit|research|plan|emergency",
-  "reply_markdown": "给旅行者看的中文回答。先结论后理由，可用短标题、列表、加粗；不要输出 HTML。",
+  "reply_markdown": "给旅行者看的中文短答：先结论，最多 3 条要点，不超过 180 字；不要输出 HTML，不要复述整段行程。",
   "audit": [{"severity":"info|warn|critical","date":"YYYY-MM-DD","title":"问题标题","detail":"具体说明","action":"建议动作"}],
   "candidates": [{"name":"方案名","mode":"JR/巴士/飞机/步行/出租","duration_min":null,"cost_jpy":null,"transfers":null,"pros":["优点"],"cons":["缺点"],"confidence":"verified|estimated|unknown","booking":"是否需要预订","booking_url":"","note":""}],
   "expense_drafts": [{"title":"花销名称","amount":0,"currency":"JPY|HKD|USD|CNY","category":"food|transit|stay|ticket|shop|onsen|other","payer":"付款人姓名","split":"equal|payer|other|m1|m2|custom","split_amount_jpy":null,"date":"YYYY-MM-DD","note":""}],
   "checklist_ops": [{"op":"add|update|delete|done|undone","id":"context.checklist 里的 id（add 时可空）","group":"分组","text":"清单内容"}],
-  "conversation_summary": "不超过 120 字：对话主题、已确认结论/更正、未决事项。下一轮会作为滚动摘要回传，不要写行程细节。",
+  "conversation_summary": "不超过 80 字：对话主题、已确认结论/更正、未决事项。下一轮会作为滚动摘要回传，不要写行程细节。",
   "open_tasks": ["还需要用户确认或出发前处理的事项"],
   "citations": [{"evidence_id":"ev_...","title":"来源标题","url":"","source":"official|user|provider","observed_at":""}],
   "assumptions": ["你做出的合理假设"],
@@ -238,8 +240,8 @@ citations 可以放两类：
   "warnings": ["需要提醒用户的限制或风险"],
   "proposal": {
     "title": "不超过 20 字的方案名",
-    "summary": "一句话说明影响",
-    "reason": "为什么这样调整",
+    "summary": "一句话说明影响（≤40字）",
+    "reason": "为什么这样调整（≤60字）",
     "scope": "day|range|remaining|full|item",
     "target": {"date":"YYYY-MM-DD","start_date":"YYYY-MM-DD","end_date":"YYYY-MM-DD","activity_id":"act_..."},
     "ops": [],
@@ -250,6 +252,44 @@ citations 可以放两类：
   }
 }
 proposal 可以为 null。除 JSON 外不要输出任何字符。`;
+
+// 重复文案清理：模型或历史 patch 可能把同一句“去程/回程”拼两遍。
+function dedupePiece(x: string): string {
+  let s = String(x || '').trim();
+  for (let guard = 0; guard < 5; guard++) {
+    let next = s;
+    const m = /^([\s\S]+?)\s+\1$/.exec(s);
+    if (m && m[1].trim()) {
+      next = m[1].trim();
+    } else {
+      const mid = Math.floor(s.length / 2);
+      for (let k = Math.max(1, mid - 4); k <= Math.min(s.length - 1, mid + 4); k++) {
+        const left = s.slice(0, k).trim(), right = s.slice(k).trim();
+        if (left && left === right) { next = left; break; }
+      }
+    }
+    if (next === s) break;
+    s = next;
+  }
+  return s;
+}
+
+function dedupeRepeatedText(s: string): string {
+  const t = String(s || '').trim();
+  if (!t) return t;
+  const parts = (t.match(/[^。；;！!？?\n]+[。；;！!？?\n]*/g) || []).map(dedupePiece).filter(Boolean);
+  const out: string[] = [];
+  for (const p of parts) if (!out.length || out[out.length - 1] !== p) out.push(p);
+  return out.join('');
+}
+
+function clipReply(text: string, max: number): string {
+  const s = String(text || '').trim();
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max);
+  const m = cut.match(/^[\s\S]*[。！？!?；;\n]/);
+  return (m && m[0].length >= max * 0.6 ? m[0] : cut) + '…';
+}
 
 function extractJson(text: string): any {
   let s = String(text || '').trim();
@@ -336,10 +376,10 @@ function cleanItem(raw: any): any {
   const item: any = {
     time: str(o.time, 10),
     title: str(o.title, 80),
-    desc: str(o.desc, 400),
+    desc: dedupeRepeatedText(str(o.desc, 400)),
     icon: str(o.icon, 20) || 'camera'
   };
-  if (o.transit) item.transit = str(o.transit, 40);
+  if (o.transit) item.transit = dedupeRepeatedText(str(o.transit, 40));
   if (o.transport) {
     const tr = cleanTransport(o.transport);
     if (tr) item.transport = tr;
@@ -1002,10 +1042,11 @@ function makeToolExecutor() {
 }
 
 async function callDeepSeek(messages: any[], opts: any = {}) {
+  const maxTokens = Math.max(1000, Math.min(8192, Number(opts.maxTokens) || MAX_TOKENS));
   const body: any = {
     model: MODEL,
     temperature: 0.35,
-    max_tokens: MAX_TOKENS,
+    max_tokens: maxTokens,
     messages
   };
   if (Array.isArray(opts.tools) && opts.tools.length) {
@@ -1086,7 +1127,7 @@ Deno.serve(async (req: Request) => {
     ? null : (Number.isFinite(Number(rawExpected)) ? Number(rawExpected) : null);
   const baseVersion = String(context.base_version || body.base_version || '').slice(0, 100);
   const scope = SCOPES.has(String(body.scope || context.scope || ''))
-    ? String(body.scope || context.scope) : 'day';
+    ? String(body.scope || context.scope) : 'full';
   const target = body.target && typeof body.target === 'object'
     ? body.target : (context.target && typeof context.target === 'object' ? context.target : {});
   const modeHint = MODES.has(String(body.mode_hint || '')) ? String(body.mode_hint) : '';
@@ -1195,10 +1236,45 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  const choice = loopResult.message;
-  const content = choice?.content;
+  let choice = loopResult.message;
+  let content = choice?.content;
   if (!content) return json({error: 'DeepSeek 空回复'}, 502);
-  if (choice?.finish_reason === 'length') warnings.push('回答可能被截断，请缩小问题范围或分成几步问');
+  let parsed = extractJson(content);
+  let truncated = choice?.finish_reason === 'length';
+  let formatFallback = false;
+  // 输出被截断或 JSON 不完整时，自动再要一次“极简完整 JSON”，避免
+  // 因为回答太长直接把整次改行程任务打断。
+  if (!parsed || truncated) {
+    try {
+      const repairMessages = Array.isArray(loopResult.messages)
+        ? loopResult.messages.slice() : baseMessages.slice();
+      repairMessages.push({
+        role: 'assistant',
+        content: String(content).slice(0, 6000),
+        ...(choice?.reasoning_content ? {reasoning_content: choice.reasoning_content} : {})
+      });
+      repairMessages.push({
+        role: 'user',
+        content: '上一条回复' + (truncated ? '因过长被截断' : '不是完整合法的 JSON') +
+          '。请重新只输出一个完整、闭合、极简的 JSON 对象：保留同样结论和必要 proposal，' +
+          'reply_markdown 不超过 120 字，只保留关键字段，省略空数组与无关内容；不要输出 JSON 以外的文字。'
+      });
+      const fixed = await callDeepSeek(repairMessages, {
+        tools: null, json: true, timeoutMs: 30000, maxTokens: 8192
+      });
+      const fixedParsed = extractJson(fixed?.content);
+      if (fixedParsed && typeof fixedParsed === 'object') {
+        loopResult.message = fixed;
+        choice = fixed;
+        content = fixed.content;
+        parsed = fixedParsed;
+        truncated = fixed?.finish_reason === 'length';
+      }
+    } catch (e: any) {
+      console.error('json repair retry failed', e?.message || e);
+    }
+  }
+  if (truncated) warnings.push('回答可能被截断，请缩小问题范围或分成几步问');
   if (choice?.finish_reason === 'content_filter') warnings.push('内容被模型过滤，换个问法再试');
   if (loopResult.stopped === 'max_rounds' || loopResult.stopped === 'max_tool_calls') {
     warnings.push('本次工具调用达到上限，回答可能少查了部分来源');
@@ -1207,12 +1283,17 @@ Deno.serve(async (req: Request) => {
     warnings.push('部分联网工具失败，相关结论已按未核实处理');
   }
 
-  const parsed = extractJson(content);
   if (!parsed || typeof parsed !== 'object') {
+    formatFallback = true;
+    const rawText = String(content || '').trim();
+    const looksBrokenJson = /^```|^\{/.test(rawText);
+    const fallbackReply = looksBrokenJson
+      ? '这次模型输出过长，没能生成完整的修改方案，为避免只改一半我没有执行。请把需求缩小到某一天或一步再试。'
+      : rawText.slice(0, 500);
     return json({
       schema_version: 3,
-      reply: String(content).slice(0, 2000),
-      reply_markdown: String(content).slice(0, 2000),
+      reply: fallbackReply,
+      reply_markdown: fallbackReply,
       patch: null,
       proposal: null,
       mode: 'ask',
@@ -1225,7 +1306,9 @@ Deno.serve(async (req: Request) => {
       official_links: officialLinksFor([message, String(content || '')].join('\n'), {limit: 4}),
       assumptions: [],
       followups: [],
-      warnings: [...warnings, '模型没有返回结构化 JSON，已按纯文本回答处理'],
+      warnings: [...warnings, formatFallback && looksBrokenJson
+        ? '模型没有返回完整 JSON（可能被截断），本次未执行任何修改'
+        : '模型没有返回结构化 JSON，已按纯文本回答处理'],
       validation_status: 'none',
       validation_errors: [],
       evidence: evidenceList(executor.evidence),
@@ -1255,12 +1338,12 @@ Deno.serve(async (req: Request) => {
     mode = 'ask';
   }
 
-  // 纯问答不强行塞一整页体检；只有体检/规划/应急或模型主动给了 audit 时才附加。
-  const computedAudit = (mode === 'audit' || mode === 'plan' || mode === 'emergency'
-    || (Array.isArray(parsed.audit) && parsed.audit.length))
-    ? buildAudit(context) : [];
-
-  let reply = String(parsed.reply_markdown ?? parsed.reply ?? parsed.text ?? '').slice(0, 6000)
+  // 纯问答不强行塞一整页体检；修改行程/规划时也不再自动附加体检列表，
+  // 只有体检或应急模式才附带，避免回答又长又被截断。
+  const computedAudit = (mode === 'audit' || mode === 'emergency') ? buildAudit(context) : [];
+  const wantsDetail = /(详细|展开|完整方案|完整列出|逐条|全部列出|慢慢说)/.test(message);
+  const replyLimit = wantsDetail ? 1200 : 380;
+  let reply = clipReply(String(parsed.reply_markdown ?? parsed.reply ?? parsed.text ?? '').slice(0, 6000), replyLimit)
     || '我读完了全量行程，但这次没有生成回答。可以换个更具体的问法，或直接说想调整哪一天。';
   const expenseDrafts = cleanExpenseDrafts(parsed.expense_drafts ?? parsed.expenseDraft ?? parsed.expense);
   const wantsExpense = /(记一笔|记账|记到|账本|花了|付了|付款|AA|分摊|账单)/i.test(message);
