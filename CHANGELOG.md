@@ -9,7 +9,7 @@
 - 通过 `scripts/deploy_vercel.py` 直传 Vercel 生产完成；未走 root `release.py publish`（`claude-dev` 无权限），发布队列记录仍为 `APPROVAL_REQUESTED`。
 - 已知：Supabase 迁移 `supabase/migrations/2026-12-18-v0.16-itinerary-collab.sql` 未部署；浏览器 / 双用户同步测试未执行。
 - 审批方式与入口说明见 `docs/审批说明.md`。
-- 同日后续（R75 / D52）：主机侧已接通 **WhatsApp 自动审批**——管理员回复「确认发布」后，Worker API `approve` → Executor 发布线程 → 校验预览哈希 → Vercel production → 线上核验 → 返回 `PUBLISHED`；无需网页入口。桩测试通过，待一次 WhatsApp 实测。
+- 同日后续（R75 / D52）：主机侧已接通 **WhatsApp 自动审批**——管理员回复「确认发布」后，Worker API `approve` → Executor 发布线程 → 校验预览哈希 → Vercel production → 线上核验 → 返回 `PUBLISHED`；无需网页入口。当日 16:32 WhatsApp 实测通过：`WA-bd66b55ef641` 状态 `APPROVED`，部署 `dpl_3FpNFxECivRZhGXFhsbgSsPeQqJ7`。
 
 ## v0.15.1 — 2026-12-18（文档：总诉求与系统架构归档）
 
