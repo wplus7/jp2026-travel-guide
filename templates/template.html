@@ -245,6 +245,25 @@ body:not([data-tab="days"]) #hero{display:none}
 .tipbox ul{margin:0;padding-left:16px}
 .tipbox li{font-size:12px;color:var(--ink);line-height:1.65;margin:3px 0}
 .day-actions{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:7px;margin-top:17px}
+.day-tools{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 10px}
+.day-tools .btn{padding:7px 10px;font-size:11px;border-radius:11px}
+.tl-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.tl-actions button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:9px;padding:3px 8px;font-size:10px;font-weight:700;cursor:pointer;line-height:1.5;font-family:inherit}
+.tl-actions button:active{transform:scale(.96)}
+.hist-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.hist-item{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 12px}
+.hist-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hist-rev{font-size:10px;font-weight:800;color:var(--cobalt-text);background:var(--cobalt-soft);border-radius:6px;padding:2px 6px}
+.hist-title{font-size:12.5px;font-weight:750;flex:1;min-width:0}
+.hist-meta{font-size:10px;color:var(--muted);line-height:1.6;margin-top:3px}
+.hist-status{font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 7px;background:var(--soft);color:var(--text)}
+.hist-status.pending{background:var(--amber-soft);color:var(--amber-text)}
+.hist-status.conflict{background:var(--coral-soft);color:var(--coral-text)}
+.hist-status.undone{background:var(--line);color:var(--muted)}
+.hist-actions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.hist-actions .btn{padding:6px 9px;font-size:10.5px;border-radius:10px}
+.hist-note{font-size:10.5px;color:var(--muted);line-height:1.6;margin:0 0 8px}
+.hist-empty{font-size:11.5px;color:var(--muted);padding:12px 0}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;
   border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;
@@ -2303,6 +2322,7 @@ const META_KEY = 'jp2026.money.meta.v1';
 const THEME_KEY = 'jp2026.theme';
 const DAY_PALETTES = ['coral','cobalt','lime','amber','violet','teal','pink','mint','sky','coral','cobalt'];
 const SYNC_ON = !!(SYNC && SYNC.url && SYNC.anonKey);
+const SYNC_POLL_MS = 5000; // 行程/账本轮询间隔；改动后立即同步，断线恢复时立即补传
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 const state = { tab:'days', day:0, mapDay:'all', mapRegion:'all', routeView:'map', moneyView:'overview', moneyFilter:'all', moneyPayer:'' };
@@ -2744,6 +2764,12 @@ function renderDay(i) {
         ${bk ? genericBookingDocHTML(bk) : ''}
         ${isHotel ? hotelDocHTML(hotel, stayBooking) : ''}
         ${bk || isHotel ? '' : itemMapLinksHTML(it, d)}
+        <div class="tl-actions">
+          <button type="button" data-item-move="up" data-day-index="${i}" data-item-id="${esc(it.id || '')}">↑ 上移</button>
+          <button type="button" data-item-move="down" data-day-index="${i}" data-item-id="${esc(it.id || '')}">↓ 下移</button>
+          <button type="button" data-item-edit="${esc(it.id || '')}" data-day-index="${i}">✎ 编辑</button>
+          <button type="button" data-item-del="${esc(it.id || '')}" data-day-index="${i}">× 删除</button>
+        </div>
       </div>
     </div>`;
   }).join('');
@@ -2759,6 +2785,10 @@ function renderDay(i) {
     </div>
     <div class="day-body">
       ${patchBanner(d.date)}
+      <div class="day-tools">
+        <button class="btn" type="button" data-add-item="${esc(d.date)}">＋ 添加行程</button>
+        <button class="btn" type="button" data-itin-history>历史 / 恢复${itinPendingCount() ? ` · 待同步 ${itinPendingCount()}` : ''}</button>
+      </div>
       <div class="timeline">${items}</div>
       ${hotel && !hotelItem ? `<div class="day-stay">${hotelDocHTML(hotel, stayBooking)}</div>` : ''}
       ${d.tips && d.tips.length ? `<div class="tipbox"><div class="th">当天提示</div><ul>${d.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
@@ -2805,6 +2835,8 @@ const MODE_META = {
 const SHORT_LABELS = {
   hkg:'香港', cts:'新千岁', hnd:'羽田', nrt:'成田',
   otaru_korakuen:'小樽酒店', otaru_canal:'小樽运河', sakaimachi:'堺町',
+  shukutsu_observatory:'祝津展望台', otaru_aquarium:'小樽水族馆',
+  aotsuka_shokudo:'青塚食堂', tenguyama_ropeway:'天狗山缆车',
   kitaichi_glass:'北一硝子', otaru_musicbox:'音乐盒堂',
   haostay:'河口湖酒店', oishi_park:'大石公园', music_forest:'音乐盒之森', ropeway:'天上山缆车',
   shinjuku_station:'新宿站', via_inn:'新宿酒店', meiji_jingu:'明治神宫',
@@ -4825,6 +4857,8 @@ function syncBoxHtml() {
   const q = pendingCount();
   const revLine = REVISIONS_ON
     ? `<br>行程版本：服务器 rev ${Number(OVERLAY.serverHead) || 0} · 本机 ${activePatches().length} 条调整`
+      + (itinPendingCount() ? ` · 待同步 ${itinPendingCount()}` : '')
+      + (itinConflictCount() ? ` · 冲突 ${itinConflictCount()}` : '')
     : '';
   return `<b>房间码</b><div class="sync-code" id="roomCode">${esc(formatCode(MONEY.roomCode))}</div>
     <div>状态：${esc(syncStatusText())}${q ? ` · 待同步 ${q} 笔` : ''}<br>最近同步：${m.lastSync ? new Date(m.lastSync).toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}) : '—'}${revLine}</div>
@@ -5135,6 +5169,11 @@ async function syncNow() {
       } catch (e) {
         revisionError = revisionError ? revisionError + ' / ' + String(e.message || e) : String(e.message || e);
       }
+      try {
+        await flushItineraryQueue();
+      } catch (e) {
+        revisionError = revisionError ? revisionError + ' / ' + String(e.message || e) : String(e.message || e);
+      }
     }
     saveMeta({lastSync: Date.now(), error: revisionError, clockOffset: CLOCK_OFFSET});
     syncFailures = revisionError ? syncFailures + 1 : 0;
@@ -5152,6 +5191,11 @@ async function syncNow() {
       } catch (e2) {
         msg += ' / 行程同步：' + String(e2.message || e2);
       }
+      try {
+        await flushItineraryQueue();
+      } catch (e2) {
+        msg += ' / 行程待同步：' + String(e2.message || e2);
+      }
     }
     syncFailures++;
     saveMeta({lastSync: meta().lastSync || 0, error: msg, clockOffset: CLOCK_OFFSET});
@@ -5163,7 +5207,7 @@ async function syncNow() {
       if (box) box.innerHTML = syncBoxHtml();
     }
     if (state.tab === 'money') renderMoney();
-    scheduleSync(syncFailures ? Math.min(60000, 15000 * Math.pow(2, syncFailures - 1)) : 12000);
+    scheduleSync(syncFailures ? Math.min(60000, 15000 * Math.pow(2, syncFailures - 1)) : SYNC_POLL_MS);
   }
 }
 function syncStatusText() {
@@ -5186,6 +5230,9 @@ function renderSyncPill() {
     text += ' ' + new Date(m.lastSync).toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
   }
   if (q) text += ` · 待同步 ${q}`;
+  const ip = itinPendingCount(), ic = itinConflictCount();
+  if (ip) text += ` · 行程待同步 ${ip}`;
+  if (ic) text += ` · 行程冲突 ${ic}`;
   el.textContent = text;
   el.classList.toggle('err', !!m.error && !!MONEY.roomCode);
 }
@@ -5197,7 +5244,7 @@ async function doCreateRoom(identity) {
   LOCKS.updatedAt = Date.now() + CLOCK_OFFSET;
   saveLocks();
   const recs = [settingsRecord(), locksRecord(), ...MONEY.expenses.map(expenseRecord),
-    ...MEMORIES.map(memoryRecord).filter(Boolean), ...OVERLAY.patches.map(patchRecord)];
+    ...MEMORIES.map(memoryRecord).filter(Boolean), ...OVERLAY.patches.filter(p => !p.pending).map(patchRecord)];
   for (let attempt = 0; attempt < 3; attempt++) {
     const code = genCode();
     try {
@@ -5212,7 +5259,7 @@ async function doCreateRoom(identity) {
       closeSheet();
       renderMoney();
       toast('账本已创建');
-      scheduleSync(12000);
+      scheduleSync(SYNC_POLL_MS);
       return;
     } catch (e) {
       if (attempt === 2) { toast('创建失败：' + (e.message || e)); return; }
@@ -5246,7 +5293,7 @@ async function doJoinRoom(code, identity, mergeLocal) {
     for (const m of MEMORIES) if (!remoteMemIds.has(m.id)) { const r = memoryRecord(m); if (r) toQueue.push(r); }
     const remotePatchIds = new Set(rows.filter(r => r.kind === 'itinerary_patch')
       .map(r => String((r.payload && r.payload.id) || r.rec_id.replace(/^patch:/, ''))));
-    for (const p of OVERLAY.patches) if (!remotePatchIds.has(p.id)) toQueue.push(patchRecord(p));
+    for (const p of OVERLAY.patches) if (!p.pending && !remotePatchIds.has(p.id)) toQueue.push(patchRecord(p));
     MONEY.roomId = res.room_id || MONEY.roomId;
     MONEY.roomCode = code;
     // 先设置 roomCode 再落队列，否则 queueRecord 会因为“未加入房间”直接返回
@@ -5573,6 +5620,7 @@ const MAX_PATCH_OPS = 12;
 const MAX_PATCH_OPS_TOTAL = 60;
 const BASE_DAYS = JSON.parse(JSON.stringify(ITIN.days));
 let OVERLAY = null;
+let REVISION_LOG = [];
 let MEMORIES = [];
 let CHAT = [];
 let CHAT_SUMMARY = '';
@@ -5607,6 +5655,7 @@ const BOOKING_STATUSES = new Set(['confirmed','reported_delay','verified_delay',
 function migrateOpIds(op) {
   const out = Object.assign({}, op);
   for (const k of ['id','activity_id','after']) if (out[k]) out[k] = stableId(out[k]);
+  if (Array.isArray(out.order)) out.order = out.order.map(stableId).filter(Boolean);
   if (out.item && typeof out.item === 'object') {
     out.item = Object.assign({}, out.item);
     if (out.item.id) out.item.id = stableId(out.item.id);
@@ -5797,7 +5846,8 @@ function scanBookingText(text) {
 }
 function activePatches() {
   return OVERLAY.patches.filter(p => !p.undoneAt)
-    .sort((a, b) => (Number(a.rev) || 0) - (Number(b.rev) || 0) || (a.createdAt || 0) - (b.createdAt || 0));
+    .sort((a, b) => (Number(!!a.pending) - Number(!!b.pending)) ||
+      (Number(a.rev) || 0) - (Number(b.rev) || 0) || (a.createdAt || 0) - (b.createdAt || 0));
 }
 function overlayHead() {
   // revision 模式下服务端 head 是唯一权威；本地 patch 的 rev 只是旧模式
@@ -5849,6 +5899,9 @@ function normalizePatchRecord(p, updatedAt) {
     createdAt: Number(p.createdAt) || Number(updatedAt) || Date.now(),
     updatedAt: Number(updatedAt) || Number(p.updatedAt) || Number(p.createdAt) || Date.now(),
     source: ['ai','user','studio'].includes(p.source) ? p.source : 'ai',
+    author: ['m1','m2'].includes(p.author) ? p.author : 'm1',
+    pending: !!p.pending,
+    pendingError: String(p.pendingError || '').slice(0, 300),
     scope: PATCH_SCOPES.has(p.scope) ? p.scope : 'day',
     target,
     reason: String(p.reason || '').slice(0, 300),
@@ -5897,6 +5950,7 @@ function patchRecord(p) {
       evidence:p.evidence || [], unverified:p.unverified || [],
       estimated_extra_cost_jpy:p.estimatedExtraCostJpy,
       undoneAt:p.undoneAt || null, undo_rev:p.undoRev || null, source:p.source || 'ai',
+      author:p.author || memberId(),
       server_revision:p.serverRevision || 0, updatedAt:p.updatedAt || Date.now()},
     deleted: false, updated_at: p.updatedAt || Date.now(), updated_by: memberId()
   };
@@ -5927,6 +5981,7 @@ function patchFromRevision(r) {
     createdAt: created,
     updatedAt: created,
     source: 'user',
+    author: ['m1','m2'].includes(r.author) ? r.author : 'm1',
     scope: r.scope, target: r.target, reason: r.reason,
     title: r.title, summary: r.summary,
     operations: r.operations, inverse: r.inverse,
@@ -5940,13 +5995,18 @@ function patchFromRevision(r) {
 }
 /* 服务端 revision 是唯一事实来源；只保留明确标记 localOnly 的本机草稿。 */
 function applyServerRevisions(rows, head) {
+  REVISION_LOG = (rows || []).filter(r => r && Number(r.revision) > 0)
+    .slice().sort((a, b) => Number(b.revision) - Number(a.revision));
   const remote = (rows || []).map(patchFromRevision).filter(Boolean);
-  const localOnly = OVERLAY.patches.filter(p => p.localOnly && !p.serverRevision);
+  // 本机离线草稿（pending）与旧 localOnly 草稿保留在缓存里；
+  // 冲突的待处理修改只留在待同步队列，不混进当前生效视图。
+  const localOnly = OVERLAY.patches.filter(p => (p.localOnly || p.pending) && !p.serverRevision);
   const merged = [...remote, ...localOnly]
-    .sort((a, b) => (Number(a.rev) || 0) - (Number(b.rev) || 0));
+    .sort((a, b) => (Number(!!a.pending) - Number(!!b.pending)) ||
+      (Number(a.rev) || 0) - (Number(b.rev) || 0));
   const nextHead = Math.max(Number(head) || 0,
     ...(rows || []).map(r => Number(r.revision) || 0));
-  const sig = p => `${p.id}:${p.rev}:${p.undoneAt || 0}:${JSON.stringify(p.ops)}`;
+  const sig = p => `${p.id}:${p.rev}:${p.undoneAt || 0}:${p.pending ? 1 : 0}:${JSON.stringify(p.ops)}`;
   const same = nextHead === (Number(OVERLAY.serverHead) || 0) &&
     JSON.stringify(merged.map(sig)) === JSON.stringify(OVERLAY.patches.map(sig));
   OVERLAY.patches = merged;
@@ -5966,7 +6026,7 @@ async function pullRevisions() {
 /* 首次开启 revisions 时，把本机旧 patch 依次提交；冲突则标记为仅本机。 */
 async function migrateLocalPatchesToRevisions() {
   if (!REVISIONS_ON || !MONEY.roomCode || !navigator.onLine) return;
-  const pending = OVERLAY.patches.filter(p => !p.serverRevision && !p.localOnly && !p.undoneAt);
+  const pending = OVERLAY.patches.filter(p => !p.serverRevision && !p.localOnly && !p.pending && !p.undoneAt);
   if (!pending.length) return;
   pending.sort((a, b) => (Number(a.rev) || 0) - (Number(b.rev) || 0));
   for (let i = 0; i < pending.length; i++) {
@@ -6093,9 +6153,21 @@ function itemTimeMinutes(t) {
   const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(t || '').trim());
   return m ? +m[1] * 60 + +m[2] : null;
 }
-/* 按时间先后稳定排序，并清理重复文案；无时间的项目保持相对顺序排在最后。 */
+/* 按时间先后稳定排序，并清理重复文案；无时间的项目保持相对顺序排在最后。
+   手动拖动/上下移动后的当天带 _manualOrder，保留用户明确排好的顺序。 */
 function sortDayItemsByTime(d) {
   if (!d || !Array.isArray(d.items)) return d;
+  const clean = it => {
+    if (it && typeof it === 'object') {
+      if (it.desc) it.desc = dedupeRepeatedText(it.desc);
+      if (it.transit) it.transit = dedupeRepeatedText(it.transit);
+    }
+    return it;
+  };
+  if (d._manualOrder) {
+    d.items = d.items.map(clean);
+    return d;
+  }
   d.items = d.items
     .map((it, i) => ({it, i, m: itemTimeMinutes(it && it.time)}))
     .sort((a, b) => {
@@ -6104,14 +6176,7 @@ function sortDayItemsByTime(d) {
       if (b.m == null) return -1;
       return a.m - b.m || a.i - b.i;
     })
-    .map(x => {
-      const it = x.it;
-      if (it && typeof it === 'object') {
-        if (it.desc) it.desc = dedupeRepeatedText(it.desc);
-        if (it.transit) it.transit = dedupeRepeatedText(it.transit);
-      }
-      return it;
-    });
+    .map(x => clean(x.it));
   return d;
 }
 function normalizeDaysOrder(days) {
@@ -6222,6 +6287,17 @@ function applyPatchToDays(days, patch) {
     }
     const day = working.find(d => d.date === date);
     if (!day) { errors.push(`找不到日期 ${date || '（空）'}`); continue; }
+    if (kind === 'reorder') {
+      const rawOrder = Array.isArray(op.order) ? op.order.map(stableId).filter(Boolean) : [];
+      if (!rawOrder.length || rawOrder.length !== day.items.length || new Set(rawOrder).size !== day.items.length) {
+        errors.push('排序列表必须包含当天全部行程项'); continue;
+      }
+      const byId = new Map(day.items.map(x => [x.id, x]));
+      if (rawOrder.some(id => !byId.has(id))) { errors.push('排序列表包含不存在的行程项'); continue; }
+      day.items = rawOrder.map(id => byId.get(id));
+      day._manualOrder = true;
+      continue;
+    }
     if (kind === 'insert') {
       const item = normalizeItem(op.item, true);
       item.locked = false;
@@ -6342,7 +6418,7 @@ function effectiveBookings() {
   return out;
 }
 function patchScopeFromOps(ops) {
-  const dates = [...new Set(ops.map(opDate).filter(Boolean))];
+  const dates = [...new Set(ops.map(opDate).filter(Boolean))].sort();
   if (!dates.length) return {scope:'day', target:{}};
   if (dates.length === 1) return {scope:'day', target:{date:dates[0]}};
   if (dates.length >= DAYS.length) return {scope:'full', target:{start_date:dates[0], end_date:dates[dates.length - 1]}};
@@ -6453,6 +6529,7 @@ function diffPatch(patch) {
     for (const [id, a] of ai) if (!bi.has(id)) rows.push({type:'add', date:a.date, text:`${a.item.time} ${a.item.title}`});
     rows.sort((x, y) => String(x.date).localeCompare(String(y.date)) || String(x.text).localeCompare(String(y.text)));
     for (const op of (patch.ops || [])) {
+      if (op.op === 'reorder') rows.push({type:'sort', date: opDate(op), text:'调整当天行程顺序'});
       const b = (ITIN.bookings || []).find(x => x.booking_id === String(op.booking_id || op.id));
       if (!b) continue;
       if (op.op === 'update_booking_status') {
@@ -6489,6 +6566,15 @@ function inverseOpsFor(patch) {
     }
   }
   for (const [id, a] of ai) if (!bi.has(id)) ops.push({op:'remove', date:a.date, id});
+  if ((patch.ops || []).some(o => o && o.op === 'reorder')) {
+    for (const bday of before) {
+      const aday = after.find(x => x.date === bday.date);
+      if (!aday || aday.items.length !== bday.items.length) continue;
+      const bIds = bday.items.map(x => x.id);
+      const aIds = aday.items.map(x => x.id);
+      if (aIds.some((id, i) => id !== bIds[i])) ops.push({op:'reorder', date:bday.date, order:bIds});
+    }
+  }
   for (const op of (patch.ops || [])) {
     const b = (ITIN.bookings || []).find(x => x.booking_id === String(op.booking_id || op.id));
     if (!b) continue;
@@ -6533,6 +6619,7 @@ async function commitCopilotPatch(patch, source) {
     rev: nextRevision(), parent_revision: overlayHead(),
     base_version: BASE_VERSION, expected_revision: v.patch.expected_revision,
     createdAt: now, updatedAt: now, source: source || 'user',
+    author: memberId(),
     inverse: inverseOpsFor(v.patch)
   });
 
@@ -6580,8 +6667,16 @@ function patchTouches(p, date) {
   return (p.ops || []).some(o => opDate(o) === date || o.to_date === date);
 }
 async function undoCopilotPatch(id) {
-  const p = OVERLAY.patches.find(x => x.id === id);
+  const p = OVERLAY.patches.find(x => x.id === id || x.proposalId === id);
   if (!p || p.undoneAt) return;
+  if (p.pending) {
+    const pid = p.proposalId || p.id;
+    removeItinQueue(pid);
+    removePendingOverlayPatch(pid);
+    if (sheetIsOpen() && $('#itinHistoryRoot')) refreshItineraryHistory();
+    toast('已取消待同步的修改');
+    return;
+  }
   const later = activePatches().filter(x => (Number(x.rev) || 0) > (Number(p.rev) || 0) &&
     (x.ops || []).some(o => (p.ops || []).some(q =>
       (opDate(o) && opDate(o) === opDate(q)) ||
@@ -6622,7 +6717,543 @@ function patchBanner(date) {
   const ps = activePatches().filter(p => patchTouches(p, date));
   if (!ps.length) return '';
   const last = ps[ps.length - 1];
-  return `<div class="day-patch"><span class="dpi">✦</span><span>rev ${last.rev} · 已调整 ${ps.length} 次 · ${esc(last.title || '行程微调')}</span><button data-undo-patch="${esc(last.id)}">撤销</button></div>`;
+  const revTxt = last.pending ? '本机待同步' : `rev ${last.rev}`;
+  return `<div class="day-patch"><span class="dpi">✦</span><span>${esc(revTxt)} · 已调整 ${ps.length} 次 · ${esc(last.title || '行程微调')}</span><button data-undo-patch="${esc(last.id)}">撤销</button></div>`;
+}
+/* ================= v0.16.0 手动行程编辑 / 离线待同步队列 / 历史恢复 ================= */
+const ITIN_QUEUE_KEY = 'jp2026.itinerary.queue.v1';
+function loadItinQueue() {
+  const q = safeGet(ITIN_QUEUE_KEY, []);
+  return Array.isArray(q) ? q.filter(x => x && x.id && x.patch && typeof x.patch === 'object') : [];
+}
+function saveItinQueue(q) { safeSet(ITIN_QUEUE_KEY, Array.isArray(q) ? q : []); }
+function itinPendingCount() { return loadItinQueue().filter(x => !x.conflict).length; }
+function itinConflictCount() { return loadItinQueue().filter(x => x.conflict).length; }
+function upsertItinQueue(item) {
+  const q = loadItinQueue();
+  const i = q.findIndex(x => x.id === item.id);
+  if (i >= 0) q[i] = item; else q.push(item);
+  saveItinQueue(q);
+}
+function removeItinQueue(id) {
+  const q = loadItinQueue().filter(x => x.id !== id);
+  saveItinQueue(q);
+  return q;
+}
+function removePendingOverlayPatch(id) {
+  const before = OVERLAY.patches.length;
+  OVERLAY.patches = OVERLAY.patches.filter(p => !(p.pending && (p.proposalId === id || p.id === id)));
+  if (OVERLAY.patches.length !== before) {
+    saveOverlay();
+    rebuildDays();
+    if (state.tab === 'days') renderDay(state.day);
+  }
+}
+function addPendingOverlayPatch(p) {
+  p.pending = true;
+  p.localOnly = false;
+  OVERLAY.patches = OVERLAY.patches.filter(x => !(x.pending && (x.proposalId === p.proposalId || x.id === p.id)));
+  OVERLAY.patches.push(p);
+  saveOverlay();
+  rebuildDays();
+  if (state.tab === 'days') renderDay(state.day);
+}
+function queueItineraryProposal(p, conflict, error) {
+  const copy = normalizePatchRecord(JSON.parse(JSON.stringify(p)));
+  copy.pending = !conflict;
+  copy.localOnly = false;
+  copy.pendingError = String(error || '').slice(0, 300);
+  if (conflict) {
+    removePendingOverlayPatch(copy.proposalId || copy.id);
+  } else {
+    addPendingOverlayPatch(copy);
+  }
+  upsertItinQueue({
+    id: copy.proposalId || copy.id,
+    patch: JSON.parse(JSON.stringify(copy)),
+    expected_revision: copy.expectedRevision != null ? copy.expectedRevision : overlayHead(),
+    conflict: !!conflict,
+    error: String(error || ''),
+    queuedAt: copy.createdAt || Date.now()
+  });
+  if (sheetIsOpen() && $('#itinHistoryRoot')) refreshItineraryHistory();
+  renderSyncPill();
+  if (sheetIsOpen()) {
+    const box = $('#syncBox');
+    if (box) box.innerHTML = syncBoxHtml();
+  }
+}
+function commitResultPatch(p, res) {
+  const pid = String(res.proposal_id || p.proposalId || p.id);
+  const done = normalizePatchRecord({
+    ...p,
+    id: pid, proposal_id: pid,
+    rev: Number(res.revision) || p.rev,
+    serverRevision: Number(res.revision) || p.rev,
+    parent_revision: Number(res.parent_revision) || p.parentRev,
+    pending: false, localOnly: false,
+    pendingError: '',
+    updatedAt: Date.now()
+  });
+  OVERLAY.patches = OVERLAY.patches.filter(x => !(x.pending && (x.proposalId === pid || x.id === pid)));
+  const i = OVERLAY.patches.findIndex(x => x.proposalId === pid || x.id === pid);
+  if (i >= 0) OVERLAY.patches[i] = done; else OVERLAY.patches.push(done);
+  OVERLAY.serverHead = Math.max(Number(res.head) || 0, done.rev);
+  saveOverlay();
+  removeItinQueue(pid);
+  return done;
+}
+let ITIN_FLUSHING = false;
+async function flushItineraryQueue() {
+  if (!REVISIONS_ON || !MONEY.roomCode || !navigator.onLine || ITIN_FLUSHING) return false;
+  ITIN_FLUSHING = true;
+  let changed = false;
+  try {
+    const queue = loadItinQueue();
+    for (const item of queue.slice()) {
+      if (item.conflict) continue;
+      const p = normalizePatchRecord(JSON.parse(JSON.stringify(item.patch)));
+      p.expectedRevision = item.expected_revision;
+      p.pending = true;
+      try {
+        const res = await rpc('trip_commit', {
+          p_code: MONEY.roomCode,
+          p_expected_revision: item.expected_revision,
+          p_proposal: patchProposal(p),
+          p_member: p.author || memberId()
+        });
+        commitResultPatch(p, res);
+        const unlockIds = patchUnlockIds(p);
+        if (unlockIds.length) setLockMany(unlockIds, false);
+        changed = true;
+      } catch (e) {
+        const msg = String(e.message || e);
+        if (msg.includes('版本冲突')) {
+          queueItineraryProposal(p, true, msg);
+          try { await pullRevisions(); } catch (_) {}
+          toast('行程版本冲突：你的离线修改未覆盖对方，已保留在历史里', '查看', () => openItineraryHistory(), 8000);
+          changed = true;
+          break;
+        }
+        break;
+      }
+    }
+  } finally { ITIN_FLUSHING = false; }
+  if (changed) {
+    rebuildDays();
+    if (state.tab === 'days') renderDay(state.day);
+    if (sheetIsOpen() && $('#itinHistoryRoot')) refreshItineraryHistory();
+    renderSyncPill();
+    if (sheetIsOpen()) { const box = $('#syncBox'); if (box) box.innerHTML = syncBoxHtml(); }
+  }
+  return changed;
+}
+async function submitManualPatch(rawPatch, opts = {}) {
+  const prepared = JSON.parse(JSON.stringify(rawPatch || {}));
+  const ops = Array.isArray(prepared.ops) ? prepared.ops : [];
+  for (const op of ops) {
+    if (op && op.op === 'insert' && op.item && typeof op.item === 'object' && !op.item.id && !op.item.uid) {
+      op.item.id = 'act_' + String(uid()).replace(/-/g, '');
+    }
+  }
+  const unlockIds = patchUnlockIds(prepared);
+  if (unlockIds.length && !isRoomOwner()) { toast('只有房主可以解锁并修改锁定安排'); return null; }
+  const v = validatePatch(prepared);
+  if (!v.ok) { toast(v.errors[0] || '方案无效'); return null; }
+  if (!v.patch.ops.length) { toast('没有可执行的修改'); return null; }
+  const now = Date.now();
+  const pid = uid();
+  let p = normalizePatchRecord({
+    ...v.patch,
+    id: pid, proposal_id: pid,
+    rev: nextRevision(), parent_revision: overlayHead(),
+    base_version: BASE_VERSION, expected_revision: v.patch.expected_revision,
+    createdAt: now, updatedAt: now, source: opts.source || 'user',
+    author: memberId(),
+    inverse: inverseOpsFor(v.patch)
+  });
+  if (!REVISIONS_ON) {
+    OVERLAY.patches.push(p);
+    saveOverlay();
+    if (MONEY.roomCode) { const rec = patchRecord(p); if (rec) queueRecord(rec); }
+    rebuildDays();
+    if (unlockIds.length) setLockMany(unlockIds, false);
+    if (state.tab === 'days') renderDay(state.day);
+    toast(`已应用 rev ${p.rev}：${p.title}`, '撤销', () => undoCopilotPatch(p.id), 7000);
+    return p;
+  }
+  if (!MONEY.roomCode || !navigator.onLine) {
+    queueItineraryProposal(p, false, '');
+    toast('已暂存在本机，联网后自动同步' + (MONEY.roomCode ? '' : '（尚未加入共享房间）'), '查看', () => openItineraryHistory(), 5000);
+    return p;
+  }
+  try {
+    const res = await rpc('trip_commit', {
+      p_code: MONEY.roomCode,
+      p_expected_revision: overlayHead(),
+      p_proposal: patchProposal(p),
+      p_member: memberId()
+    });
+    const done = commitResultPatch(p, res);
+    if (unlockIds.length) setLockMany(unlockIds, false);
+    rebuildDays();
+    if (state.tab === 'days') renderDay(state.day);
+    toast(`已提交 rev ${done.rev}：${done.title}`, '撤销', () => undoCopilotPatch(done.id), 7000);
+    if (sheetIsOpen() && $('#itinHistoryRoot')) refreshItineraryHistory();
+    return done;
+  } catch (e) {
+    const msg = String(e.message || e);
+    if (msg.includes('版本冲突')) {
+      queueItineraryProposal(p, true, msg);
+      try { await pullRevisions(); } catch (_) {}
+      toast('行程版本冲突：对方刚改过，你的修改已保留，未覆盖对方', '查看', () => openItineraryHistory(), 7000);
+      return null;
+    }
+    queueItineraryProposal(p, false, msg);
+    toast('同步失败，已暂存在本机稍后重试：' + msg, '查看', () => openItineraryHistory(), 6000);
+    return p;
+  }
+}
+async function retryQueuedItinerary(id) {
+  const item = loadItinQueue().find(x => x.id === id);
+  if (!item) return;
+  if (item.conflict && !confirm('对方已提交新版本。基于最新行程重试会用你的这条修改覆盖冲突字段，确定吗？')) return;
+  const raw = normalizePatchRecord(JSON.parse(JSON.stringify(item.patch)));
+  const v = validatePatch(Object.assign(patchProposal(raw), {expected_revision: overlayHead()}));
+  if (!v.ok) {
+    toast('无法基于最新行程重试：' + (v.errors[0] || '内容已变化'));
+    return;
+  }
+  const p = normalizePatchRecord({
+    ...v.patch, id: item.id, proposal_id: item.id,
+    rev: nextRevision(), parent_revision: overlayHead(),
+    base_version: BASE_VERSION, expected_revision: overlayHead(),
+    createdAt: raw.createdAt, updatedAt: Date.now(),
+    source: raw.source || 'user', author: memberId(),
+    inverse: inverseOpsFor(v.patch)
+  });
+  item.patch = JSON.parse(JSON.stringify(p));
+  item.expected_revision = overlayHead();
+  item.conflict = false;
+  item.error = '';
+  upsertItinQueue(item);
+  addPendingOverlayPatch(p);
+  if (!MONEY.roomCode || !navigator.onLine) {
+    toast('已重新排入待同步队列');
+    refreshItineraryHistory();
+    return;
+  }
+  try {
+    const res = await rpc('trip_commit', {
+      p_code: MONEY.roomCode,
+      p_expected_revision: p.expectedRevision,
+      p_proposal: patchProposal(p),
+      p_member: memberId()
+    });
+    commitResultPatch(p, res);
+    const unlockIds = patchUnlockIds(p);
+    if (unlockIds.length) setLockMany(unlockIds, false);
+    rebuildDays();
+    if (state.tab === 'days') renderDay(state.day);
+    toast(`已重新提交 rev ${res.revision}`);
+  } catch (e) {
+    const msg = String(e.message || e);
+    if (msg.includes('版本冲突')) {
+      queueItineraryProposal(p, true, msg);
+      try { await pullRevisions(); } catch (_) {}
+      toast('又遇到新版本冲突，修改仍保留在历史里');
+    } else {
+      queueItineraryProposal(p, false, msg);
+      toast('暂时无法同步，已保留在待同步队列');
+    }
+  }
+  refreshItineraryHistory();
+}
+function discardQueuedItinerary(id) {
+  if (!confirm('放弃这条尚未同步的本机修改？')) return;
+  removeItinQueue(id);
+  removePendingOverlayPatch(id);
+  refreshItineraryHistory();
+  toast('已放弃该修改');
+}
+function itinOpText(p) {
+  const labels = {insert:'新增', replace:'修改', remove:'删除', retime:'改时间',
+    move_activity:'改天', reorder:'排序', update_transport:'交通', update_booking:'订单',
+    update_booking_status:'订单状态', set_activity_status:'状态'};
+  return (p.ops || []).map(o => labels[o && o.op] || (o && o.op) || '').filter(Boolean).join(' · ').slice(0, 100);
+}
+function itinAuthorLabel(p) {
+  const id = p.author || p.updatedBy || 'm1';
+  return memberName(id === 'm2' ? 'm2' : 'm1');
+}
+function itinTimeLabel(ts) {
+  if (!ts) return '—';
+  try {
+    return new Date(ts).toLocaleString('zh-CN', {month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'});
+  } catch (e) { return '—'; }
+}
+function itineraryHistoryHTML() {
+  const q = loadItinQueue();
+  const patches = OVERLAY.patches.slice().filter(p => !p.pending).sort((a, b) =>
+    (Number(b.rev) || 0) - (Number(a.rev) || 0) ||
+    (b.createdAt || 0) - (a.createdAt || 0));
+  const active = activePatches();
+  const pendingRows = q.map(item => {
+    const p = item.patch || {};
+    const conflict = !!item.conflict;
+    return `<div class="hist-item">
+      <div class="hist-top"><span class="hist-rev">本机</span><span class="hist-title">${esc(p.title || '待同步修改')}</span><span class="hist-status ${conflict ? 'conflict' : 'pending'}">${conflict ? '冲突待处理' : '待同步'}</span></div>
+      <div class="hist-meta">${esc(itinAuthorLabel(p))} · ${esc(itinTimeLabel(item.queuedAt || p.createdAt))}${p.summary ? ' · ' + esc(p.summary) : ''}${conflict && item.error ? '<br>' + esc(item.error) : ''}</div>
+      <div class="hist-actions">
+        <button class="btn" data-itin-pending-retry="${esc(item.id)}">${conflict ? '基于最新行程重试' : '立即重试'}</button>
+        <button class="btn danger" data-itin-pending-drop="${esc(item.id)}">放弃</button>
+      </div>
+    </div>`;
+  }).join('');
+  const rows = patches.map(p => {
+    const isPending = !!p.pending;
+    const undone = !!p.undoneAt;
+    const status = isPending ? '本机待同步' : undone ? '已撤销' : ((p.serverRevision || (MONEY.roomCode && !REVISIONS_ON)) ? '生效中' : '仅本机');
+    const cls = isPending ? 'pending' : undone ? 'undone' : '';
+    const revTxt = p.serverRevision ? `rev ${p.serverRevision}` : `rev ${p.rev || '—'}`;
+    const hasLater = !undone && !isPending && active.some(x => x !== p && (Number(x.rev) || 0) > (Number(p.rev) || 0));
+    const btns = [];
+    if (!undone && !isPending) {
+      btns.push(`<button class="btn" data-itin-undo="${esc(p.id)}">撤销此条</button>`);
+      if (hasLater) btns.push(`<button class="btn" data-itin-restore-rev="${Number(p.rev) || 0}">恢复到此版本</button>`);
+    }
+    return `<div class="hist-item">
+      <div class="hist-top"><span class="hist-rev">${esc(revTxt)}</span><span class="hist-title">${esc(p.title || '行程调整')}</span><span class="hist-status ${cls}">${status}</span></div>
+      <div class="hist-meta">${esc(itinAuthorLabel(p))} · ${esc(itinTimeLabel(p.createdAt))}${p.summary ? ' · ' + esc(p.summary) : ''}${itinOpText(p) ? '<br>' + esc(itinOpText(p)) : ''}</div>
+      ${btns.length ? `<div class="hist-actions">${btns.join('')}</div>` : ''}
+    </div>`;
+  }).join('');
+  const undoRows = REVISION_LOG.filter(r => r && r.kind === 'undo').map(r => {
+    const when = Date.parse(r.created_at) || 0;
+    return `<div class="hist-item">
+      <div class="hist-top"><span class="hist-rev">rev ${Number(r.revision) || '—'}</span><span class="hist-title">${esc(r.title || '撤销操作')}</span><span class="hist-status undone">撤销记录</span></div>
+      <div class="hist-meta">${esc(memberName(r.author === 'm2' ? 'm2' : 'm1'))} · ${esc(itinTimeLabel(when))}${r.summary ? ' · ' + esc(r.summary) : ''}</div>
+    </div>`;
+  }).join('');
+  const anyActive = active.length > 0;
+  const migrationNote = REVISIONS_ON && MONEY.roomCode
+    ? '<br>若尚未运行 <code>supabase/migrations/2026-12-18-v0.16-itinerary-collab.sql</code>，批量恢复会降级为逐条撤销。'
+    : '';
+  return `<div id="itinHistoryRoot">
+    <p class="hist-note">${REVISIONS_ON && MONEY.roomCode ? '云端共享行程为准，本机仅作离线缓存与待同步队列。' : '当前为本机模式；加入共享房间后修改会同步给对方。'} 每次修改记录时间、修改者与版本，可逐条撤销或恢复到某个版本。${migrationNote}</p>
+    <button class="btn danger wide" data-itin-restore-origin ${anyActive || q.length ? '' : 'disabled'}>恢复原始行程（撤销全部调整）</button>
+    ${pendingRows ? `<div class="hist-list">${pendingRows}</div>` : ''}
+    ${rows ? `<div class="hist-list">${rows}</div>` : (pendingRows ? '' : '<div class="hist-empty">还没有行程修改记录。</div>')}
+    ${undoRows ? `<div class="hist-list">${undoRows}</div>` : ''}
+  </div>`;
+}
+function refreshItineraryHistory() {
+  const root = $('#itinHistoryRoot');
+  if (root) root.outerHTML = itineraryHistoryHTML();
+}
+function openItineraryHistory() {
+  openSheet({title: '行程修改历史', body: itineraryHistoryHTML()});
+}
+async function restoreItineraryTo(targetRev) {
+  targetRev = Math.max(0, Number(targetRev) || 0);
+  const active = activePatches();
+  const shared = !!(MONEY.roomCode && SYNC_ON);
+  const targetLabel = targetRev ? `rev ${targetRev}` : '原始行程';
+  if (shared) {
+    if (!confirm(`确定把共享行程恢复到${targetLabel}吗？这会覆盖两人当前看到的行程调整。`)) return false;
+    if (!confirm(`再次确认：恢复${targetLabel}会撤销当前生效的行程修改，并同步给另一位成员。${itinPendingCount() || itinConflictCount() ? '本机未同步的修改也会被放弃。' : ''}继续？`)) return false;
+  } else if (!confirm(`确定恢复到${targetLabel}吗？当前本机行程修改会被撤销。`)) return false;
+
+  const activeServer = REVISIONS_ON
+    ? active.filter(p => p.serverRevision && (Number(p.rev) || 0) > targetRev)
+    : [];
+  if (REVISIONS_ON && MONEY.roomCode && activeServer.length) {
+    if (!navigator.onLine) { toast('离线中：恢复共享行程需要联网确认'); return false; }
+    try {
+      await rpc('trip_restore', {
+        p_code: MONEY.roomCode,
+        p_target_revision: targetRev,
+        p_expected_revision: overlayHead(),
+        p_member: memberId()
+      });
+    } catch (e) {
+      const msg = String(e.message || e);
+      if (msg.includes('版本冲突')) {
+        try { await pullRevisions(); } catch (_) {}
+        toast('行程刚被对方更新，请确认最新历史后再恢复');
+        refreshItineraryHistory();
+        return false;
+      }
+      const ordered = activeServer.slice().sort((a, b) => (Number(b.rev) || 0) - (Number(a.rev) || 0));
+      for (const p of ordered) {
+        try {
+          const res = await rpc('trip_undo', {
+            p_code: MONEY.roomCode,
+            p_revision: p.serverRevision,
+            p_expected_revision: overlayHead(),
+            p_member: memberId()
+          });
+          OVERLAY.serverHead = Math.max(Number(res.head) || 0, Number(res.undo_revision) || 0);
+          saveOverlay();
+        } catch (e2) {
+          const m2 = String(e2.message || e2);
+          try { await pullRevisions(); } catch (_) {}
+          toast(m2.includes('版本冲突') ? '恢复中断：行程刚被对方更新，请刷新后重试' : '恢复失败：' + m2);
+          refreshItineraryHistory();
+          return false;
+        }
+      }
+    }
+    try { await pullRevisions(); } catch (_) {}
+  } else if (REVISIONS_ON) {
+    for (const p of OVERLAY.patches) {
+      if (!p.undoneAt && !p.pending && (Number(p.rev) || 0) > targetRev) {
+        p.undoneAt = Date.now();
+        p.undoRev = nextRevision();
+        p.updatedAt = Date.now();
+      }
+    }
+    saveOverlay();
+  } else {
+    for (const p of OVERLAY.patches) {
+      if (!p.undoneAt && (Number(p.rev) || 0) > targetRev) {
+        p.undoneAt = Date.now();
+        p.undoRev = nextRevision();
+        p.updatedAt = Date.now();
+        if (MONEY.roomCode) { const rec = patchRecord(p); if (rec) queueRecord(rec); }
+      }
+    }
+    saveOverlay();
+  }
+  saveItinQueue([]);
+  OVERLAY.patches = OVERLAY.patches.filter(p => !p.pending);
+  saveOverlay();
+  rebuildDays();
+  if (state.tab === 'days') renderDay(state.day);
+  if (sheetIsOpen() && $('#itinHistoryRoot')) refreshItineraryHistory();
+  toast(`已恢复到${targetLabel}`);
+  return true;
+}
+function openItineraryItemSheet(dayIdx, itemId) {
+  const day = DAYS[clampDay(dayIdx)];
+  if (!day) return;
+  const existing = itemId ? day.items.find(x => x.id === stableId(itemId)) : null;
+  if (itemId && !existing) { toast('找不到这条行程'); return; }
+  const it = existing || {time: '', title: '', desc: '', transit: '', icon: 'camera', flex: 'flexible'};
+  const iconOpts = Object.keys(ICONS).map(k => `<option value="${k}" ${it.icon === k ? 'selected' : ''}>${ICONS[k]} ${k}</option>`).join('');
+  const dayOpts = DAYS.map(d => `<option value="${d.date}" ${d.date === day.date ? 'selected' : ''}>${md(d.date)} ${esc(d.title)}</option>`).join('');
+  openSheet({
+    title: existing ? '编辑行程项' : '添加行程项',
+    body: `<form id="itinForm" novalidate>
+      <div class="field"><span class="field-label">日期</span><select id="itinDate">${dayOpts}</select></div>
+      <div class="field"><span class="field-label">时间</span><input id="itinTime" maxlength="10" placeholder="例如 10:00（也可写 全天 / 下午）" value="${esc(it.time || '')}" required></div>
+      <div class="field"><span class="field-label">标题</span><input id="itinTitle" maxlength="80" placeholder="例如 小樽水族馆" value="${esc(it.title || '')}" required></div>
+      <div class="field"><span class="field-label">说明</span><textarea id="itinDesc" maxlength="400" placeholder="可选">${esc(it.desc || '')}</textarea></div>
+      <div class="field"><span class="field-label">交通备注</span><input id="itinTransit" maxlength="40" placeholder="例如 出租车 / JR / 步行" value="${esc(it.transit || '')}"></div>
+      <div class="field"><span class="field-label">图标</span><select id="itinIcon">${iconOpts}</select></div>
+      <p class="form-note">${existing && it.locked ? '🔒 这是锁定安排：只有房主可以修改，保存时会要求确认并解除锁定。' : (MONEY.roomCode && SYNC_ON ? '保存后会写入共享行程并同步给对方；冲突时不会静默覆盖。' : '当前未加入共享房间：修改先保存在本机。')}</p>
+      <div class="form-error" id="itinError"></div>
+      <button type="submit" class="btn primary wide">${existing ? '保存修改' : '添加行程'}</button>
+      ${existing ? '<button type="button" class="btn danger wide" id="itinDel" style="margin-top:8px">删除这条行程</button>' : ''}
+    </form>`,
+    onMount: () => {
+      const form = $('#itinForm');
+      form.addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const date = $('#itinDate').value;
+        const time = ($('#itinTime').value || '').trim();
+        const title = ($('#itinTitle').value || '').trim();
+        const desc = ($('#itinDesc').value || '').trim();
+        const transit = ($('#itinTransit').value || '').trim();
+        const icon = $('#itinIcon').value || 'camera';
+        const err = $('#itinError');
+        err.textContent = '';
+        if (!normTime(time)) { err.textContent = '时间格式不对（例如 10:00 / 全天 / 下午）'; return; }
+        if (!title) { err.textContent = '标题不能为空'; return; }
+        const btn = form.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = true;
+        let ok = false;
+        try {
+          if (existing) {
+            const unchanged = date === day.date && time === existing.time && title === existing.title &&
+              desc === (existing.desc || '') && transit === (existing.transit || '') && icon === existing.icon;
+            if (unchanged) { closeSheet(); toast('没有修改'); return; }
+            const locked = !!existing.locked;
+            if (locked && !isRoomOwner()) { err.textContent = '这是锁定安排，只有房主可以修改'; return; }
+            if (locked && !confirm('这是已锁定安排。确认以房主身份修改并解除锁定吗？')) return;
+            const item = {time, title, desc, transit, icon, flex: existing.flex || 'flexible'};
+            const ops = [];
+            if (date !== day.date) {
+              const mv = {op:'move_activity', activity_id: existing.id, from_date: day.date, to_date: date, time};
+              const rp = {op:'replace', date, id: existing.id, item};
+              if (locked) { mv.unlock = true; rp.unlock = true; }
+              ops.push(mv, rp);
+            } else {
+              const rp = {op:'replace', date: day.date, id: existing.id, item};
+              if (locked) rp.unlock = true;
+              ops.push(rp);
+            }
+            const r = await submitManualPatch({title: `编辑：${title}`, summary: `${md(day.date)} ${existing.time} → ${md(date)} ${time}`, ops});
+            ok = !!r;
+          } else {
+            const item = {id: 'act_' + String(uid()).replace(/-/g, ''), time, title, desc, transit, icon, flex: 'flexible'};
+            const r = await submitManualPatch({title: `新增：${title}`, summary: `${md(date)} ${time}`, ops: [{op:'insert', date, item}]});
+            ok = !!r;
+          }
+        } catch (e) {
+          err.textContent = String(e.message || e);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+        if (ok) {
+          closeSheet();
+          const newIdx = DAYS.findIndex(d => d.date === date);
+          if (newIdx >= 0) renderDay(newIdx); else if (state.tab === 'days') renderDay(state.day);
+        }
+      });
+      const del = $('#itinDel');
+      if (del && existing) del.addEventListener('click', async () => {
+        closeSheet();
+        await deleteItineraryItem(dayIdx, existing.id);
+      });
+    }
+  });
+}
+async function deleteItineraryItem(dayIdx, itemId, skipConfirm) {
+  const day = DAYS[clampDay(dayIdx)];
+  const id = stableId(itemId);
+  const it = day && day.items.find(x => x.id === id);
+  if (!it) { toast('找不到这条行程'); return false; }
+  if (day.items.length <= 1) { toast('一天至少保留一条行程'); return false; }
+  const locked = !!it.locked;
+  if (locked && !isRoomOwner()) { toast('这是锁定安排，只有房主可以删除'); return false; }
+  if (locked && !skipConfirm && !confirm('这是已锁定安排。确认以房主身份删除并解除锁定吗？')) return false;
+  const op = {op: 'remove', date: day.date, id};
+  if (locked) op.unlock = true;
+  const r = await submitManualPatch({
+    title: `删除：${it.title}`,
+    summary: `${md(day.date)} ${it.time}`,
+    ops: [op]
+  });
+  return !!r;
+}
+async function moveItineraryItem(dayIdx, itemId, dir) {
+  const day = DAYS[clampDay(dayIdx)];
+  const id = stableId(itemId);
+  const idx = day ? day.items.findIndex(x => x.id === id) : -1;
+  if (idx < 0) return false;
+  const j = dir === 'up' ? idx - 1 : idx + 1;
+  if (j < 0 || j >= day.items.length) return false;
+  const a = day.items[idx], b = day.items[j];
+  if ((a.locked || b.locked) && !isRoomOwner()) { toast('锁定安排不能调整顺序（房主除外）'); return false; }
+  const ids = day.items.map(x => x.id);
+  [ids[idx], ids[j]] = [ids[j], ids[idx]];
+  const r = await submitManualPatch({
+    title: `排序：${a.title}`,
+    summary: `${md(day.date)} ${dir === 'up' ? '上移' : '下移'}：${a.time} ${a.title}`,
+    ops: [{op: 'reorder', date: day.date, order: ids}]
+  });
+  return !!r;
 }
 function agentEndpoint() {
   if (!SYNC_ON) return '';
@@ -7625,7 +8256,7 @@ function patchPreviewHTML() {
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(r);
   });
-  const label = t => t === 'add' ? '新增' : t === 'del' ? '删除' : t === 'move' ? '改天' : t === 'booking' ? '订单' : '调整';
+  const label = t => t === 'add' ? '新增' : t === 'del' ? '删除' : t === 'move' ? '改天' : t === 'booking' ? '订单' : t === 'sort' ? '排序' : '调整';
   const body = rows.length ? [...groups.entries()].map(([date, rs]) =>
     `${date ? `<div class="pd-date">${esc(md(date))}</div>` : ''}${rs.map(r =>
       `<div class="pd-row ${esc(r.type)}"><span class="tag">${label(r.type)}</span><span class="txt">${esc(r.text)}</span></div>`
@@ -7951,12 +8582,34 @@ function initCopilot() {
     if (cb) setPreconf(cb.dataset.preconf, cb.checked);
   });
   $('#dayView').addEventListener('click', e => {
+    const add = e.target.closest('[data-add-item]');
+    if (add) {
+      const di = DAYS.findIndex(d => d.date === add.dataset.addItem);
+      if (di >= 0) openItineraryItemSheet(di, null);
+      return;
+    }
+    if (e.target.closest('[data-itin-history]')) { openItineraryHistory(); return; }
+    const ed = e.target.closest('[data-item-edit]');
+    if (ed) { openItineraryItemSheet(+ed.dataset.dayIndex, ed.dataset.itemEdit); return; }
+    const del = e.target.closest('[data-item-del]');
+    if (del) { deleteItineraryItem(+del.dataset.dayIndex, del.dataset.itemDel); return; }
+    const mv = e.target.closest('[data-item-move]');
+    if (mv) { moveItineraryItem(+mv.dataset.dayIndex, mv.dataset.itemId, mv.dataset.itemMove); return; }
     const b = e.target.closest('[data-agent-day]');
     if (b) { openCopilot('chat', {day:+b.dataset.agentDay}); return; }
     const u = e.target.closest('[data-undo-patch]');
     if (u) { undoCopilotPatch(u.dataset.undoPatch); }
   });
   $('#sheet').addEventListener('click', async e => {
+    const itinUndo = e.target.closest('[data-itin-undo]');
+    if (itinUndo) { await undoCopilotPatch(itinUndo.dataset.itinUndo); refreshItineraryHistory(); return; }
+    const itinRestRev = e.target.closest('[data-itin-restore-rev]');
+    if (itinRestRev) { await restoreItineraryTo(+itinRestRev.dataset.itinRestoreRev); refreshItineraryHistory(); return; }
+    if (e.target.closest('[data-itin-restore-origin]')) { await restoreItineraryTo(0); refreshItineraryHistory(); return; }
+    const itinRetry = e.target.closest('[data-itin-pending-retry]');
+    if (itinRetry) { await retryQueuedItinerary(itinRetry.dataset.itinPendingRetry); refreshItineraryHistory(); return; }
+    const itinDrop = e.target.closest('[data-itin-pending-drop]');
+    if (itinDrop) { discardQueuedItinerary(itinDrop.dataset.itinPendingDrop); return; }
     const tab = e.target.closest('[data-agent-view]');
     if (tab) { AGENT_VIEW = tab.dataset.agentView; cancelAgentPreview(); renderAgentView(); return; }
     const chip = e.target.closest('[data-state-chip]');

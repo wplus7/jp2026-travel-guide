@@ -23,6 +23,10 @@ QUERIES = {
     "cts": ["新千歳空港", "New Chitose Airport"],
     "otaru_korakuen": ["おたる宏楽園", "小樽市新光5丁目", "北海道小樽市新光5-18-2"],
     "otaru_canal": ["小樽運河"],
+    "shukutsu_observatory": ["小樽市祝津展望台", "祝津展望台 小樽"],
+    "otaru_aquarium": ["おたる水族館", "小樽水族館"],
+    "aotsuka_shokudo": ["青塚食堂 小樽", "小樽市祝津 青塚食堂"],
+    "tenguyama_ropeway": ["天狗山ロープウェイ", "小樽天狗山"],
     "sakaimachi": ["堺町通り 小樽市", "小樽市堺町"],
     "kitaichi_glass": ["北一硝子 小樽"],
     "otaru_musicbox": ["小樽オルゴール堂"],
@@ -51,13 +55,19 @@ QUERIES = {
 # Nominatim 查不到时的兜底坐标（人工核对，标注 manual）
 MANUAL = {
     "otaru_korakuen": {"lat": 43.198500, "lon": 141.001500, "note": "小樽市新光5丁目，运河西侧，人工估算"},
+    "shukutsu_observatory": {"lat": 43.238900, "lon": 141.014200, "note": "小樽市祝津展望台，人工估算，待核对"},
+    "otaru_aquarium": {"lat": 43.236300, "lon": 141.016700, "note": "小樽市祝津3丁目 おたる水族館，人工估算，待核对"},
+    "aotsuka_shokudo": {"lat": 43.236800, "lon": 141.019500, "note": "小樽市祝津 青塚食堂，人工估算，待核对"},
+    "tenguyama_ropeway": {"lat": 43.187900, "lon": 140.993200, "note": "小樽市最上 天狗山ロープウェイ，人工估算，待核对"},
     "music_forest": {"lat": 35.517700, "lon": 138.766500, "note": "河口湖畔河口3077-20，人工估算"},
     "hotel_ginnan": {"lat": 35.668100, "lon": 139.772300, "note": "築地2-15-4，筑地站步行2分钟，人工估算"},
 }
 
 NAMES = {
     "hkg": "香港国际机场", "cts": "新千岁机场", "otaru_korakuen": "おたる宏楽園",
-    "otaru_canal": "小樽运河", "sakaimachi": "堺町通り", "kitaichi_glass": "北一硝子",
+    "otaru_canal": "小樽运河", "shukutsu_observatory": "祝津展望台", "otaru_aquarium": "小樽水族馆",
+    "aotsuka_shokudo": "青塚食堂", "tenguyama_ropeway": "天狗山缆车",
+    "sakaimachi": "堺町通り", "kitaichi_glass": "北一硝子",
     "otaru_musicbox": "小樽音乐盒堂", "hnd": "羽田机场", "kawaguchiko": "河口湖",
     "haostay": "HAOSTAY 河口湖", "oishi_park": "大石公园", "music_forest": "河口湖音乐之森美术馆",
     "ropeway": "天上山公园缆车", "shinjuku_station": "新宿站", "via_inn": "VIA INN 新宿",

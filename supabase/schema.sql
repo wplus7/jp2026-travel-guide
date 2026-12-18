@@ -6,6 +6,9 @@
 -- 它新增 trip_heads / trip_revisions 与 trip_commit / trip_revisions /
 -- trip_undo 三个 RPC；未运行前把 data/sync.json 的 revisions 留空即可，
 -- 页面会继续用 trip_records 里的 itinerary_patch 兼容模式。
+-- v0.16 起，多人手动编辑 / 历史恢复还建议运行：
+--   supabase/migrations/2026-12-18-v0.16-itinerary-collab.sql
+-- 它新增 trip_restore 原子恢复 RPC；未运行前页面会降级为逐条 trip_undo。
 --
 -- 安全模型：
 --   * anon / authenticated 对两张表没有任何直接权限；

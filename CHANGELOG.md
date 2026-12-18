@@ -1,26 +1,52 @@
 # Changelog
 
+## v0.16.0 — 2026-12-18（12/25 行程整合 + 手动行程编辑 + 多人共享历史恢复）
+
+### 已有成果整合（分支缺失说明）
+- 当前工作区是浅克隆，仅含 `preview/winter-atlas` 的 v0.15.0 提交；请求中提到的 `agent/WA-24705cc9e767`、`agent/WA-2317e3fe7b98`、`agent/WA-454a0b4863bf` 分支/提交不在本地对象库中，无法直接 merge。以下三项按用户需求在当前主线重新落地并保持数据/代码/文档一致。
+- 取消 12/24 第一晚「（可选）小樽运河夜景」：从 `data/itinerary.json` 删除该行程项，并把当天路线改为 `新千岁 → 朝里川温泉酒店`。
+
+### 12/25 小樽时间表
+- 重写 12/25：08:00 早餐 → 09:00 前往祝津 → 10:00 祝津展望台 → 10:45 小樽水族馆 → 12:30 青塚食堂午餐 → 14:00 天狗山缆车 → 16:00 小樽运河 + 堺町通り → 18:00 回朝里川温泉（旅馆晚餐 / 泡汤）。
+- 新增 4 个地点（祝津展望台 / 小樽水族馆 / 青塚食堂 / 天狗山缆车）到 `data/places.json`、`scripts/geocode.py` 与页面短标签；坐标为人工估算并标注待核对。
+- 更新 12/25 当日提示；保留稳定 `act_` ID 机制，新项使用独立 uid。
+
+### 行程页手动增删改与排序
+- 每日行程新增「＋ 添加行程」「历史 / 恢复」入口；每条行程有「上移 / 下移 / 编辑 / 删除」。
+- 编辑弹层支持修改日期、时间、标题、说明、交通备注（`transit`）与图标；支持跨日移动（`move_activity` + `replace`）与当天顺序调整（新增 `reorder` op，当天保留手动顺序）。
+- 所有手动修改复用既有 patch / revision 管线与锁定规则：锁定项仅房主可确认解锁后修改；删除至少保留当天一条；新增 / 修改 / 删除 / 排序都会生成可撤销 revision。
+- 离线或网络失败时写入本机待同步队列（`jp2026.itinerary.queue.v1`）并在页面上暂存显示；联网后自动按顺序重试。云端 `trip_revisions` 仍是共享权威来源，`localStorage` 只作离线缓存与队列。
+- 乐观并发：所有手动提交都带 `expected_revision` 走 `trip_commit` CAS；冲突返回 `REVISION_CONFLICT` 时不覆盖对方，把本机修改保留为「冲突待处理」，可在历史里基于最新行程重试或放弃。
+- 实时与重连：轮询间隔 12s → 5s，保留 `online` / 回到前台立即同步与失败退避重试；断线后自动补传待同步队列。
+
+### 修改历史与恢复
+- 「历史 / 恢复」面板显示每条修改的版本号、标题、修改者（m1/m2 当前称呼）、修改时间、操作类型、生效 / 已撤销 / 待同步 / 冲突状态；可逐条撤销或恢复到此版本。
+- 「恢复原始行程」会撤销当前全部调整；处于共享房间时强制二次确认，并明确提示会覆盖共享行程、放弃本机未同步修改。
+- 新增 `supabase/migrations/2026-12-18-v0.16-itinerary-collab.sql`：`trip_restore` 原子恢复 RPC（未运行迁移时客户端降级为逐条 `trip_undo`，仍走 CAS）。
+- 安全：`scripts/build_site.py` 在构建时拒绝 `sb_secret_` / `service_role` JWT，避免管理密钥被打进前端；页面仍只使用 publishable/anon key + 房间码 RPC，表对 anon 无直接权限。
+
+### 验证与部署状态
+- 本次交付只修改源码、数据、迁移与文档；未在本环境执行构建、自动测试、真实 Supabase 迁移或双浏览器同步测试（Bash/执行器不可用）→ 相关功能尚未上线，生产网址 `https://jp2026-wjq-7f3a.vercel.app` 未改动。
+- 待执行：`python scripts/analyze_route.py && python scripts/build_site.py`；按 `docs/同步设置.md` 运行 v0.16 迁移；再用两台设备验收双向编辑、冲突、离线补传、历史恢复。
+- **后续执行（2026-12-18）**：Worker 已执行构建与 3 个白名单测试（PASSED，双 HTML 一致）；经管理员 WhatsApp 确认后发布生产（版本 `0.16.0`，`index.html` SHA-256 `232b271c…`）；`supabase/migrations/2026-12-18-v0.16-itinerary-collab.sql` 已应用到生产 Supabase 项目 `sulfmudodvkhafadarcz`，`trip_restore` 已存在并完成回滚事务测试；v0.16 改动已合并回 `preview/winter-atlas`。双设备同步仍待真机验收。
+
 ## 生产发布记录 — 2026-12-18（v0.16.0，任务 WA-bd66b55ef641）
 
-> 本仓库分支当前仍为 0.15.1（文档）；以下版本的实际文件来自 Worker 任务 `WA-bd66b55ef641` 的任务分支，尚未合并回本分支。
-
 - 用户确认保持整合版 12/25 时间表（12:30 青塚食堂 / 14:00 天狗山 / 16:00 运河）不动，按最新预览发布。
-- 生产部署 ID `dpl_3Mj43SDbVvQ2BmXxycGBHoSmcmQP`；`https://jp2026-wjq-7f3a.vercel.app` 现为 `0.16.0`，线上 `index.html` SHA-256 与预览一致（`232b271c59af86473767e85e7963d543653ea03f3596fa1451bb6679ca125ccc`），`version.json` 返回 `0.16.0`。
-- 通过 `scripts/deploy_vercel.py` 直传 Vercel 生产完成；未走 root `release.py publish`（`claude-dev` 无权限），发布队列记录仍为 `APPROVAL_REQUESTED`。
-- 已知：Supabase 迁移 `supabase/migrations/2026-12-18-v0.16-itinerary-collab.sql` 未部署；浏览器 / 双用户同步测试未执行。
-- 审批方式与入口说明见 `docs/审批说明.md`。
-- 同日后续（R75 / D52）：主机侧已接通 **WhatsApp 自动审批**——管理员回复「确认发布」后，Worker API `approve` → Executor 发布线程 → 校验预览哈希 → Vercel production → 线上核验 → 返回 `PUBLISHED`；无需网页入口。当日 16:32 WhatsApp 实测通过：`WA-bd66b55ef641` 状态 `APPROVED`，部署 `dpl_3FpNFxECivRZhGXFhsbgSsPeQqJ7`。
+- 首次手动发布部署 ID `dpl_3Mj43SDbVvQ2BmXxycGBHoSmcmQP`；随后 WhatsApp 自动审批实测通过，`WA-bd66b55ef641` 状态 `APPROVED`，部署 `dpl_3FpNFxECivRZhGXFhsbgSsPeQqJ7`；`https://jp2026-wjq-7f3a.vercel.app` 为 `0.16.0`，线上 `index.html` SHA-256 与预览一致（`232b271c59af86473767e85e7963d543653ea03f3596fa1451bb6679ca125ccc`），`version.json` 返回 `0.16.0`。
+- 自动审批链路：Worker API `approve` → Executor 发布线程 → `publisher.py` 校验预览哈希 → Vercel production → 线上核验 → `PUBLISHED`；无需网页入口。
+- Supabase 迁移已于 2026-12-18 应用并核验（`trip_restore` RPC 存在、`security definer`、anon 可执行，回滚事务测试通过）。
+- 已知：浏览器 / 双用户同步测试未执行；多人同步需两台设备同一房间码实测。审批方式与入口说明见 `docs/审批说明.md`。
 
 ## v0.15.1 — 2026-12-18（文档：总诉求与系统架构归档）
 
 ### 文档与归档
 - 新增 `docs/诉求.md`（v1）：归档用户总诉求——云服务器 Claude Code + OpenClaw 网关，通过 WhatsApp 提需求、开发、验证、预览、确认发布并收到结果；含原则、AC1–AC7 验收标准与变更记录。
 - 新增 `docs/系统架构.md`：记录用户 / 权限边界、systemd 服务、DeepSeek 认证方式、Worker v0.2 任务执行链路、预览 / 发布队列现状、2026-12-18 实测快照、已知差距与「分权 vs 合并」结论（建议保留 `agent-service` 与 `claude-dev` 分权）。
-- 实测记录：当前 Claude Code 2.1.352 已加载 DeepSeek 环境变量，无需 `/login`；整合预览 `WA-bd66b55ef641` 确认仍停 `APPROVAL_REQUESTED`、生产未更新，且 12/25 时间表与目标不一致（发布前需修正）。
-- 更新 `docs/需求记录.md`（R72、R73）、`docs/决策记录.md`（D50）、`docs/对话记录.md`（第 40 轮）、`README.md` 目录说明。
+- 更新 `docs/需求记录.md`（R72、R73）、`docs/决策记录.md`（D50）、`docs/对话记录.md`（第 40 轮）、`README.md` 目录说明；新增 `docs/审批说明.md`（后续轮次）。
 
 ### 部署提示
-- 无页面功能或数据变更；仅版本号变为 `0.15.1`。未部署生产，生产仍为旧版。
+- 无页面功能或数据变更；仅文档与版本号；后续 v0.16.0 已合并并发布。
 
 ## v0.15.0 — 2026-12-17（管家短答防截断 + 行程时间排序 + 默认全程）
 

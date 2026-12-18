@@ -192,3 +192,14 @@ D5 午餐移到 11:30 河口湖站，14:55 抵达新宿、15:15 入住、16:00 �
 - D5：11:30 → 13:10 → 14:55 → 15:15 → 16:00 顺序正确；订单 3714333、03C/03D、¥4,000 均出现。
 - D11：成田 T2、12:40 抵港、UO857 手提无免费额度均出现。
 - 贴士页「航班行李额度」三项全部渲染；无 JS 异常。
+
+## 11. v0.16.0 整合版本（2026-12-18）验证状态
+
+| 项目 | 状态 | 说明 |
+|---|---|---|
+| `python scripts/analyze_route.py && python scripts/build_site.py` | ✅ 已由 Worker 执行器完成 | 任务 `WA-bd66b55ef641` build PASSED；`web/index.html` 与 `日本行程-2026.html` 字节一致，版本 `0.16.0` |
+| 内联脚本语法检查 / 白名单自动测试（`test_money.js`、`test_agent_server.js`、`test_agent_harness.mjs`） | ✅ 3/3 PASSED | 由 Worker 执行器运行；`test_ui.js` / `test_sync.js` / `test_copilot.js` 浏览器测试未执行 |
+| 真实 Supabase 迁移（`2026-12-18-v0.16-itinerary-collab.sql`） | ✅ 已应用并验证 | 生产项目 `sulfmudodvkhafadarcz`；`trip_restore` 已存在、anon 可执行；回滚事务测试通过（2 条 apply 撤销、head 3、undo 审计） |
+| 双浏览器 / 双用户同步测试 | 未执行 | 无浏览器执行条件；双向编辑、冲突、离线补传、历史恢复仍需两台真机实测 |
+| 预览 / 生产部署 | ✅ 已发布 | 预览经管理员 WhatsApp 确认后自动发布生产：版本 `0.16.0`，线上 `index.html` SHA-256 与预览一致；自动审批实测通过 |
+| 12/25 新地点坐标 | 待核对 | 祝津展望台 / 小樽水族馆 / 青塚食堂 / 天狗山缆车为人工估算坐标，已标注 `manual` |
