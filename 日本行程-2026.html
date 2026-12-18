@@ -203,6 +203,9 @@ body:not([data-tab="days"]) #hero{display:none}
 .tl-item{display:grid;grid-template-columns:38px 1fr;gap:12px;position:relative;padding-bottom:17px}
 .tl-item:last-child{padding-bottom:2px}
 .tl-item:not(:last-child):before{content:"";position:absolute;left:18px;top:38px;bottom:0;width:2px;background:var(--day-soft)}
+.tl-item[data-item-open]{cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.tl-item[data-item-open]:active{background:var(--day-soft)}
+.tl-item[data-item-open]:active .tl-title-btn{color:var(--cobalt-text)}
 .tl-icon{
   width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
   background:var(--day-soft);color:var(--day-text);font-size:16px;position:relative;z-index:1;
@@ -210,7 +213,10 @@ body:not([data-tab="days"]) #hero{display:none}
 .tl-body{min-width:0}
 .tl-top{display:flex;align-items:center;gap:8px}
 .tl-time{font-size:10.5px;font-weight:800;color:var(--day-text);letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tl-body h3{font-size:14.5px;margin:0;font-weight:750;line-height:1.4;flex:1}
+.tl-body h3{font-size:14.5px;margin:0;font-weight:750;line-height:1.4;flex:1;min-width:0}
+.tl-title-btn{all:unset;display:inline;font:inherit;color:inherit;text-decoration:inherit;cursor:pointer;border-radius:4px}
+.tl-title-btn:focus-visible{outline:2px solid var(--cobalt-text);outline-offset:2px}
+.tl-edit-cue{flex:0 0 auto;width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:var(--day-soft);color:var(--day-text);opacity:.75;font-size:10px;line-height:1}
 .tl-check{
   flex:0 0 auto;width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line);
   background:transparent;color:transparent;font-size:12px;line-height:1;cursor:pointer;padding:0;
@@ -247,9 +253,18 @@ body:not([data-tab="days"]) #hero{display:none}
 .day-actions{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:7px;margin-top:17px}
 .day-tools{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 10px}
 .day-tools .btn{padding:7px 10px;font-size:11px;border-radius:11px}
-.tl-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
-.tl-actions button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:9px;padding:3px 8px;font-size:10px;font-weight:700;cursor:pointer;line-height:1.5;font-family:inherit}
-.tl-actions button:active{transform:scale(.96)}
+.itin-order-row{display:flex;gap:8px}
+.itin-order-row .btn{flex:1;min-height:42px}
+.itin-edit-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.itin-edit-row{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);border-radius:13px;padding:4px 6px 4px 10px}
+.itin-edit-open{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:8px 4px;min-height:44px;cursor:pointer}
+.itin-edit-open:active{opacity:.65}
+.itin-edit-time{font-size:11px;font-weight:800;color:var(--day-text);white-space:nowrap;font-variant-numeric:tabular-nums}
+.itin-edit-title{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.itin-edit-ctl{display:flex;gap:4px;flex:0 0 auto}
+.itin-edit-ctl button{width:38px;height:38px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+.itin-edit-ctl button:active{transform:scale(.96)}
+.itin-edit-ctl button:disabled{opacity:.35;cursor:default}
 .hist-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .hist-item{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 12px}
 .hist-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -2749,13 +2764,15 @@ function renderDay(i) {
     const isDone = done.has(key) || it.status === 'done';
     const bk = bookingForItem(it, d);
     const isHotel = hotelItem === it;
-    return `<div class="tl-item ${isDone ? 'done' : ''}" data-key="${key}" data-item-id="${esc(it.id || '')}">
-      <div class="tl-icon">${ICONS[it.icon] || '•'}</div>
+    const rawId = it.id || '';
+    return `<div class="tl-item ${isDone ? 'done' : ''}" data-key="${key}" data-item-id="${esc(rawId)}"${rawId ? ` data-item-open="${esc(rawId)}" data-day-index="${i}"` : ''}>
+      <div class="tl-icon" aria-hidden="true">${ICONS[it.icon] || '•'}</div>
       <div class="tl-body">
         <div class="tl-top">
           <span class="tl-time">${esc(it.time)}</span>
-          <h3>${esc(it.title)}</h3>
+          <h3>${rawId ? `<button type="button" class="tl-title-btn" data-item-open-title="${esc(rawId)}" data-day-index="${i}" aria-label="编辑行程：${esc(it.title)}">${esc(it.title)}</button>` : esc(it.title)}</h3>
           ${it.locked ? '<span class="tl-lock" title="已锁定，行程管家不能改" aria-label="已锁定">🔒</span>' : ''}
+          <span class="tl-edit-cue" aria-hidden="true">✎</span>
           <button class="tl-check" data-check="${key}" aria-label="标记完成">✓</button>
         </div>
         <p>${esc(it.desc)}</p>
@@ -2764,12 +2781,6 @@ function renderDay(i) {
         ${bk ? genericBookingDocHTML(bk) : ''}
         ${isHotel ? hotelDocHTML(hotel, stayBooking) : ''}
         ${bk || isHotel ? '' : itemMapLinksHTML(it, d)}
-        <div class="tl-actions">
-          <button type="button" data-item-move="up" data-day-index="${i}" data-item-id="${esc(it.id || '')}">↑ 上移</button>
-          <button type="button" data-item-move="down" data-day-index="${i}" data-item-id="${esc(it.id || '')}">↓ 下移</button>
-          <button type="button" data-item-edit="${esc(it.id || '')}" data-day-index="${i}">✎ 编辑</button>
-          <button type="button" data-item-del="${esc(it.id || '')}" data-day-index="${i}">× 删除</button>
-        </div>
       </div>
     </div>`;
   }).join('');
@@ -2786,7 +2797,7 @@ function renderDay(i) {
     <div class="day-body">
       ${patchBanner(d.date)}
       <div class="day-tools">
-        <button class="btn" type="button" data-add-item="${esc(d.date)}">＋ 添加行程</button>
+        <button class="btn" type="button" data-day-edit="${i}">✎ 编辑行程</button>
         <button class="btn" type="button" data-itin-history>历史 / 恢复${itinPendingCount() ? ` · 待同步 ${itinPendingCount()}` : ''}</button>
       </div>
       <div class="timeline">${items}</div>
@@ -7140,6 +7151,7 @@ function openItineraryItemSheet(dayIdx, itemId) {
   const existing = itemId ? day.items.find(x => x.id === stableId(itemId)) : null;
   if (itemId && !existing) { toast('找不到这条行程'); return; }
   const it = existing || {time: '', title: '', desc: '', transit: '', icon: 'camera', flex: 'flexible'};
+  const idx = existing ? day.items.findIndex(x => x.id === existing.id) : -1;
   const iconOpts = Object.keys(ICONS).map(k => `<option value="${k}" ${it.icon === k ? 'selected' : ''}>${ICONS[k]} ${k}</option>`).join('');
   const dayOpts = DAYS.map(d => `<option value="${d.date}" ${d.date === day.date ? 'selected' : ''}>${md(d.date)} ${esc(d.title)}</option>`).join('');
   openSheet({
@@ -7151,9 +7163,16 @@ function openItineraryItemSheet(dayIdx, itemId) {
       <div class="field"><span class="field-label">说明</span><textarea id="itinDesc" maxlength="400" placeholder="可选">${esc(it.desc || '')}</textarea></div>
       <div class="field"><span class="field-label">交通备注</span><input id="itinTransit" maxlength="40" placeholder="例如 出租车 / JR / 步行" value="${esc(it.transit || '')}"></div>
       <div class="field"><span class="field-label">图标</span><select id="itinIcon">${iconOpts}</select></div>
+      ${existing ? `<div class="field"><span class="field-label">当天顺序</span>
+        <div class="itin-order-row">
+          <button type="button" class="btn" id="itinMoveUp" ${idx <= 0 ? 'disabled' : ''}>↑ 上移</button>
+          <button type="button" class="btn" id="itinMoveDown" ${idx < 0 || idx >= day.items.length - 1 ? 'disabled' : ''}>↓ 下移</button>
+        </div>
+      </div>` : ''}
       <p class="form-note">${existing && it.locked ? '🔒 这是锁定安排：只有房主可以修改，保存时会要求确认并解除锁定。' : (MONEY.roomCode && SYNC_ON ? '保存后会写入共享行程并同步给对方；冲突时不会静默覆盖。' : '当前未加入共享房间：修改先保存在本机。')}</p>
       <div class="form-error" id="itinError"></div>
       <button type="submit" class="btn primary wide">${existing ? '保存修改' : '添加行程'}</button>
+      ${existing ? '<button type="button" class="btn wide" id="itinAddAnother" style="margin-top:8px">＋ 添加另一条行程</button>' : ''}
       ${existing ? '<button type="button" class="btn danger wide" id="itinDel" style="margin-top:8px">删除这条行程</button>' : ''}
     </form>`,
     onMount: () => {
@@ -7211,12 +7230,65 @@ function openItineraryItemSheet(dayIdx, itemId) {
           if (newIdx >= 0) renderDay(newIdx); else if (state.tab === 'days') renderDay(state.day);
         }
       });
+      const doMove = async dir => {
+        if (!existing) return;
+        const up = $('#itinMoveUp'), down = $('#itinMoveDown');
+        if (up) up.disabled = true;
+        if (down) down.disabled = true;
+        try {
+          await moveItineraryItem(dayIdx, existing.id, dir);
+        } catch (e) {
+          const err = $('#itinError');
+          if (err) err.textContent = String(e.message || e);
+        }
+        const curDay = DAYS[clampDay(dayIdx)];
+        const nowIdx = curDay ? curDay.items.findIndex(x => x.id === existing.id) : -1;
+        const upBtn = $('#itinMoveUp'), downBtn = $('#itinMoveDown');
+        if (upBtn) upBtn.disabled = nowIdx <= 0;
+        if (downBtn) downBtn.disabled = !curDay || nowIdx < 0 || nowIdx >= curDay.items.length - 1;
+      };
+      const up = $('#itinMoveUp');
+      if (up) up.addEventListener('click', () => doMove('up'));
+      const down = $('#itinMoveDown');
+      if (down) down.addEventListener('click', () => doMove('down'));
+      const addAnother = $('#itinAddAnother');
+      if (addAnother) addAnother.addEventListener('click', () => {
+        const dateSel = $('#itinDate');
+        const di = dateSel ? DAYS.findIndex(d => d.date === dateSel.value) : -1;
+        openItineraryItemSheet(di >= 0 ? di : clampDay(dayIdx), null);
+      });
       const del = $('#itinDel');
       if (del && existing) del.addEventListener('click', async () => {
         closeSheet();
         await deleteItineraryItem(dayIdx, existing.id);
       });
     }
+  });
+}
+function openDayEditSheet(dayIdx) {
+  const di = clampDay(dayIdx);
+  const day = DAYS[di];
+  if (!day) return;
+  const rows = day.items.map((it, idx) => `<div class="itin-edit-row">
+      <button type="button" class="itin-edit-open" data-item-edit="${esc(it.id || '')}" data-day-index="${di}">
+        <span class="itin-edit-time">${esc(it.time)}</span>
+        <span class="itin-edit-title">${esc(it.title)}</span>
+      </button>
+      <div class="itin-edit-ctl">
+        <button type="button" data-itin-move="up" data-day-index="${di}" data-item-id="${esc(it.id || '')}" aria-label="上移：${esc(it.title)}" ${idx <= 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" data-itin-move="down" data-day-index="${di}" data-item-id="${esc(it.id || '')}" aria-label="下移：${esc(it.title)}" ${idx >= day.items.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" data-itin-del="${esc(it.id || '')}" data-day-index="${di}" aria-label="删除：${esc(it.title)}">×</button>
+      </div>
+    </div>`).join('');
+  openSheet({
+    title: `编辑行程 · ${md(day.date)}`,
+    body: `<div class="itin-edit-panel">
+      <p class="form-note" style="margin-top:0">点任意一条可修改时间、标题、说明、交通备注和图标；也可在这里新增、删除或调整当天顺序。</p>
+      <button type="button" class="btn primary wide" id="dayEditAdd" data-add-item="${esc(day.date)}">＋ 添加行程</button>
+      <div class="itin-edit-list">${rows || '<div class="hist-empty">当天还没有行程。</div>'}</div>
+      <div class="form-note" style="margin-top:10px">每天至少保留一条行程；锁定安排只有房主可以调整。</div>
+    </div>`,
+    noFocus: true
   });
 }
 async function deleteItineraryItem(dayIdx, itemId, skipConfirm) {
@@ -8588,7 +8660,18 @@ function initCopilot() {
       if (di >= 0) openItineraryItemSheet(di, null);
       return;
     }
+    const dayEdit = e.target.closest('[data-day-edit]');
+    if (dayEdit) { openDayEditSheet(+dayEdit.dataset.dayEdit); return; }
     if (e.target.closest('[data-itin-history]')) { openItineraryHistory(); return; }
+    const titleOpen = e.target.closest('[data-item-open-title]');
+    if (titleOpen) { openItineraryItemSheet(+titleOpen.dataset.dayIndex, titleOpen.dataset.itemOpenTitle); return; }
+    const itemOpen = e.target.closest('.tl-item[data-item-open]');
+    if (itemOpen) {
+      // 行程内的链接、完成勾选、订单折叠等交互保持原功能，不触发编辑弹层
+      if (e.target.closest('a, button, input, textarea, select, label, summary, details')) return;
+      openItineraryItemSheet(+itemOpen.dataset.dayIndex, itemOpen.dataset.itemOpen);
+      return;
+    }
     const ed = e.target.closest('[data-item-edit]');
     if (ed) { openItineraryItemSheet(+ed.dataset.dayIndex, ed.dataset.itemEdit); return; }
     const del = e.target.closest('[data-item-del]');
@@ -8601,6 +8684,30 @@ function initCopilot() {
     if (u) { undoCopilotPatch(u.dataset.undoPatch); }
   });
   $('#sheet').addEventListener('click', async e => {
+    const sheetAdd = e.target.closest('#sheet [data-add-item]');
+    if (sheetAdd) {
+      const di = DAYS.findIndex(d => d.date === sheetAdd.dataset.addItem);
+      if (di >= 0) openItineraryItemSheet(di, null);
+      return;
+    }
+    const sheetEdit = e.target.closest('#sheet [data-item-edit]');
+    if (sheetEdit) { openItineraryItemSheet(+sheetEdit.dataset.dayIndex, sheetEdit.dataset.itemEdit); return; }
+    const sheetDel = e.target.closest('#sheet [data-itin-del]');
+    if (sheetDel) {
+      const di = +sheetDel.dataset.dayIndex;
+      sheetDel.disabled = true;
+      const deleted = await deleteItineraryItem(di, sheetDel.dataset.itinDel);
+      if (deleted) openDayEditSheet(di); else sheetDel.disabled = false;
+      return;
+    }
+    const sheetMove = e.target.closest('#sheet [data-itin-move]');
+    if (sheetMove) {
+      const di = +sheetMove.dataset.dayIndex;
+      sheetMove.disabled = true;
+      const moved = await moveItineraryItem(di, sheetMove.dataset.itemId, sheetMove.dataset.itinMove);
+      if (moved) openDayEditSheet(di); else sheetMove.disabled = false;
+      return;
+    }
     const itinUndo = e.target.closest('[data-itin-undo]');
     if (itinUndo) { await undoCopilotPatch(itinUndo.dataset.itinUndo); refreshItineraryHistory(); return; }
     const itinRestRev = e.target.closest('[data-itin-restore-rev]');
