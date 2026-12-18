@@ -36,6 +36,7 @@
 - 首次手动发布部署 ID `dpl_3Mj43SDbVvQ2BmXxycGBHoSmcmQP`；随后 WhatsApp 自动审批实测通过，`WA-bd66b55ef641` 状态 `APPROVED`，部署 `dpl_3FpNFxECivRZhGXFhsbgSsPeQqJ7`；`https://jp2026-wjq-7f3a.vercel.app` 为 `0.16.0`，线上 `index.html` SHA-256 与预览一致（`232b271c59af86473767e85e7963d543653ea03f3596fa1451bb6679ca125ccc`），`version.json` 返回 `0.16.0`。
 - 自动审批链路：Worker API `approve` → Executor 发布线程 → `publisher.py` 校验预览哈希 → Vercel production → 线上核验 → `PUBLISHED`；无需网页入口。
 - Supabase 迁移已于 2026-12-18 应用并核验（`trip_restore` RPC 存在、`security definer`、anon 可执行，回滚事务测试通过）。
+- 审批发布进一步自动化（R80 / D54）：批准后自动应用任务新增的 `supabase/migrations/*.sql`、发布 Vercel 并核验，再提交并推送 GitHub `preview/winter-atlas`（远端前进时推 `agent/<task>` 分支）；结果返回 `supabase_migrations` 与 `github` 字段。
 - 已知：浏览器 / 双用户同步测试未执行；多人同步需两台设备同一房间码实测。审批方式与入口说明见 `docs/审批说明.md`。
 
 ## v0.15.1 — 2026-12-18（文档：总诉求与系统架构归档）
