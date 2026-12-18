@@ -139,7 +139,7 @@ scripts/test_copilot.js CDP 真浏览器：AI 对话、patch 校验、跨日 / �
 scripts/test_agent_server.js Edge Function 服务端校验单测（26 项，Deno / Node 22+ 打桩）
 scripts/test_agent_harness.mjs 工具循环单测（22 项：SSRF、参数校验、证据编号、轮数 / 调用上限、引用降级；Node 16+）
 analysis/route_analysis.md  路线分析报告
-docs/                   需求、诉求、对话、决策、系统架构、同步设置、部署
+docs/                   需求、诉求、对话、决策、系统架构、审批说明、同步设置、部署
 ```
 
 ## 迭代流程

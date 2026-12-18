@@ -1,5 +1,15 @@
 # Changelog
 
+## 生产发布记录 — 2026-12-18（v0.16.0，任务 WA-bd66b55ef641）
+
+> 本仓库分支当前仍为 0.15.1（文档）；以下版本的实际文件来自 Worker 任务 `WA-bd66b55ef641` 的任务分支，尚未合并回本分支。
+
+- 用户确认保持整合版 12/25 时间表（12:30 青塚食堂 / 14:00 天狗山 / 16:00 运河）不动，按最新预览发布。
+- 生产部署 ID `dpl_3Mj43SDbVvQ2BmXxycGBHoSmcmQP`；`https://jp2026-wjq-7f3a.vercel.app` 现为 `0.16.0`，线上 `index.html` SHA-256 与预览一致（`232b271c59af86473767e85e7963d543653ea03f3596fa1451bb6679ca125ccc`），`version.json` 返回 `0.16.0`。
+- 通过 `scripts/deploy_vercel.py` 直传 Vercel 生产完成；未走 root `release.py publish`（`claude-dev` 无权限），发布队列记录仍为 `APPROVAL_REQUESTED`。
+- 已知：Supabase 迁移 `supabase/migrations/2026-12-18-v0.16-itinerary-collab.sql` 未部署；浏览器 / 双用户同步测试未执行。
+- 审批方式与入口说明见 `docs/审批说明.md`。
+
 ## v0.15.1 — 2026-12-18（文档：总诉求与系统架构归档）
 
 ### 文档与归档
