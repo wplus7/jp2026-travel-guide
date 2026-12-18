@@ -5,9 +5,9 @@
     "traveler": "王嘉琪",
     "start": "2026-12-24",
     "end": "2027-01-03",
-    "version": "0.15.0",
+    "version": "0.16.0",
     "source": "TravelItinerary.pdf (签证行程单)",
-    "updated": "2026-12-17",
+    "updated": "2026-12-18",
     "pending": [
       {
         "text": "1/1、1/2 迪士尼指定日期票",
@@ -96,8 +96,6 @@
       "hotel": "otaru_korakuen",
       "route": [
         "cts",
-        "otaru_korakuen",
-        "otaru_canal",
         "otaru_korakuen"
       ],
       "items": [
@@ -167,17 +165,6 @@
           "flex": "flexible",
           "uid": "act_4fd2eabaf3864c2d9e1c1af84994210c",
           "legacyId": "d01-06"
-        },
-        {
-          "time": "20:00",
-          "title": "（可选）小樽运河夜景",
-          "desc": "打车约 15 分钟、¥2,500 左右；雪夜路滑，若累了就留在旅馆泡汤。",
-          "icon": "camera",
-          "id": "d01-07",
-          "flex": "optional",
-          "optional": true,
-          "uid": "act_61441043e3c64faf8333e1fa04bd80ce",
-          "legacyId": "d01-07"
         }
       ],
       "tips": [
@@ -192,14 +179,15 @@
       "date": "2026-12-25",
       "weekday": "周五",
       "city": "小樽",
-      "title": "小樽一日：运河 · 堺町 · 玻璃 · 音乐盒",
+      "title": "小樽一日：祝津 · 水族馆 · 天狗山 · 运河堺町",
       "hotel": "otaru_korakuen",
       "route": [
         "otaru_korakuen",
+        "shukutsu_observatory",
+        "otaru_aquarium",
+        "aotsuka_shokudo",
+        "tenguyama_ropeway",
         "otaru_canal",
-        "sakaimachi",
-        "kitaichi_glass",
-        "otaru_musicbox",
         "otaru_korakuen"
       ],
       "items": [
@@ -216,9 +204,9 @@
         },
         {
           "time": "09:00",
-          "title": "送迎车 / 出租车 → 小樽站",
-          "desc": "约 15 分钟。若旅馆有免费送迎，提前一晚预约。",
-          "transit": "酒店送迎",
+          "title": "送迎车 / 出租车 → 祝津展望台",
+          "desc": "朝里川温泉到祝津约 25–30 分钟。可请旅馆前台预约出租车，或送迎到小樽站后转巴士；雪天预留等车时间。",
+          "transit": "酒店送迎 / 出租车",
           "icon": "bus",
           "id": "d02-02",
           "flex": "fixed",
@@ -226,81 +214,62 @@
           "legacyId": "d02-02"
         },
         {
-          "time": "09:30",
-          "title": "三角市场 海鲜早餐",
-          "desc": "小樽站旁，海鲜丼/蟹汤。市场窄小拥挤，早去不用排队。",
-          "icon": "food",
-          "id": "d02-03",
+          "time": "10:00",
+          "title": "祝津展望台",
+          "desc": "俯瞰祝津港与石狩湾的雪景，停留约 30–40 分钟；风大注意帽子手套。",
+          "icon": "camera",
+          "id": "d02-11",
           "flex": "flexible",
-          "uid": "act_8c6039186f18472e82cc136be3d47eaf",
-          "legacyId": "d02-03"
+          "uid": "act_7f3a1c2b9d4e4a8f8b6c1d2e3f4a5b6c",
+          "legacyId": "d02-11"
         },
         {
-          "time": "10:30",
-          "title": "小樽运河 + 仓库群",
-          "desc": "白天看石造仓库，可逛运河旁的手作小店。从三角市场步行约 10 分钟。",
+          "time": "10:45",
+          "title": "小樽水族馆",
+          "desc": "10:45 入场；先看室外海兽池与企鹅，再进馆。表演时间以当天官网为准，停留约 1.5 小时。",
           "icon": "camera",
+          "id": "d02-12",
+          "flex": "flexible",
+          "uid": "act_8a4b2d3c0e5f4b9a9c7d2e3f4a5b6c7d",
+          "legacyId": "d02-12"
+        },
+        {
+          "time": "12:30",
+          "title": "青塚食堂 午餐",
+          "desc": "水族馆旁的祝津老食堂，海鲜丼、烤鱼和定食；午市可能排队，先取号再等位。",
+          "icon": "food",
+          "id": "d02-13",
+          "flex": "flexible",
+          "uid": "act_9b5c3e4d1f6a4c0b8d8e3f4a5b6c7d8e",
+          "legacyId": "d02-13"
+        },
+        {
+          "time": "14:00",
+          "title": "天狗山缆车",
+          "desc": "缆车约 4 分钟上山，俯瞰小樽市区、小樽港与石狩湾。14:00 上山，留约 1–1.5 小时；冬季风大注意保暖。",
+          "transit": "出租车 / 巴士 → 天狗山缆车站",
+          "icon": "camera",
+          "id": "d02-09",
+          "flex": "flexible",
+          "uid": "act_5c0b4824a9e64c0c8f02a595514f09c9",
+          "legacyId": "d02-09"
+        },
+        {
+          "time": "16:00",
+          "title": "小樽运河 + 堺町通り",
+          "desc": "先看运河石造仓库，再沿堺町通り逛街：北一硝子、小樽音乐盒堂、LeTAO 可顺路；18:00 前结束。",
+          "icon": "shop",
           "id": "d02-04",
           "flex": "flexible",
           "uid": "act_344ef712831f430b9053b0463370287a",
           "legacyId": "d02-04"
         },
         {
-          "time": "11:30",
-          "title": "堺町通り 逛街 + 午餐",
-          "desc": "小樽最热闹的老街，甜点店密集。午餐推荐若鸡时代（炸鸡）或海鲜食堂。",
-          "icon": "shop",
-          "id": "d02-05",
-          "flex": "flexible",
-          "uid": "act_5f2bb81cae544bd8b9c27a5e30bcdbf3",
-          "legacyId": "d02-05"
-        },
-        {
-          "time": "13:00",
-          "title": "北一硝子 三号馆",
-          "desc": "仓库改造的玻璃工艺品店，煤油灯咖啡馆值得进去坐 20 分钟。",
-          "icon": "shop",
-          "id": "d02-06",
-          "flex": "flexible",
-          "uid": "act_30c5c78d724148df844831a6cded1d77",
-          "legacyId": "d02-06"
-        },
-        {
-          "time": "14:30",
-          "title": "小樽音乐盒堂 本馆",
-          "desc": "门口蒸汽钟每 15 分钟鸣响；二楼可 DIY 音乐盒（约 30–45 分钟）。",
-          "icon": "shop",
-          "id": "d02-07",
-          "flex": "flexible",
-          "uid": "act_fa6043ac70e74895a2d898b87cada7be",
-          "legacyId": "d02-07"
-        },
-        {
-          "time": "16:00",
-          "title": "LeTAO 本店 / 甜品休息",
-          "desc": "双层芝士蛋糕 + 热红茶，二楼窗边可看街景。",
-          "icon": "food",
-          "id": "d02-08",
-          "flex": "flexible",
-          "uid": "act_e2a5f22d5b484a73ad1841ad82f87001",
-          "legacyId": "d02-08"
-        },
-        {
-          "time": "17:30",
-          "title": "（可选）天狗山夜景",
-          "desc": "缆车 4 分钟上山，俯瞰小樽港夜景。冬季末班约 20:00，风大注意保暖。",
-          "icon": "camera",
-          "id": "d02-09",
-          "flex": "optional",
-          "optional": true,
-          "uid": "act_5c0b4824a9e64c0c8f02a595514f09c9",
-          "legacyId": "d02-09"
-        },
-        {
-          "time": "19:00",
-          "title": "晚餐 + 打车回旅馆泡汤",
-          "desc": "推荐小樽啤酒仓库或运河旁居酒屋；回朝里川温泉打车约 15 分钟。",
-          "icon": "food",
+          "time": "18:00",
+          "title": "回朝里川温泉 · 旅馆晚餐 / 泡汤",
+          "desc": "18:00 从小樽市区打车回朝里川温泉，约 15 分钟、¥2,500 左右；可请餐厅或店铺帮忙叫车。",
+          "transit": "出租车",
+          "icon": "onsen",
           "id": "d02-10",
           "flex": "flexible",
           "uid": "act_83a45d6b3a21453fb5b45a27b705269f",
@@ -308,10 +277,10 @@
         }
       ],
       "tips": [
-        "全天步行约 5 km，雪地耗体力，预留休息",
-        "音乐盒堂、北一硝子可退税，带护照",
-        "天狗山缆车遇强风会停运，出发前看官网",
-        "酒店在朝里川温泉，晚上回程打车约 ¥2,500，可请餐厅叫车"
+        "全天按祝津（展望台 / 水族馆 / 青塚食堂）→ 天狗山 → 运河堺町安排；雪地打车和等巴士都要留余量",
+        "祝津展望台 10:00、水族馆 10:45、青塚食堂 12:30、天狗山 14:00、运河堺町 16:00、18:00 回朝里川温泉",
+        "天狗山缆车遇强风会停运，出发前看官网；北一硝子、音乐盒堂可退税，带护照",
+        "酒店在朝里川温泉，18:00 回程打车约 ¥2,500，可请店家帮忙叫车"
       ]
     },
     {

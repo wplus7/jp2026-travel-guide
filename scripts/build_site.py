@@ -26,6 +26,22 @@ SYNC_FILE = BASE / "data" / "sync.json"
 PREFERENCES_FILE = BASE / "PREFERENCES.md"
 
 
+def assert_public_key(key: str) -> None:
+    """拒绝把 service_role / sb_secret_ 管理密钥打进前端 HTML。"""
+    if key.startswith("sb_secret_"):
+        raise SystemExit("data/sync.json 的 anonKey 看起来是 Supabase 管理密钥（sb_secret_），不能放进网页")
+    if key.count(".") == 2:
+        import base64
+        try:
+            payload = key.split(".")[1]
+            payload += "=" * (-len(payload) % 4)
+            data = json.loads(base64.urlsafe_b64decode(payload.encode("ascii")).decode("utf-8"))
+        except Exception:
+            return
+        if isinstance(data, dict) and data.get("role") == "service_role":
+            raise SystemExit("data/sync.json 的 anonKey 是 service_role JWT，绝不能放进网页")
+
+
 def load_sync() -> dict:
     """读取可选的同步配置；未配置时页面自动回退为本地账本模式。"""
     if not SYNC_FILE.exists():
@@ -40,6 +56,7 @@ def load_sync() -> dict:
         return {}
     if not url or not key:
         raise SystemExit("data/sync.json 需要同时填写 url 和 anonKey，或两者都留空")
+    assert_public_key(key)
     out = {"url": url, "anonKey": key}
     # 可选能力开关：revisions 需先运行 v0.5 增量 migration；agent 需先部署
     # Edge Function 并配置 DEEPSEEK_API_KEY。配置缺失时客户端自动回退。

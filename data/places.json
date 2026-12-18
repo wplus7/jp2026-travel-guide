@@ -31,6 +31,38 @@
     "source": "OpenStreetMap/Nominatim",
     "display_name": "小樽運河, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0031, 日本"
   },
+  "shukutsu_observatory": {
+    "id": "shukutsu_observatory",
+    "name": "祝津展望台",
+    "lat": 43.2389,
+    "lon": 141.0142,
+    "source": "manual",
+    "display_name": "北海道小樽市祝津（祝津展望台，人工估算，待现场/地图核对）"
+  },
+  "otaru_aquarium": {
+    "id": "otaru_aquarium",
+    "name": "小樽水族馆",
+    "lat": 43.2363,
+    "lon": 141.0167,
+    "source": "manual",
+    "display_name": "北海道小樽市祝津3丁目（おたる水族館，人工估算，待现场/地图核对）"
+  },
+  "aotsuka_shokudo": {
+    "id": "aotsuka_shokudo",
+    "name": "青塚食堂",
+    "lat": 43.2368,
+    "lon": 141.0195,
+    "source": "manual",
+    "display_name": "北海道小樽市祝津3丁目（青塚食堂，人工估算，待现场/地图核对）"
+  },
+  "tenguyama_ropeway": {
+    "id": "tenguyama_ropeway",
+    "name": "天狗山缆车",
+    "lat": 43.1879,
+    "lon": 140.9932,
+    "source": "manual",
+    "display_name": "北海道小樽市最上2丁目（天狗山ロープウェイ，人工估算，待现场/地图核对）"
+  },
   "sakaimachi": {
     "id": "sakaimachi",
     "name": "堺町通り",
