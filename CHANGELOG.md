@@ -1,5 +1,13 @@
 # Changelog
 
+## 未发布调整 — 2026-12-18（基于 v0.16.0：去姓名、版本号展示、暂停 AI 助手）
+
+- 顶部标题：`12.24 — 01.03 · 11 天 · 王嘉琪` → `12.24 — 01.03 · 11 天`。
+- 版本号：英雄区右上与页脚新增 `v__VERSION__` 徽标；`scripts/build_site.py` 从 `data/itinerary.json` 的 `meta.version` 读取并注入页面，同时生成 `web/version.json`，页面启动时按 `DATA.itinerary.meta.version` 动态刷新，避免硬编码不一致。版本仍为 `0.16.0`。
+- 暂停 AI：新增 `scripts/build_site.py` 的 `AI_ENABLED = False` 构建开关；关闭时隐藏 `#quickAgent` / `#aiFab`、不渲染每日「让行程管家调整」按钮，`openCopilot` / `sendAgent` / `copyAgentContext` / `agentEndpoint` / `callAgentAPI` 均加守卫，不请求 `/functions/v1/agent`，构建结果也不注入 `agent` / `agentUrl` 配置；代码保留，改开关为 `True` 重新构建即可恢复。
+- 保留行程数据（12/25 时间表、取消第一晚小樽运河夜景）、手动增删改排序、地图与多人同步逻辑；未改 `data/itinerary.json`。
+- 验证状态：本环境无 Bash，未执行构建与白名单测试，未手动修改生成 HTML；待执行器运行 `python scripts/analyze_route.py && python scripts/build_site.py` 与 `test_money.js` / `test_agent_server.js` / `test_agent_harness.mjs`。
+
 ## v0.16.0 — 2026-12-18（12/25 行程整合 + 手动行程编辑 + 多人共享历史恢复）
 
 ### 已有成果整合（分支缺失说明）

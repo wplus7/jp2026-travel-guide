@@ -25,6 +25,10 @@ FILES = {
 SYNC_FILE = BASE / "data" / "sync.json"
 PREFERENCES_FILE = BASE / "PREFERENCES.md"
 
+# AI 行程管家总开关：暂时关闭时，页面隐藏全部入口并禁止请求 /functions/v1/agent。
+# 保留现有代码与数据，需要恢复时改为 True 后重新运行本脚本即可。
+AI_ENABLED = False
+
 
 def assert_public_key(key: str) -> None:
     """拒绝把 service_role / sb_secret_ 管理密钥打进前端 HTML。"""
@@ -61,9 +65,9 @@ def load_sync() -> dict:
     # 可选能力开关：revisions 需先运行 v0.5 增量 migration；agent 需先部署
     # Edge Function 并配置 DEEPSEEK_API_KEY。配置缺失时客户端自动回退。
     for flag in ("revisions", "agent"):
-        if cfg.get(flag) is True:
+        if cfg.get(flag) is True and (AI_ENABLED or flag != "agent"):
             out[flag] = True
-    if cfg.get("agentUrl"):
+    if AI_ENABLED and cfg.get("agentUrl"):
         out["agentUrl"] = str(cfg["agentUrl"]).strip()
     return out
 
@@ -100,13 +104,18 @@ def main() -> None:
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     sync_payload = json.dumps(sync_cfg, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     template = TEMPLATE.read_text(encoding="utf-8")
-    for name in ("__DATA_JSON__", "__SYNC_JSON__", "__PREFERENCES_MD__"):
+    placeholders = ("__DATA_JSON__", "__SYNC_JSON__", "__PREFERENCES_MD__", "__VERSION__", "__AI_ENABLED__")
+    for name in placeholders:
         if name not in template:
             raise SystemExit(f"模板缺少 {name} 占位符")
+    version_text = (version.replace("&", "&amp;").replace("<", "&lt;")
+                    .replace(">", "&gt;").replace('"', "&quot;"))
     html = (template.replace("__PREFERENCES_MD__", preferences_payload)
             .replace("__DATA_JSON__", payload)
-            .replace("__SYNC_JSON__", sync_payload))
-    for name in ("__DATA_JSON__", "__SYNC_JSON__", "__PREFERENCES_MD__"):
+            .replace("__SYNC_JSON__", sync_payload)
+            .replace("__VERSION__", version_text)
+            .replace("__AI_ENABLED__", "true" if AI_ENABLED else "false"))
+    for name in placeholders:
         if name in html:
             raise SystemExit(f"{name} 占位符替换失败")
     OUT.write_text(html, encoding="utf-8")

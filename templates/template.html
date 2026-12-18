@@ -108,6 +108,12 @@ body:not([data-tab="days"]) #hero{display:none}
 }
 .hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hero-top .kicker{color:var(--coral-fg);opacity:.72}
+.hero-top-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.version-badge{
+  display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;
+  border:1px solid currentColor;color:var(--coral-fg);background:rgba(255,255,255,.18);
+  font-size:10px;font-weight:800;letter-spacing:.04em;line-height:1.1;white-space:nowrap;
+}
 .share-btn{
   border:1.5px solid currentColor;background:transparent;color:var(--coral-fg);
   border-radius:999px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;
@@ -680,6 +686,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--cobalt-bg);outli
 .hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.2}
 .hero-top .kicker{color:#fff;opacity:.6;letter-spacing:.16em;font-size:8.5px;line-height:1.2}
 .share-btn{color:#fff;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.08);backdrop-filter:blur(6px);padding:4px 11px;font-size:9.5px;border-radius:999px;font-weight:700;line-height:1.2}
+.version-badge{color:#fff;border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.14);padding:4px 8px;font-size:9px;line-height:1.2}
 .hero h1{font-size:26px;line-height:1.05;letter-spacing:-.035em;margin:7px 0 0;font-weight:800}
 .hero h1 span{display:inline}
 .hero h1 span:first-child:after{content:' · ';opacity:.45}
@@ -699,6 +706,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--cobalt-bg);outli
 .hr-line:after{content:'';position:absolute;right:0;top:-2px;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.55)}
 /* quick actions（并入封面） + confirmation */
 .quick-links{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+body.ai-disabled .quick-links{grid-template-columns:repeat(2,1fr)}
 .quick-links .btn{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.17);color:#fff;padding:9px 3px;font-size:10.5px;line-height:1.2;border-radius:11px;box-shadow:none;backdrop-filter:blur(6px)}
 .quick-links .btn .qi{font-size:11px;margin-right:3px}
 .quick-links .btn:active{background:rgba(255,255,255,.18)}
@@ -1854,12 +1862,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
       </svg>
       <div class="hero-top">
         <span class="kicker">JAPAN · WINTER 2026 / 27</span>
-        <button class="share-btn" id="shareBtn">分享行程</button>
+        <span class="hero-top-right">
+          <span class="version-badge" id="appVersion" aria-label="页面版本">v__VERSION__</span>
+          <button class="share-btn" id="shareBtn">分享行程</button>
+        </span>
       </div>
       <h1><span>北海道</span><span>富士山</span><span>东京</span></h1>
       <p class="hero-tag">雪国 · 富士 · 都市</p>
       <div class="hero-meta">
-        <p class="hero-dates">12.24 — 01.03 · 11 天 · 王嘉琪</p>
+        <p class="hero-dates">12.24 — 01.03 · 11 天</p>
         <div class="countdown" id="countdown"><span class="dot"></span><span>计算中…</span></div>
       </div>
       <div class="hero-route">
@@ -1872,7 +1883,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <span class="hr-stop"><b>01/03</b><span>回程</span></span>
       </div>
       <div class="quick-links">
-        <button class="btn" id="quickAgent"><span class="qi">✨</span>问 AI</button>
+        <button class="btn ai-entry" id="quickAgent" hidden><span class="qi">✨</span>问 AI</button>
         <button class="btn" id="quickMoney"><span class="qi">✎</span>快速记账</button>
         <button class="btn" id="quickCheck"><span class="qi">☑</span>出发待办</button>
       </div>
@@ -2045,7 +2056,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div id="checkGroups"></div>
       <button class="reset" id="resetCheck">清空所有勾选（保留自定义项）</button>
     </div>
-    <p class="footer">数据来源：TravelItinerary.pdf · 坐标 © OpenStreetMap contributors (ODbL)<br>生成于 <span id="genAt"></span></p>
+    <p class="footer">数据来源：TravelItinerary.pdf · 坐标 © OpenStreetMap contributors (ODbL)<br>生成于 <span id="genAt"></span> · 版本 <span id="appVersionFoot">v__VERSION__</span></p>
   </section>
 
 </main>
@@ -2075,7 +2086,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   </div>
 </nav>
 
-<button class="ai-fab" id="aiFab" aria-label="打开 AI 行程管家"><span class="spark">✦</span>行程管家</button>
+<button class="ai-fab ai-entry" id="aiFab" aria-label="打开 AI 行程管家" hidden><span class="spark">✦</span>行程管家</button>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
@@ -2104,9 +2115,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
 const DATA = __DATA_JSON__;
 const SYNC = __SYNC_JSON__;
 const PREFERENCES_SEED = __PREFERENCES_MD__;
+const AI_ENABLED = __AI_ENABLED__; // 构建开关：false = 临时停用 AI 行程管家与后端口
+const APP_VERSION = String((DATA.itinerary && DATA.itinerary.meta && DATA.itinerary.meta.version) || '');
 const ITIN = DATA.itinerary, PLACES = DATA.places, ANA = DATA.analysis, GUIDE = DATA.guide;
 const DAYS = ITIN.days, HOTELS = Object.fromEntries(ITIN.hotels.map(h => [h.id, h]));
 const BASE_VERSION = String(ITIN.meta.base_version || ITIN.meta.version || 'base');
+if (!AI_ENABLED) document.body.classList.add('ai-disabled');
 /* 稳定 ID：运行时一律用 uid；legacyId（d01-01）只用于迁移旧 overlay / 旧 patch。 */
 const LEGACY_ID_MAP = new Map();
 for (const d of DAYS) {
@@ -2486,6 +2500,11 @@ function initHero() {
   $('#countdown').innerHTML = `<span class="dot"></span><span>${esc(text)}</span>`;
   state.day = idx;
   $('#genAt').textContent = DATA.generated;
+  const versionText = 'v' + (APP_VERSION || '—');
+  ['#appVersion', '#appVersionFoot'].forEach(sel => {
+    const el = $(sel);
+    if (el) el.textContent = versionText;
+  });
 }
 
 /* ---------------- day list ---------------- */
@@ -2803,7 +2822,7 @@ function renderDay(i) {
       <div class="timeline">${items}</div>
       ${hotel && !hotelItem ? `<div class="day-stay">${hotelDocHTML(hotel, stayBooking)}</div>` : ''}
       ${d.tips && d.tips.length ? `<div class="tipbox"><div class="th">当天提示</div><ul>${d.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
-      <div class="day-ai-row"><button class="btn" data-agent-day="${i}">✦ 今天累了 / 下雨？让行程管家调整</button></div>
+      ${AI_ENABLED ? '<div class="day-ai-row"><button class="btn" data-agent-day="' + i + '">✦ 今天累了 / 下雨？让行程管家调整</button></div>' : ''}
       <div class="day-actions">
         <button class="btn" data-nav="${i - 1}" ${i === 0 ? 'disabled' : ''}>← 前一天</button>
         ${gmap ? `<a class="btn primary" href="${gmap}" target="_blank" rel="noopener">🗺️ 地图导航</a>` : `<span class="btn">✈️ 移动日</span>`}
@@ -7328,6 +7347,7 @@ async function moveItineraryItem(dayIdx, itemId, dir) {
   return !!r;
 }
 function agentEndpoint() {
+  if (!AI_ENABLED) return '';
   if (!SYNC_ON) return '';
   if (SYNC.agentUrl) return String(SYNC.agentUrl);
   if (SYNC.agent === true) return String(SYNC.url).replace(/\/+$/, '') + '/functions/v1/agent';
@@ -7907,6 +7927,7 @@ function localAgentReply(text) {
   return {text:`给你一版「${patch.title}」，${scopeNote}。确认后才写入，随时可撤销。`, patch, mode:'plan'};
 }
 async function callAgentAPI(text, requestId) {
+  if (!AI_ENABLED) throw new Error('AI 行程管家已暂时停用');
   if (!MONEY.roomCode) {
     throw new Error('云端管家需要房间码：请先在「花销 → 设置」创建或加入共享账本');
   }
@@ -7950,6 +7971,7 @@ async function callAgentAPI(text, requestId) {
   } finally { clearTimeout(timer); }
 }
 async function sendAgent(text) {
+  if (!AI_ENABLED) return;
   text = String(text || '').trim();
   if (!text || AGENT_BUSY) return;
   const reqNo = ++AGENT_REQUEST_SEQ;
@@ -8529,6 +8551,7 @@ function renderAgentView() {
   else renderChatView();
 }
 function openCopilot(view, opts = {}) {
+  if (!AI_ENABLED) return;
   AGENT_VIEW = view || 'chat';
   AGENT_PREVIEW = null;
   if (opts.day != null) AGENT_TARGET_DAY = Math.max(0, Math.min(DAYS.length - 1, +opts.day));
@@ -8553,6 +8576,7 @@ function openCopilot(view, opts = {}) {
   });
 }
 async function copyAgentContext() {
+  if (!AI_ENABLED) return;
   const idx = scopeDayIndices();
   const payload = {
     role:'你是 Japan Trip Agent 的行程规划器。先读 context.trip_brief（全量行程 + 偏好 + 交通缺口），再按 scope 输出一个 patch v2 JSON 对象，不要解释。',
@@ -8644,8 +8668,16 @@ function initCopilot() {
   rebuildDays();
   renderPendingCard();
 
-  $('#aiFab').addEventListener('click', () => openCopilot('chat'));
-  $('#quickAgent').addEventListener('click', () => openCopilot('chat'));
+  const aiFab = $('#aiFab');
+  if (aiFab) {
+    aiFab.hidden = !AI_ENABLED;
+    if (AI_ENABLED) aiFab.addEventListener('click', () => openCopilot('chat'));
+  }
+  const quickAgent = $('#quickAgent');
+  if (quickAgent) {
+    quickAgent.hidden = !AI_ENABLED;
+    if (AI_ENABLED) quickAgent.addEventListener('click', () => openCopilot('chat'));
+  }
   $('#quickMoney').addEventListener('click', () => setTab('money'));
   $('#quickCheck').addEventListener('click', () => setTab('check'));
   const pendingList = $('#pendingList');
