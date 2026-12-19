@@ -267,7 +267,6 @@ body:not([data-tab="days"]) #hero{display:none}
 .tl-body h3{font-size:14.5px;margin:0;font-weight:750;line-height:1.4;flex:1;min-width:0}
 .tl-title-btn{all:unset;display:inline;font:inherit;color:inherit;text-decoration:inherit;cursor:pointer;border-radius:4px}
 .tl-title-btn:focus-visible{outline:2px solid var(--cobalt-text);outline-offset:2px}
-.tl-edit-cue{flex:0 0 auto;width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:var(--day-soft);color:var(--day-text);opacity:.75;font-size:10px;line-height:1}
 .tl-check{
   flex:0 0 auto;width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line);
   background:transparent;color:transparent;font-size:12px;line-height:1;cursor:pointer;padding:0;
@@ -1228,7 +1227,6 @@ details.cat{border-left-color:var(--color-primary)}
 .day-hero .day-big,.day-hero .day-kicker{color:var(--day-text)}
 .tl-item:not(:last-child):before{background:var(--color-border)}
 .tl-icon{border-radius:var(--radius-md);background:var(--day-soft);color:var(--day-text)}
-.tl-edit-cue{border-radius:var(--radius-sm);background:var(--day-soft);color:var(--day-text)}
 .tl-check{min-height:0;border-radius:var(--radius-sm);border:1.5px solid var(--color-border)}
 .tl-item.done .tl-check{background:var(--color-success);border-color:transparent;color:#fff}
 .tl-item[data-item-open]:active{background:var(--day-soft)}
@@ -3096,7 +3094,6 @@ function renderDay(i) {
           <span class="tl-time">${esc(it.time)}</span>
           <h3>${rawId ? `<button type="button" class="tl-title-btn" data-item-open-title="${esc(rawId)}" data-day-index="${i}" aria-label="编辑行程：${esc(it.title)}">${esc(it.title)}</button>` : esc(it.title)}</h3>
           ${it.locked ? '<span class="tl-lock" title="已锁定，行程管家不能改" aria-label="已锁定">🔒</span>' : ''}
-          <span class="tl-edit-cue" aria-hidden="true">✎</span>
           <button class="tl-check" data-check="${key}" aria-label="标记完成">✓</button>
         </div>
         <p>${esc(it.desc)}</p>
@@ -3121,7 +3118,6 @@ function renderDay(i) {
     <div class="day-body">
       ${patchBanner(d.date)}
       <div class="day-tools">
-        <button class="btn" type="button" data-day-edit="${i}">✎ 编辑行程</button>
         <button class="btn" type="button" data-itin-history>历史 / 恢复${itinPendingCount() ? ` · 待同步 ${itinPendingCount()}` : ''}</button>
       </div>
       <div class="timeline">${items}</div>
@@ -7496,7 +7492,7 @@ function openItineraryItemSheet(dayIdx, itemId) {
       <p class="form-note">${existing && it.locked ? '🔒 这是锁定安排：只有房主可以修改，保存时会要求确认并解除锁定。' : (MONEY.roomCode && SYNC_ON ? '保存后会写入共享行程并同步给对方；冲突时不会静默覆盖。' : '当前未加入共享房间：修改先保存在本机。')}</p>
       <div class="form-error" id="itinError"></div>
       <button type="submit" class="btn primary wide">${existing ? '保存修改' : '添加行程'}</button>
-      ${existing ? '<button type="button" class="btn wide" id="itinAddAnother" style="margin-top:8px">＋ 添加另一条行程</button>' : ''}
+      ${existing ? '<button type="button" class="btn wide" id="itinAddAnother" style="margin-top:8px">＋ 添加行程</button>' : ''}
       ${existing ? '<button type="button" class="btn danger wide" id="itinDel" style="margin-top:8px">删除这条行程</button>' : ''}
     </form>`,
     onMount: () => {
@@ -8997,8 +8993,6 @@ function initCopilot() {
       if (di >= 0) openItineraryItemSheet(di, null);
       return;
     }
-    const dayEdit = e.target.closest('[data-day-edit]');
-    if (dayEdit) { openDayEditSheet(+dayEdit.dataset.dayEdit); return; }
     if (e.target.closest('[data-itin-history]')) { openItineraryHistory(); return; }
     const titleOpen = e.target.closest('[data-item-open-title]');
     if (titleOpen) { openItineraryItemSheet(+titleOpen.dataset.dayIndex, titleOpen.dataset.itemOpenTitle); return; }

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.18.0 — 2026-12-18（行程编辑入口改为直接点击条目 · 预览待构建）
+
+- 删除每日工具栏的「✎ 编辑行程」按钮、行程条目右侧的 `✎` 编辑提示及对应 `.tl-edit-cue` 样式和 `data-day-edit` 事件入口；页面不再显示铅笔样式行程编辑控件，也不新增常驻按钮排。
+- 行程条目继续直接点击进入编辑（标题与条目主体均可点击，链接、勾选、折叠详情保持原交互）；编辑弹层保留「＋ 添加行程」、删除、上移/下移排序、跨日移动与全部字段修改，继续走既有手动 patch / revision / 离线队列 / 多人同步管线。
+- 保留版本徽标与 `version.json` 注入、AI 入口关闭开关、12/24 取消小樽运河夜景、12/25 时间表、历史 / 恢复与多人同步逻辑；`data/itinerary.json` 仅将 `meta.version` 升至 `0.18.0`。
+- 验证状态：本环境无 Bash，未执行构建、白名单测试或截图预览，未手动修改 `web/index.html` / `日本行程-2026.html`；待执行器运行 `python scripts/analyze_route.py && python scripts/build_site.py` 与 `test_money.js` / `test_agent_server.js` / `test_agent_harness.mjs` 并生成预览。未 Commit / Push / Deploy。
+
 ## v0.17.0 — 2026-12-18（UI 设计系统整体升级 · 预览待构建）
 
 - 设计令牌：按给定设计系统写入 `--color-primary #284A60`、`--color-primary-light #E8EFF4`、`--color-accent #B85C49`、`--color-bg #F6F7F5`、`--color-surface #FFFFFF`、`--color-text #26333D`、`--color-text-secondary #64748B`、`--color-border #E5E9ED`、成功/警告/危险色、`--radius-sm/md/lg/xl`、`--space-xs…xl`、`--shadow-card`、Inter 字体栈；旧变量全部保留为别名映射，暗色主题保留独立令牌。
