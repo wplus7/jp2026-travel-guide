@@ -300,6 +300,10 @@ body:not([data-tab="days"]) #hero{display:none}
 .tipbox .th{font-size:10px;letter-spacing:.12em;color:var(--amber-text);font-weight:800;margin-bottom:4px;text-transform:uppercase}
 .tipbox ul{margin:0;padding-left:16px}
 .tipbox li{font-size:12px;color:var(--ink);line-height:1.65;margin:3px 0}
+.fuji-vis{margin-top:12px;padding:11px 13px;background:var(--sky-soft);color:var(--ink);border-radius:14px;border-left:3px solid var(--sky-bg)}
+.fuji-vis .th{font-size:10px;letter-spacing:.12em;color:var(--sky-text);font-weight:800;margin-bottom:3px}
+.fuji-vis .fv-body{font-size:12px;line-height:1.65}
+.fuji-vis a{font-weight:800;color:var(--sky-text);text-decoration:underline}
 .day-actions{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:7px;margin-top:17px}
 .day-tools{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 10px}
 .day-tools .btn{padding:7px 10px;font-size:11px;border-radius:11px}
@@ -2315,6 +2319,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <span class="sticker">TIPS</span>
     </div>
     <div class="weather" id="weather"></div>
+    <a class="fuji-vis" href="https://fuji-san.info/zh-tw/index.html" target="_blank" rel="noopener" style="display:block;text-decoration:none">
+      <div class="th">🗻 富士山能见度预报 · fuji-san.info</div>
+      <div class="fv-body">河口湖看富士山前点这里：选「河口湖」，查看每天约 16:00 更新的上午 / 下午能见度指数（1–10，越大越可能看到）。</div>
+    </a>
     <div id="tipsList"></div>
     <div class="sec-h"><h2>订单状态</h2><span class="en">Bookings</span></div>
     <div class="card" id="bookingList"></div>
@@ -3068,6 +3076,16 @@ function transportCardHTML(t) {
     ${(t.alternatives || []).length ? `<div class="tr-alt">备选：${esc(t.alternatives.join('；'))}</div>` : ''}
   </div>`;
 }
+const FUJI_VIS_URL = 'https://fuji-san.info/zh-tw/index.html';
+function isFujiDay(d) {
+  const date = String((d && d.date) || '');
+  if (date >= '2026-12-26' && date <= '2026-12-28') return true;
+  return /河口湖|富士山/.test(String((d && d.title) || '') + ' ' + String((d && d.city) || ''));
+}
+function fujiVisHTML(d) {
+  if (!d || !isFujiDay(d)) return '';
+  return `<div class="fuji-vis"><div class="th">🗻 富士山能见度预报 · fuji-san.info</div><div class="fv-body">出发前或当天早上可查 <a href="${FUJI_VIS_URL}" target="_blank" rel="noopener">富士見予報（fuji-san.info）</a>：选「河口湖」，看「從北方向看到的景色」上午 / 下午指数（1–10，越大越可能看到；每天约 16:00 更新）。</div></div>`;
+}
 function renderDay(i) {
   state.day = i;
   const d = DAYS[i];
@@ -3123,6 +3141,7 @@ function renderDay(i) {
       <div class="timeline">${items}</div>
       ${hotel && !hotelItem ? `<div class="day-stay">${hotelDocHTML(hotel, stayBooking)}</div>` : ''}
       ${d.tips && d.tips.length ? `<div class="tipbox"><div class="th">当天提示</div><ul>${d.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+      ${fujiVisHTML(d)}
       ${AI_ENABLED ? '<div class="day-ai-row"><button class="btn" data-agent-day="' + i + '">✦ 今天累了 / 下雨？让行程管家调整</button></div>' : ''}
       <div class="day-actions">
         <button class="btn" data-nav="${i - 1}" ${i === 0 ? 'disabled' : ''}>← 前一天</button>
