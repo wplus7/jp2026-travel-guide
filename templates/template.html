@@ -144,7 +144,7 @@ button{min-height:44px;border-radius:var(--radius-md);font-family:inherit}
 .cat-other{--soft:var(--sky-soft);--text:var(--sky-text);--badge:var(--sky-bg);--badge-fg:var(--sky-fg)}
 
 /* hero */
-body:not([data-tab="days"]) #hero{display:none}
+body:not([data-tab="days"]) #tripTop{display:none}
 .hero{padding:14px 0 4px}
 .hero-card{
   position:relative;background:var(--coral-bg);color:var(--coral-fg);
@@ -2154,52 +2154,117 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .lp-pop a{display:inline-block;margin-top:7px;font-size:11px;font-weight:800;color:var(--color-primary);text-decoration:none}
 .leaflet-container .leaflet-control-attribution{font-size:8.5px;background:var(--color-surface);border-radius:8px 0 0 0;padding:1px 6px;color:var(--color-text-secondary)}
 .leaflet-container .leaflet-control-attribution a{color:var(--color-primary)}
+
+/* ================= v0.22.0 · Compact Itinerary UI ================= */
+/* 1) 紧凑行程页头：替代大封面，只保留标题、日期/进度、总览入口 */
+.trip-top{
+  background:var(--color-surface);border-bottom:1px solid var(--color-border);
+  padding:calc(7px + env(safe-area-inset-top)) 0 7px;
+}
+body:not([data-tab="days"]) .trip-top{display:none}
+.trip-top-inner{display:flex;align-items:center;gap:10px;min-height:46px}
+.trip-top-main{flex:1;min-width:0}
+.trip-top-title{font-size:16px;font-weight:800;line-height:1.25;letter-spacing:-.01em;color:var(--color-text)}
+.trip-top-sub{
+  display:flex;align-items:center;gap:4px;margin-top:1px;font-size:10px;line-height:1.4;
+  color:var(--color-text-secondary);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+}
+.trip-top-sub > span{flex:0 0 auto}
+.trip-top-sub > span:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.trip-top-sub .tt-dot{opacity:.55}
+.trip-progress{height:3px;max-width:220px;margin-top:5px;border-radius:999px;background:var(--color-border);overflow:hidden}
+.trip-progress i{display:block;height:100%;width:0;border-radius:inherit;background:var(--color-primary);transition:width .2s ease}
+.trip-overview-btn{
+  flex:0 0 auto;min-height:44px;padding:0 10px;display:inline-flex;align-items:center;gap:2px;
+  border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);
+  color:var(--color-primary);font-size:11px;font-weight:750;cursor:pointer;white-space:nowrap;
+}
+.trip-overview-btn:active{background:var(--color-bg)}
+
+/* 2) 横向日期选择：保留 11 天按钮，触控 ≥44px，选中自动居中 */
+#tab-days{padding-top:0}
+#tab-days .day-strip{
+  top:0;gap:7px;margin:0 -16px;padding:7px 16px;
+  background:var(--color-bg);
+  background:color-mix(in srgb,var(--color-bg) 94%,transparent);
+  border-bottom:1px solid var(--color-border);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+#tab-days .day-strip .chip{
+  min-width:52px;min-height:48px;padding:4px 10px;flex-direction:column;gap:2px;
+  justify-content:center;line-height:1.1;font-size:12px;border-radius:var(--radius-md);
+}
+#tab-days .day-strip .chip small{font-size:9px;line-height:1.1;margin-left:0}
+
+/* 3) 当日摘要：D{n} · 城市 + 主题，提供地图/历史入口 */
+#daySummary{padding:9px 0 1px}
+.day-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.ds-main{flex:1;min-width:0}
+.ds-kicker{display:block;font-size:10px;line-height:1.35;font-weight:800;letter-spacing:.08em;color:var(--day-text,var(--color-primary));text-transform:uppercase}
+.day-summary h2{
+  margin:1px 0 0;font-family:var(--font-family);font-size:17px;line-height:1.28;font-weight:800;
+  letter-spacing:-.02em;color:var(--color-text);overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.ds-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.ds-btn{
+  min-height:44px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);
+  color:var(--color-text-secondary);font-size:10.5px;font-weight:750;text-decoration:none;white-space:nowrap;cursor:pointer;
+}
+.ds-btn:active{background:var(--color-bg)}
+.ds-btn.ds-map{color:var(--color-primary);border-color:var(--color-primary-light)}
+
+/* 4) 上下文提醒：有内容才占位，全部确认后自动隐藏 */
+#contextAlerts{margin:8px 0 0}
+#contextAlerts[hidden]{display:none!important}
+#contextAlerts .priority-card{margin:0;border-radius:var(--radius-md);box-shadow:none}
+#contextAlerts .priority-card summary{min-height:44px;padding:8px 12px;font-size:11px}
+
+/* 5) 快捷操作：紧凑横向工具栏（继续复用 #quickAgent/#quickMoney/#quickCheck） */
+.day-quick-actions{display:flex;gap:7px;margin:8px 0 10px;grid-template-columns:none}
+.day-quick-actions .btn{
+  flex:1;min-width:0;min-height:44px;padding:0 8px;gap:4px;
+  background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);
+  border-radius:var(--radius-md);font-size:11.5px;font-weight:700;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.day-quick-actions .btn .qi{font-size:12px;margin:0;color:var(--color-primary)}
+.day-quick-actions .btn:active{background:var(--color-bg)}
+.day-quick-actions .btn.ai-entry{color:var(--color-primary);border-color:var(--color-primary-light)}
+
+/* 6) 时间线：去掉 day-hero 重复块，收紧卡片间距，首屏至少露出两项行程 */
+#tab-days .day-card{margin:0;border-radius:var(--radius-lg);box-shadow:none;border:1px solid var(--color-border);background:var(--color-surface)}
+#tab-days .day-body{padding:13px 14px 15px}
+#tab-days .timeline{margin-top:0}
+#tab-days .tl-item{padding-bottom:15px}
+#tab-days .tl-body h3{font-size:14px;line-height:1.42}
+#tab-days .tl-body p{font-size:12.5px;line-height:1.55;margin-top:3px}
+
+/* 7) 独立 Trip Overview（原 Hero 展示组件） */
+#tab-overview{padding-top:4px}
+.overview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}
+.overview-head h2{margin:0;font-size:18px;line-height:1.25;font-weight:800;letter-spacing:-.01em;color:var(--color-text)}
+.overview-head .kicker{display:block;font-size:9px;line-height:1.3;color:var(--color-text-secondary);letter-spacing:.16em}
+.overview-back{min-height:44px;padding:0 12px;font-size:11.5px}
+#tab-overview .hero{padding:0 0 8px}
 </style>
 </head>
 <body data-tab="days">
 
-<header class="hero" id="hero">
-  <div class="wrap">
-    <div class="hero-card">
-      <svg class="hero-art" viewBox="0 0 200 120" aria-hidden="true">
-        <circle cx="150" cy="30" r="16" fill="#B85C49" opacity=".5"/>
-        <path d="M0 96 L36 58 L58 80 L86 44 L116 82 L142 60 L200 104 L200 120 L0 120Z" fill="rgba(255,255,255,.10)"/>
-        <path d="M86 44 L98 60 L90 58 L84 64 L78 58 L74 62Z" fill="rgba(255,255,255,.22)"/>
-        <path d="M0 112 L28 88 L52 104 L78 82 L104 108 L134 86 L164 108 L200 96 L200 120 L0 120Z" fill="rgba(255,255,255,.07)"/>
-      </svg>
-      <div class="hero-top">
-        <span class="kicker">JAPAN · WINTER 2026 / 27</span>
-        <span class="hero-top-right">
-          <span class="version-badge" id="appVersion" aria-label="页面版本">v__VERSION__</span>
-          <button class="share-btn" id="shareBtn">分享行程</button>
-        </span>
+<header class="trip-top" id="tripTop">
+  <div class="wrap trip-top-inner">
+    <div class="trip-top-main">
+      <div class="trip-top-title">日本冬日旅行</div>
+      <div class="trip-top-sub">
+        <span id="tripDates">12.24 — 01.03 · 11 天</span>
+        <span class="tt-dot">·</span>
+        <span id="tripProgressText">计算中…</span>
       </div>
-      <h1><span>北海道</span><span>富士山</span><span>东京</span></h1>
-      <p class="hero-tag">雪国 · 富士 · 都市</p>
-      <div class="hero-meta">
-        <p class="hero-dates">12.24 — 01.03 · 11 天</p>
-        <div class="countdown" id="countdown"><span class="dot"></span><span>计算中…</span></div>
-      </div>
-      <div class="hero-route">
-        <span class="hr-stop"><b>12/24</b><span>小樽</span></span>
-        <i class="hr-line"></i>
-        <span class="hr-stop"><b>12/26</b><span>河口湖</span></span>
-        <i class="hr-line"></i>
-        <span class="hr-stop"><b>12/28</b><span>东京</span></span>
-        <i class="hr-line"></i>
-        <span class="hr-stop"><b>01/03</b><span>回程</span></span>
-      </div>
-      <div class="quick-links">
-        <button class="btn ai-entry" id="quickAgent" hidden><span class="qi">✨</span>问 AI</button>
-        <button class="btn" id="quickMoney"><span class="qi">✎</span>快速记账</button>
-        <button class="btn" id="quickCheck"><span class="qi">☑</span>出发待办</button>
-      </div>
+      <div class="trip-progress" aria-hidden="true"><i id="tripProgressBar"></i></div>
     </div>
-    <details class="priority-card" id="priorityCard">
-      <summary><span class="pi">!</span><span>出发前优先确认</span><span class="pc-count" id="pendingCount">0 项</span></summary>
-      <ul id="pendingList"></ul>
-      <p class="pc-note">这些是行程里仍待核实的硬信息。确认后再改 `data/itinerary.json` 或让 AI 生成调整。</p>
-    </details>
+    <button class="trip-overview-btn" id="openOverview" type="button" aria-label="打开行程总览">行程总览 ›</button>
   </div>
 </header>
 
@@ -2208,7 +2273,60 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- 行程 -->
   <section class="panel active" id="tab-days">
     <div class="day-strip" id="dayStrip"></div>
+    <div id="daySummary"></div>
+    <div id="contextAlerts" hidden>
+      <details class="priority-card" id="priorityCard">
+        <summary><span class="pi">!</span><span>出发前优先确认</span><span class="pc-count" id="pendingCount">0 项</span></summary>
+        <ul id="pendingList"></ul>
+        <p class="pc-note">这些是行程里仍待核实的硬信息。确认后再改 `data/itinerary.json` 或让 AI 生成调整。</p>
+      </details>
+    </div>
+    <div class="quick-links day-quick-actions" aria-label="快捷操作">
+      <button class="btn ai-entry" id="quickAgent" hidden><span class="qi">✨</span>问 AI</button>
+      <button class="btn" id="quickMoney"><span class="qi">✎</span>快速记账</button>
+      <button class="btn" id="quickCheck"><span class="qi">☑</span>出发待办</button>
+    </div>
     <div id="dayView"></div>
+  </section>
+
+  <!-- 行程总览（原 Hero 独立展示） -->
+  <section class="panel trip-overview" id="tab-overview">
+    <div class="overview-head">
+      <div><span class="kicker">TRIP OVERVIEW</span><h2>行程总览</h2></div>
+      <button class="btn overview-back" id="overviewBack" type="button">← 返回行程</button>
+    </div>
+    <div class="hero" id="hero">
+      <div class="hero-card">
+        <svg class="hero-art" viewBox="0 0 200 120" aria-hidden="true">
+          <circle cx="150" cy="30" r="16" fill="#B85C49" opacity=".5"/>
+          <path d="M0 96 L36 58 L58 80 L86 44 L116 82 L142 60 L200 104 L200 120 L0 120Z" fill="rgba(255,255,255,.10)"/>
+          <path d="M86 44 L98 60 L90 58 L84 64 L78 58 L74 62Z" fill="rgba(255,255,255,.22)"/>
+          <path d="M0 112 L28 88 L52 104 L78 82 L104 108 L134 86 L164 108 L200 96 L200 120 L0 120Z" fill="rgba(255,255,255,.07)"/>
+        </svg>
+        <div class="hero-top">
+          <span class="kicker">JAPAN · WINTER 2026 / 27</span>
+          <span class="hero-top-right">
+            <span class="version-badge" id="appVersion" aria-label="页面版本">v__VERSION__</span>
+            <button class="share-btn" id="shareBtn">分享行程</button>
+          </span>
+        </div>
+        <h1><span>北海道</span><span>富士山</span><span>东京</span></h1>
+        <p class="hero-tag">雪国 · 富士 · 都市</p>
+        <div class="hero-meta">
+          <p class="hero-dates">12.24 — 01.03 · 11 天</p>
+          <div class="countdown" id="countdown"><span class="dot"></span><span>计算中…</span></div>
+        </div>
+        <div class="hero-route">
+          <span class="hr-stop"><b>12/24</b><span>小樽</span></span>
+          <i class="hr-line"></i>
+          <span class="hr-stop"><b>12/26</b><span>河口湖</span></span>
+          <i class="hr-line"></i>
+          <span class="hr-stop"><b>12/28</b><span>东京</span></span>
+          <i class="hr-line"></i>
+          <span class="hr-stop"><b>01/03</b><span>回程</span></span>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- 路线（地图 + 分析） -->
@@ -2795,22 +2913,60 @@ function setThemePref(pref) {
 }
 
 /* ---------------- hero ---------------- */
-function initHero() {
-  const start = new Date('2026-12-24T00:00:00+09:00');
-  const end = new Date('2027-01-03T23:59:59+09:00');
-  const now = new Date();
-  let text = '', idx = 0;
-  if (now < start) {
-    text = `距出发 ${Math.ceil((start - now) / 864e5)} 天 · 行前准备中`;
-  } else if (now <= end) {
-    idx = Math.min(Math.floor((now - start) / 864e5), DAYS.length - 1);
-    text = `旅途第 ${idx + 1} 天 · 共 ${DAYS.length} 天`;
-  } else {
-    text = '行程已结束 · 回忆长存';
+function tokyoTodayStr() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const m = {};
+    parts.forEach(p => { m[p.type] = p.value; });
+    return `${m.year}-${m.month}-${m.day}`;
+  } catch (e) {
+    // 兜底：固定 UTC+9，不依赖设备本地时区
+    return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
   }
-  $('#countdown').innerHTML = `<span class="dot"></span><span>${esc(text)}</span>`;
+}
+function dayIndexForTokyoDate(today) {
+  if (!DAYS.length) return 0;
+  const first = DAYS[0].date, last = DAYS[DAYS.length - 1].date;
+  if (today < first) return 0;
+  if (today > last) return DAYS.length - 1;
+  const found = DAYS.findIndex(d => d.date === today);
+  if (found >= 0) return found;
+  const span = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(first + 'T00:00:00Z')) / 864e5);
+  return Math.max(0, Math.min(DAYS.length - 1, span));
+}
+function initHero() {
+  const first = DAYS[0] || { date: '2026-12-24' };
+  const last = DAYS[DAYS.length - 1] || { date: '2027-01-03' };
+  const today = tokyoTodayStr();
+  let text = '', idx = 0, pct = 0;
+  if (today < first.date) {
+    const diff = Math.max(0, Math.round((Date.parse(first.date + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 864e5));
+    text = diff === 0 ? '今天出发 · 行前准备中' : `距出发 ${diff} 天 · 行前准备中`;
+    idx = 0;
+  } else if (today > last.date) {
+    text = '行程已结束 · 回忆长存';
+    idx = DAYS.length - 1;
+    pct = 100;
+  } else {
+    idx = dayIndexForTokyoDate(today);
+    text = `旅途第 ${idx + 1} 天 · 共 ${DAYS.length} 天`;
+    pct = Math.round(((idx + 1) / DAYS.length) * 100);
+  }
+  const countdown = $('#countdown');
+  if (countdown) countdown.innerHTML = `<span class="dot"></span><span>${esc(text)}</span>`;
+  const progressText = $('#tripProgressText');
+  if (progressText) progressText.textContent = text;
+  const tripDates = $('#tripDates');
+  if (tripDates) tripDates.textContent = `${first.date.slice(5).replace('-', '.')} — ${last.date.slice(5).replace('-', '.')} · ${DAYS.length} 天`;
+  const progressBar = $('#tripProgressBar');
+  if (progressBar) progressBar.style.width = pct + '%';
+  // 默认定位：行前 D1；旅行中按 Asia/Tokyo 当天；结束后最后一天。
+  // 之后用户手动切换只改 state.day，普通重渲染不会覆盖。
   state.day = idx;
-  $('#genAt').textContent = DATA.generated;
+  const genAt = $('#genAt');
+  if (genAt) genAt.textContent = DATA.generated;
   const versionText = 'v' + (APP_VERSION || '—');
   ['#appVersion', '#appVersionFoot'].forEach(sel => {
     const el = $(sel);
@@ -2820,10 +2976,27 @@ function initHero() {
 
 /* ---------------- day list ---------------- */
 function renderStrip() {
-  $('#dayStrip').innerHTML = DAYS.map((d, i) => {
+  const strip = $('#dayStrip');
+  if (!strip) return;
+  strip.innerHTML = DAYS.map((d, i) => {
     const p = paletteFor(i);
-    return `<button class="chip ${i === state.day ? 'active' : ''}" data-day="${i}" style="--chip-bg:var(--${p}-bg);--chip-fg:var(--${p}-fg)">${sl(d.date)}<small>${esc(d.weekday)}</small></button>`;
+    const active = i === state.day;
+    return `<button type="button" class="chip day-chip ${active ? 'active' : ''}" data-day="${i}" aria-pressed="${active ? 'true' : 'false'}" aria-label="${md(d.date)} ${esc(d.weekday)}${active ? '，当前选中' : ''}" style="--chip-bg:var(--${p}-bg);--chip-fg:var(--${p}-fg)">${sl(d.date)}<small>${esc(d.weekday)}</small></button>`;
   }).join('');
+}
+function scrollActiveDayIntoView(smooth) {
+  const strip = $('#dayStrip');
+  if (!strip) return;
+  const active = strip.querySelector('[data-day].active');
+  if (!active) return;
+  const sr = strip.getBoundingClientRect();
+  const ar = active.getBoundingClientRect();
+  if (!sr.width) return;
+  const target = Math.max(0, strip.scrollLeft + (ar.left + ar.width / 2) - (sr.left + sr.width / 2));
+  if (typeof strip.scrollTo === 'function') {
+    try { strip.scrollTo({ left: target, behavior: smooth ? 'smooth' : 'auto' }); return; } catch (e) {}
+  }
+  strip.scrollLeft = target;
 }
 function doneSet(date) {
   let arr;
@@ -3124,20 +3297,24 @@ function renderDay(i) {
     </div>`;
   }).join('');
 
-  $('#dayView').innerHTML = `<article class="day-card p-${pal}" data-day-card="${i}">
-    <div class="day-hero">
-      <div class="day-big">${String(i + 1).padStart(2, '0')}</div>
-      <div class="day-meta">
-        <span class="day-kicker">DAY ${i + 1} / ${DAYS.length} · ${esc(d.weekday)}</span>
+  const pendingSync = itinPendingCount();
+  const summaryEl = $('#daySummary');
+  if (summaryEl) {
+    summaryEl.innerHTML = `<div class="day-summary p-${pal}">
+      <div class="ds-main">
+        <span class="ds-kicker">D${i + 1} · ${esc(d.city)}</span>
         <h2>${esc(d.title)}</h2>
-        <span class="day-date">${md(d.date)} · ${esc(d.city)}</span>
       </div>
-    </div>
+      <div class="ds-actions">
+        ${gmap ? `<a class="ds-btn ds-map" href="${gmap}" target="_blank" rel="noopener" aria-label="打开当天地图">🗺️ 地图</a>` : ''}
+        <button class="ds-btn" type="button" data-itin-history aria-label="行程历史与恢复">历史${pendingSync ? ` ${pendingSync}` : ''}</button>
+      </div>
+    </div>`;
+  }
+
+  $('#dayView').innerHTML = `<article class="day-card p-${pal}" data-day-card="${i}">
     <div class="day-body">
       ${patchBanner(d.date)}
-      <div class="day-tools">
-        <button class="btn" type="button" data-itin-history>历史 / 恢复${itinPendingCount() ? ` · 待同步 ${itinPendingCount()}` : ''}</button>
-      </div>
       <div class="timeline">${items}</div>
       ${hotel && !hotelItem ? `<div class="day-stay">${hotelDocHTML(hotel, stayBooking)}</div>` : ''}
       ${d.tips && d.tips.length ? `<div class="tipbox"><div class="th">当天提示</div><ul>${d.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
@@ -3156,8 +3333,8 @@ function renderDay(i) {
     </div>
   </article>`;
 
-  $('#dayStrip').scrollLeft = Math.max(0, i * 62 - 120);
   renderStrip();
+  scrollActiveDayIntoView(true);
 }
 
 /* ---------------- route flow / map ---------------- */
@@ -4578,10 +4755,11 @@ function preconfRecord() {
 function renderPendingCard() {
   const texts = pendingTexts();
   const card = $('#priorityCard');
+  const box = $('#contextAlerts');
   const list = $('#pendingList');
   const count = $('#pendingCount');
   if (!card || !list) return;
-  if (!texts.length) { card.hidden = true; return; }
+  if (!texts.length) { card.hidden = true; if (box) box.hidden = true; return; }
   let done = 0;
   list.innerHTML = texts.map(text => {
     const st = PRECONF.items[text] || {};
@@ -4592,7 +4770,9 @@ function renderPendingCard() {
   }).join('');
   if (count) count.textContent = done ? `${done}/${texts.length} 项` : `${texts.length} 项`;
   // 全部确认后这行自动收起；以后行程里新增待确认项会再次出现。
+  // 提醒为 0 时整个上下文提醒区域隐藏，不占据首屏空间。
   card.hidden = done >= texts.length;
+  if (box) box.hidden = card.hidden;
 }
 function setPreconf(text, done) {
   if (!pendingTexts().includes(text)) return;
@@ -5754,7 +5934,7 @@ function parseHash(h) {
     const v = h.split('/')[1];
     return {tab:'money', moneyView: ['list','settle'].includes(v) ? v : 'overview'};
   }
-  if (['days','tips','check'].includes(h)) return {tab:h};
+  if (['days','tips','check','overview'].includes(h)) return {tab:h};
   return null;
 }
 function setTab(tab, opts = {}) {
@@ -5790,6 +5970,11 @@ function initEvents() {
     const b = e.target.closest('[data-day]');
     if (b) { renderDay(+b.dataset.day); window.scrollTo({top:0, behavior:'smooth'}); }
   });
+
+  const openOverview = $('#openOverview');
+  if (openOverview) openOverview.addEventListener('click', () => setTab('overview'));
+  const overviewBack = $('#overviewBack');
+  if (overviewBack) overviewBack.addEventListener('click', () => setTab('days'));
 
   $('#dayView').addEventListener('click', e => {
     const c = e.target.closest('[data-check]');
@@ -9008,6 +9193,10 @@ function initCopilot() {
   if (pendingList) pendingList.addEventListener('change', e => {
     const cb = e.target.closest('[data-preconf]');
     if (cb) setPreconf(cb.dataset.preconf, cb.checked);
+  });
+  const daySummary = $('#daySummary');
+  if (daySummary) daySummary.addEventListener('click', e => {
+    if (e.target.closest('[data-itin-history]')) openItineraryHistory();
   });
   $('#dayView').addEventListener('click', e => {
     const add = e.target.closest('[data-add-item]');
