@@ -8,6 +8,7 @@
 - **地图模式**：按当天 `DAYS[i].route` 复用 `buildStops()` / `legMeta()` / `anaDay()` 渲染 Leaflet 地图（国土地理院 + OSM）与编号停靠点 / 路径连线，列出停靠点、时间、下一段信息与 Google Maps 链接；断网或瓦片失败自动回退内置 `geoMapSVG()` 离线示意图；可一键跳到路线页完整地图/分析。
 - 版本升至 `0.23.0`；新增 `Trip-Briefing-UI.md` 与 `docs/assets/trip-briefing/` 卡片/简报/地图截图（390 / 375 / 430）。
 - 验证：`analyze_route.py` + `build_site.py` 通过；`test_money.js` 36/36、`test_agent_server.js` 26/26、`test_agent_harness.mjs` 26/26、`test_ui.js` 21/21、`test_sync.js` 14/14；v0.22 Compact UI 回归 39/39；v0.23 专项 26/26（日期记忆刷新恢复、三视图、简报范围/开关/复制、地图与离线回退、375/390/430 无溢出与触控）。
+- 2026-12-23 已按用户要求发布生产：部署 ID `dpl_FdMhTwz5q3YAnXgjgT6QgEDERFJe`，线上 `version.json` = `0.23.0`，`index.html` SHA-256 `5471bcf07d4b0d600355ce2fd8b37ab504e938bbc13233be22373fd1f17cf009` 与本地一致；`X-Robots-Tag: noindex, nofollow`。
 
 ## v0.22.0 — 2026-12-23（Compact Itinerary UI：日程页紧凑化改版）
 

@@ -2,6 +2,7 @@
 
 > 日期：2026-12-23  
 > 版本：`v0.23.0`（上一版 `v0.22.0`）  
+> 发布状态：2026-12-23 已部署生产（部署 `dpl_FdMhTwz5q3YAnXgjgT6QgEDERFJe`，线上 `version.json` = `0.23.0`，`index.html` SHA-256 `5471bcf0…` 与本地一致）  
 > 范围：在 v0.22.0 Compact Itinerary UI 基础上新增「卡片 / 简报 / 地图」三视图、纯文字行程简报（连续阅读 + 复制分享）与“上次退出日期”本地记忆。沿用同一套 `DAYS` / `data/itinerary.json` 数据，不引入框架、外部依赖或后端变更。
 
 ## 1. 背景与目标
