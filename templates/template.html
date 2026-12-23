@@ -2252,13 +2252,14 @@ body:not([data-tab="days"]) .trip-top{display:none}
 
 /* ================= v0.23.0 · 行程简报 / 三视图 / 日期记忆 ================= */
 .day-view-seg{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;margin:8px 0 2px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;
+  width:min(264px,100%);margin:8px 0 2px auto;
   background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);
 }
 .day-view-seg button{
-  min-height:44px;border:0;border-radius:var(--radius-sm);background:transparent;
-  color:var(--color-text-secondary);font-size:12px;font-weight:750;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-height:44px;height:44px;padding:0 4px;border:0;border-radius:var(--radius-sm);background:transparent;
+  color:var(--color-text-secondary);font-size:12px;font-weight:750;line-height:1;white-space:nowrap;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
 }
 .day-view-seg button.active{background:var(--color-primary-light);color:var(--color-primary)}
 .day-view-seg button:active{transform:scale(.98)}
@@ -2363,9 +2364,10 @@ body:not([data-tab="days"]) .trip-top{display:none}
   <!-- 行程 -->
   <section class="panel active" id="tab-days">
     <div class="day-strip" id="dayStrip"></div>
-    <div class="day-view-seg" id="dayViewSeg" role="tablist" aria-label="日程视图">
+    <div class="day-view-seg" id="dayViewSeg" role="group" aria-label="日程视图与历史">
       <button type="button" role="tab" data-day-view="card" class="active" aria-selected="true">卡片</button>
       <button type="button" role="tab" data-day-view="brief" aria-selected="false">简报</button>
+      <button type="button" data-itin-history aria-label="行程历史与恢复">历史<span id="itinHistoryCount"></span></button>
     </div>
     <div id="dayCardView">
       <div id="daySummary"></div>
@@ -3410,11 +3412,10 @@ function renderDay(i) {
         <span class="ds-kicker">D${i + 1} · ${esc(d.city)}</span>
         <h2>${esc(d.title)}</h2>
       </div>
-      <div class="ds-actions">
-        <button class="ds-btn" type="button" data-itin-history aria-label="行程历史与恢复">历史${pendingSync ? ` ${pendingSync}` : ''}</button>
-      </div>
     </div>`;
   }
+  const histCount = $('#itinHistoryCount');
+  if (histCount) histCount.textContent = pendingSync ? ` ${pendingSync}` : '';
 
   $('#dayView').innerHTML = `<article class="day-card p-${pal}" data-day-card="${i}">
     <div class="day-body">
@@ -6533,6 +6534,7 @@ function initEvents() {
 
   const dayViewSeg = $('#dayViewSeg');
   if (dayViewSeg) dayViewSeg.addEventListener('click', e => {
+    if (e.target.closest('[data-itin-history]')) { openItineraryHistory(); return; }
     const b = e.target.closest('[data-day-view]');
     if (b) setDayView(b.dataset.dayView);
   });
