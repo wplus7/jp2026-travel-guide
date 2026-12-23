@@ -118,7 +118,7 @@ npx supabase secrets set AGENT_LOOP_DEADLINE_MS=90000       # 整轮 15–120 �
 ```
 data/itinerary.json     行程主数据（唯一事实来源，含稳定 uid / legacyId）
 data/id_mapping.json    旧 dNN-xx → 稳定 act_ ID 映射
-data/places.json        31 个地点经纬度（OSM Nominatim，6 个人工估算）
+data/places.json        39 个地点经纬度（OSM Nominatim，7 个人工估算）
 data/guide.json         贴士、清单、雨天备选
 data/sync.json          可选：Supabase URL + anon key + revisions/agent 开关
 scripts/geocode.py      地理编码（缓存到 data/）

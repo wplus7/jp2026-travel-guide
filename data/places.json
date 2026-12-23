@@ -105,11 +105,11 @@
   },
   "haostay": {
     "id": "haostay",
-    "name": "HAOSTAY 河口湖",
-    "lat": 35.503587,
-    "lon": 138.760437,
-    "source": "OpenStreetMap/Nominatim",
-    "display_name": "Haostay - Fujikawaguchiko, 青木ヶ原船津線, 船津, 勝山, 富士河口湖町, 南都留郡, 山梨县, 401-0392, 日本"
+    "name": "HAOSTAY 河口湖美術館前",
+    "lat": 35.5209,
+    "lon": 138.7706,
+    "source": "manual",
+    "display_name": "山梨県南都留郡富士河口湖町河口2793（河口湖美術館・音楽と森の美術館旁，人工估算）"
   },
   "oishi_park": {
     "id": "oishi_park",
@@ -121,11 +121,11 @@
   },
   "music_forest": {
     "id": "music_forest",
-    "name": "河口湖音乐之森美术馆",
-    "lat": 35.5177,
-    "lon": 138.7665,
-    "source": "manual",
-    "display_name": "河口湖畔河口3077-20，人工估算"
+    "name": "河口湖音楽と森の美術館",
+    "lat": 35.52206,
+    "lon": 138.76991,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "Kawaguchiko Music Forest, 河口, 富士河口湖町, 南都留郡, 山梨県"
   },
   "ropeway": {
     "id": "ropeway",
@@ -246,5 +246,69 @@
     "lon": 139.7723,
     "source": "manual",
     "display_name": "東京都中央区築地2-15-4（人工估算）"
+  },
+  "nagasaki_park": {
+    "id": "nagasaki_park",
+    "name": "長崎公園",
+    "lat": 35.521804,
+    "lon": 138.757477,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "長崎公園, 富士河口湖町, 南都留郡, 山梨県"
+  },
+  "ubuyagasaki": {
+    "id": "ubuyagasaki",
+    "name": "産屋ヶ崎",
+    "lat": 35.512846,
+    "lon": 138.766129,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "産屋ヶ崎神社, 国道137号, 浅川, 富士河口湖町, 南都留郡, 山梨県"
+  },
+  "yamanakako_asahigaoka": {
+    "id": "yamanakako_asahigaoka",
+    "name": "山中湖 旭日丘",
+    "lat": 35.406897,
+    "lon": 138.876302,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "山中湖旭日丘, 国道138号, 山中湖村, 南都留郡, 山梨県"
+  },
+  "shiratori_hama": {
+    "id": "shiratori_hama",
+    "name": "白鳥浜",
+    "lat": 35.42992,
+    "lon": 138.84319,
+    "source": "manual",
+    "display_name": "白鳥浜（山中1507-1，按地址近似估算）"
+  },
+  "arakura_sengen_park": {
+    "id": "arakura_sengen_park",
+    "name": "新倉山浅間公園",
+    "lat": 35.500508,
+    "lon": 138.801574,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "新倉山浅間公園, 新倉, 富士吉田市, 山梨県"
+  },
+  "shimoyoshida_station": {
+    "id": "shimoyoshida_station",
+    "name": "下吉田駅",
+    "lat": 35.4977295,
+    "lon": 138.8035253,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "下吉田駅, 国道139号, 富士見一丁目, 富士吉田市, 山梨県"
+  },
+  "honmachi_hikawa": {
+    "id": "honmachi_hikawa",
+    "name": "本町通り・日川時計店",
+    "lat": 35.4930014,
+    "lon": 138.8040588,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "本町二丁目, 富士吉田市（日川時計店周辺）"
+  },
+  "kawaguchiko_station": {
+    "id": "kawaguchiko_station",
+    "name": "河口湖駅",
+    "lat": 35.4985,
+    "lon": 138.7686,
+    "source": "OpenStreetMap/Nominatim",
+    "display_name": "河口湖駅, 富士河口湖町, 南都留郡, 山梨県"
   }
 }

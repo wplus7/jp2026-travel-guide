@@ -1,28 +1,24 @@
 {
-  "total_planned_km": 643.6,
-  "total_optimal_km": 640.2,
-  "total_saving_km": 3.4,
+  "total_planned_km": 691.5,
+  "total_optimal_km": 675.4,
+  "total_saving_km": 16.1,
   "days": [
     {
       "date": "2026-12-24",
       "title": "香港 → 新千岁 → 小樽",
-      "planned_km": 101.7,
-      "optimal_km": 101.7,
-      "saving_km": 0.0,
-      "saving_pct": 0.0,
+      "planned_km": 86.1,
+      "optimal_km": 86.1,
+      "saving_km": -0.0,
+      "saving_pct": -0.0,
       "backtrack": false,
       "is_loop": false,
       "has_air": false,
       "planned_order": [
         "新千岁机场",
-        "おたる宏楽園",
-        "小樽运河",
         "おたる宏楽園"
       ],
       "optimal_order": [
         "新千岁机场",
-        "小樽运河",
-        "おたる宏楽園",
         "おたる宏楽園"
       ],
       "legs": [
@@ -31,78 +27,74 @@
           "to": "おたる宏楽園",
           "km": 86.1,
           "min": 235
-        },
-        {
-          "from": "おたる宏楽園",
-          "to": "小樽运河",
-          "km": 7.8,
-          "min": 21
-        },
-        {
-          "from": "小樽运河",
-          "to": "おたる宏楽園",
-          "km": 7.8,
-          "min": 21
         }
       ],
       "note": ""
     },
     {
       "date": "2026-12-25",
-      "title": "小樽一日：运河 · 堺町 · 玻璃 · 音乐盒",
-      "planned_km": 16.4,
-      "optimal_km": 15.8,
-      "saving_km": 0.6,
-      "saving_pct": 3.8,
-      "backtrack": false,
+      "title": "小樽一日：祝津 · 水族馆 · 天狗山 · 运河堺町",
+      "planned_km": 30.2,
+      "optimal_km": 26.9,
+      "saving_km": 3.3,
+      "saving_pct": 11.0,
+      "backtrack": true,
       "is_loop": true,
       "has_air": false,
       "planned_order": [
         "おたる宏楽園",
+        "祝津展望台",
+        "小樽水族馆",
+        "青塚食堂",
+        "天狗山缆车",
         "小樽运河",
-        "堺町通り",
-        "北一硝子",
-        "小樽音乐盒堂",
         "おたる宏楽園"
       ],
       "optimal_order": [
         "おたる宏楽園",
-        "北一硝子",
+        "青塚食堂",
+        "小樽水族馆",
+        "祝津展望台",
         "小樽运河",
-        "堺町通り",
-        "小樽音乐盒堂",
+        "天狗山缆车",
         "おたる宏楽園"
       ],
       "legs": [
         {
           "from": "おたる宏楽園",
-          "to": "小樽运河",
-          "km": 7.8,
+          "to": "祝津展望台",
+          "km": 11.8,
+          "min": 32
+        },
+        {
+          "from": "祝津展望台",
+          "to": "小樽水族馆",
+          "km": 0.5,
+          "min": 7
+        },
+        {
+          "from": "小樽水族馆",
+          "to": "青塚食堂",
+          "km": 0.3,
+          "min": 4
+        },
+        {
+          "from": "青塚食堂",
+          "to": "天狗山缆车",
+          "km": 7.6,
           "min": 21
         },
         {
+          "from": "天狗山缆车",
+          "to": "小樽运河",
+          "km": 2.2,
+          "min": 29
+        },
+        {
           "from": "小樽运河",
-          "to": "堺町通り",
-          "km": 1.7,
-          "min": 23
-        },
-        {
-          "from": "堺町通り",
-          "to": "北一硝子",
-          "km": 0.4,
-          "min": 5
-        },
-        {
-          "from": "北一硝子",
-          "to": "小樽音乐盒堂",
-          "km": 0.4,
-          "min": 5
-        },
-        {
-          "from": "小樽音乐盒堂",
           "to": "おたる宏楽園",
-          "km": 6.1,
-          "min": 17
+          "km": 7.8,
+          "min": 21
         }
       ],
       "note": ""
@@ -110,8 +102,8 @@
     {
       "date": "2026-12-26",
       "title": "小樽 → 新千岁 ✈ 羽田 → 新宿 → 河口湖",
-      "planned_km": 226.0,
-      "optimal_km": 226.0,
+      "planned_km": 229.9,
+      "optimal_km": 229.9,
       "saving_km": 0.0,
       "saving_pct": 0.0,
       "backtrack": false,
@@ -123,7 +115,9 @@
         "羽田机场",
         "新宿站",
         "河口湖",
-        "HAOSTAY 河口湖"
+        "HAOSTAY 河口湖美術館前",
+        "長崎公園",
+        "HAOSTAY 河口湖美術館前"
       ],
       "optimal_order": [
         "おたる宏楽園",
@@ -131,7 +125,9 @@
         "羽田机场",
         "新宿站",
         "河口湖",
-        "HAOSTAY 河口湖"
+        "HAOSTAY 河口湖美術館前",
+        "長崎公園",
+        "HAOSTAY 河口湖美術館前"
       ],
       "legs": [
         {
@@ -154,61 +150,73 @@
         },
         {
           "from": "河口湖",
-          "to": "HAOSTAY 河口湖",
-          "km": 2.3,
-          "min": 31
+          "to": "HAOSTAY 河口湖美術館前",
+          "km": 3.2,
+          "min": 9
+        },
+        {
+          "from": "HAOSTAY 河口湖美術館前",
+          "to": "長崎公園",
+          "km": 1.5,
+          "min": 20
+        },
+        {
+          "from": "長崎公園",
+          "to": "HAOSTAY 河口湖美術館前",
+          "km": 1.5,
+          "min": 20
         }
       ],
       "note": "含航段，顺序由航班决定，不做重排"
     },
     {
       "date": "2026-12-27",
-      "title": "富士山一日：大石公园 · 缆车 · 音乐之森",
-      "planned_km": 10.2,
-      "optimal_km": 10.1,
+      "title": "富士山日出 · 山中湖骑行 · 湖畔日落",
+      "planned_km": 42.2,
+      "optimal_km": 42.1,
       "saving_km": 0.1,
-      "saving_pct": 0.9,
+      "saving_pct": 0.3,
       "backtrack": false,
       "is_loop": true,
       "has_air": false,
       "planned_order": [
-        "HAOSTAY 河口湖",
-        "大石公园",
-        "河口湖音乐之森美术馆",
-        "天上山公园缆车",
-        "HAOSTAY 河口湖"
+        "HAOSTAY 河口湖美術館前",
+        "産屋ヶ崎",
+        "山中湖 旭日丘",
+        "白鳥浜",
+        "HAOSTAY 河口湖美術館前"
       ],
       "optimal_order": [
-        "HAOSTAY 河口湖",
-        "大石公园",
-        "河口湖音乐之森美术馆",
-        "天上山公园缆车",
-        "HAOSTAY 河口湖"
+        "HAOSTAY 河口湖美術館前",
+        "産屋ヶ崎",
+        "白鳥浜",
+        "山中湖 旭日丘",
+        "HAOSTAY 河口湖美術館前"
       ],
       "legs": [
         {
-          "from": "HAOSTAY 河口湖",
-          "to": "大石公园",
-          "km": 3.3,
-          "min": 9
+          "from": "HAOSTAY 河口湖美術館前",
+          "to": "産屋ヶ崎",
+          "km": 1.3,
+          "min": 17
         },
         {
-          "from": "大石公园",
-          "to": "河口湖音乐之森美术馆",
-          "km": 2.5,
-          "min": 7
+          "from": "産屋ヶ崎",
+          "to": "山中湖 旭日丘",
+          "km": 20.1,
+          "min": 55
         },
         {
-          "from": "河口湖音乐之森美术馆",
-          "to": "天上山公园缆车",
-          "km": 2.4,
-          "min": 32
+          "from": "山中湖 旭日丘",
+          "to": "白鳥浜",
+          "km": 5.1,
+          "min": 14
         },
         {
-          "from": "天上山公园缆车",
-          "to": "HAOSTAY 河口湖",
-          "km": 2.0,
-          "min": 27
+          "from": "白鳥浜",
+          "to": "HAOSTAY 河口湖美術館前",
+          "km": 15.7,
+          "min": 43
         }
       ],
       "note": ""
@@ -216,29 +224,61 @@
     {
       "date": "2026-12-28",
       "title": "河口湖 → 新宿",
-      "planned_km": 114.7,
-      "optimal_km": 114.7,
-      "saving_km": -0.0,
-      "saving_pct": -0.0,
+      "planned_km": 128.5,
+      "optimal_km": 118.4,
+      "saving_km": 10.1,
+      "saving_pct": 7.9,
       "backtrack": false,
       "is_loop": false,
       "has_air": false,
       "planned_order": [
-        "HAOSTAY 河口湖",
+        "HAOSTAY 河口湖美術館前",
+        "新倉山浅間公園",
+        "本町通り・日川時計店",
+        "HAOSTAY 河口湖美術館前",
+        "河口湖駅",
         "新宿站",
         "VIA INN 新宿"
       ],
       "optimal_order": [
-        "HAOSTAY 河口湖",
+        "HAOSTAY 河口湖美術館前",
+        "HAOSTAY 河口湖美術館前",
+        "河口湖駅",
+        "新倉山浅間公園",
+        "本町通り・日川時計店",
         "新宿站",
         "VIA INN 新宿"
       ],
       "legs": [
         {
-          "from": "HAOSTAY 河口湖",
+          "from": "HAOSTAY 河口湖美術館前",
+          "to": "新倉山浅間公園",
+          "km": 4.7,
+          "min": 13
+        },
+        {
+          "from": "新倉山浅間公園",
+          "to": "本町通り・日川時計店",
+          "km": 1.1,
+          "min": 15
+        },
+        {
+          "from": "本町通り・日川時計店",
+          "to": "HAOSTAY 河口湖美術館前",
+          "km": 5.6,
+          "min": 15
+        },
+        {
+          "from": "HAOSTAY 河口湖美術館前",
+          "to": "河口湖駅",
+          "km": 3.2,
+          "min": 9
+        },
+        {
+          "from": "河口湖駅",
           "to": "新宿站",
-          "km": 113.5,
-          "min": 310
+          "km": 112.7,
+          "min": 307
         },
         {
           "from": "新宿站",
@@ -499,14 +539,6 @@
     }
   ],
   "cross_day_repeats": [
-    {
-      "place": "小樽运河",
-      "dates": [
-        "2026-12-24",
-        "2026-12-25"
-      ],
-      "count": 2
-    },
     {
       "place": "新宿站",
       "dates": [
