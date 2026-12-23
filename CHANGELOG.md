@@ -11,6 +11,7 @@
 - 日期定位改为 **Asia/Tokyo**：行前默认 D1；旅行期间默认当天；结束后默认最后一天；手动切换日期后，普通重渲染 / 同步重算不覆盖用户选择。页头进度条随实际行程推进。
 - 版本升至 `0.22.0`；新增 `Compact-Itinerary-UI.md` 与 `docs/assets/compact-itinerary-ui/` 改版前后截图（390×844 / 375×812 / 430×932 / 总览）。
 - 验证：`analyze_route.py` + `build_site.py` 通过；`test_money.js` 36/36、`test_agent_server.js` 26/26、`test_agent_harness.mjs` 26/26、`test_ui.js`（headless Chromium 390×844）21/21、`test_sync.js` 14/14；Compact UI 专项 39/39（375/390/430 无溢出、首屏可见 ≥2 项行程、日期定位、提醒隐藏、总览、AI 日期上下文）。
+- 2026-12-23 已按用户要求发布生产：部署 ID `dpl_HYm5eks6J55fn7cjpqm3zmYtsoFy`，线上 `version.json` = `0.22.0`，`index.html` SHA-256 `393e97da6dfed8396767fe128c2b77b4a5fa4ca54aa76249e50d93ca3928d333` 与本地一致；`X-Robots-Tag: noindex, nofollow`。
 
 ## v0.21.0 — 2026-12-23（河口湖 12/26–12/28 行程重排 + 公共交通 / 打车方案）
 
