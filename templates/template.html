@@ -5569,7 +5569,7 @@ function renderSyncPill() {
 }
 async function doCreateRoom(identity) {
   saveMember(identity);
-  // 建房的人就是房主：只有房主能改「哪些安排锁定」。
+  // 记录建房者作为房主标签；两人都可修改锁定安排。
   LOCKS.owner = identity;
   LOCKS.by = identity;
   LOCKS.updatedAt = Date.now() + CLOCK_OFFSET;
@@ -6065,6 +6065,9 @@ function loadLocks() {
 }
 function saveLocks() { safeSet(LOCKS_KEY, LOCKS); }
 function roomOwner() { return LOCKS.owner || 'm1'; }
+// 共享房间两人共同编辑：不再限制只有房主才能修改锁定安排 / 锁定状态。
+// 房主仍记录在 LOCKS.owner 里用于展示和历史，但两人权限相同。
+function canEditAll() { return true; }
 function isRoomOwner() { return !MONEY.roomCode || roomOwner() === memberId(); }
 function locksRecord() {
   const at = LOCKS.updatedAt || Date.now();
@@ -6086,7 +6089,7 @@ function applyLockOverrides(days) {
 function setLockMany(ids, locked) {
   const list = [...new Set((ids || []).map(stableId).filter(Boolean))];
   if (!list.length) return false;
-  if (!isRoomOwner()) { toast('只有房主可以调整锁定状态'); return false; }
+  if (!canEditAll()) { toast('当前不能调整锁定状态'); return false; }
   if (!LOCKS.map) LOCKS.map = {};
   for (const id of list) LOCKS.map[id] = locked ? 'locked' : 'open';
   LOCKS.owner = LOCKS.owner || memberId();
@@ -6939,7 +6942,7 @@ async function commitCopilotPatch(patch, source) {
     }
   }
   const unlockIds = patchUnlockIds(prepared);
-  if (unlockIds.length && !isRoomOwner()) { toast('只有房主可以解锁并修改锁定安排'); return false; }
+  if (unlockIds.length && !canEditAll()) { toast('当前不能解锁并修改锁定安排'); return false; }
   const v = validatePatch(prepared);
   if (!v.ok) { toast(v.errors[0] || '方案无效'); return false; }
   if (!v.patch.ops.length) { toast('方案没有可执行的操作'); return false; }
@@ -7188,7 +7191,7 @@ async function submitManualPatch(rawPatch, opts = {}) {
     }
   }
   const unlockIds = patchUnlockIds(prepared);
-  if (unlockIds.length && !isRoomOwner()) { toast('只有房主可以解锁并修改锁定安排'); return null; }
+  if (unlockIds.length && !canEditAll()) { toast('当前不能解锁并修改锁定安排'); return null; }
   const v = validatePatch(prepared);
   if (!v.ok) { toast(v.errors[0] || '方案无效'); return null; }
   if (!v.patch.ops.length) { toast('没有可执行的修改'); return null; }
@@ -7489,7 +7492,7 @@ function openItineraryItemSheet(dayIdx, itemId) {
           <button type="button" class="btn" id="itinMoveDown" ${idx < 0 || idx >= day.items.length - 1 ? 'disabled' : ''}>↓ 下移</button>
         </div>
       </div>` : ''}
-      <p class="form-note">${existing && it.locked ? '🔒 这是锁定安排：只有房主可以修改，保存时会要求确认并解除锁定。' : (MONEY.roomCode && SYNC_ON ? '保存后会写入共享行程并同步给对方；冲突时不会静默覆盖。' : '当前未加入共享房间：修改先保存在本机。')}</p>
+      <p class="form-note">${existing && it.locked ? '🔒 这是锁定安排（重要预订）：保存时会确认并解除锁定。' : (MONEY.roomCode && SYNC_ON ? '保存后会写入共享行程并同步给对方；冲突时不会静默覆盖。' : '当前未加入共享房间：修改先保存在本机。')}</p>
       <div class="form-error" id="itinError"></div>
       <button type="submit" class="btn primary wide">${existing ? '保存修改' : '添加行程'}</button>
       ${existing ? '<button type="button" class="btn wide" id="itinAddAnother" style="margin-top:8px">＋ 添加行程</button>' : ''}
@@ -7518,8 +7521,8 @@ function openItineraryItemSheet(dayIdx, itemId) {
               desc === (existing.desc || '') && transit === (existing.transit || '') && icon === existing.icon;
             if (unchanged) { closeSheet(); toast('没有修改'); return; }
             const locked = !!existing.locked;
-            if (locked && !isRoomOwner()) { err.textContent = '这是锁定安排，只有房主可以修改'; return; }
-            if (locked && !confirm('这是已锁定安排。确认以房主身份修改并解除锁定吗？')) return;
+            if (locked && !canEditAll()) { err.textContent = '当前不能修改锁定安排'; return; }
+            if (locked && !confirm('这是已锁定安排（重要预订）。确认修改并解除锁定吗？')) return;
             const item = {time, title, desc, transit, icon, flex: existing.flex || 'flexible'};
             const ops = [];
             if (date !== day.date) {
@@ -7606,7 +7609,7 @@ function openDayEditSheet(dayIdx) {
       <p class="form-note" style="margin-top:0">点任意一条可修改时间、标题、说明、交通备注和图标；也可在这里新增、删除或调整当天顺序。</p>
       <button type="button" class="btn primary wide" id="dayEditAdd" data-add-item="${esc(day.date)}">＋ 添加行程</button>
       <div class="itin-edit-list">${rows || '<div class="hist-empty">当天还没有行程。</div>'}</div>
-      <div class="form-note" style="margin-top:10px">每天至少保留一条行程；锁定安排只有房主可以调整。</div>
+      <div class="form-note" style="margin-top:10px">每天至少保留一条行程；锁定安排（重要预订）修改时会先确认。</div>
     </div>`,
     noFocus: true
   });
@@ -7618,8 +7621,8 @@ async function deleteItineraryItem(dayIdx, itemId, skipConfirm) {
   if (!it) { toast('找不到这条行程'); return false; }
   if (day.items.length <= 1) { toast('一天至少保留一条行程'); return false; }
   const locked = !!it.locked;
-  if (locked && !isRoomOwner()) { toast('这是锁定安排，只有房主可以删除'); return false; }
-  if (locked && !skipConfirm && !confirm('这是已锁定安排。确认以房主身份删除并解除锁定吗？')) return false;
+  if (locked && !canEditAll()) { toast('当前不能删除锁定安排'); return false; }
+  if (locked && !skipConfirm && !confirm('这是已锁定安排（重要预订）。确认删除并解除锁定吗？')) return false;
   const op = {op: 'remove', date: day.date, id};
   if (locked) op.unlock = true;
   const r = await submitManualPatch({
@@ -7637,7 +7640,7 @@ async function moveItineraryItem(dayIdx, itemId, dir) {
   const j = dir === 'up' ? idx - 1 : idx + 1;
   if (j < 0 || j >= day.items.length) return false;
   const a = day.items[idx], b = day.items[j];
-  if ((a.locked || b.locked) && !isRoomOwner()) { toast('锁定安排不能调整顺序（房主除外）'); return false; }
+  if ((a.locked || b.locked) && !canEditAll()) { toast('当前不能调整锁定安排的顺序'); return false; }
   const ids = day.items.map(x => x.id);
   [ids[idx], ids[j]] = [ids[j], ids[idx]];
   const r = await submitManualPatch({
@@ -8064,12 +8067,12 @@ function agentContext(requestId) {
     checklist: visibleCheckItems().slice(0, 80).map(x => ({
       id:x.id, group:x.group, text:x.text, done:!!x.done, custom:!!x.custom
     })),
-    // 锁定状态：只有房主能在“事实纠错”场景申请解锁并修改；
-    // 服务端据此校验 op.unlock，普通成员不能绕过锁定。
+    // 锁定状态：共享房间两人都可在“事实纠错”场景申请解锁并修改；
+    // 服务端据此校验 op.unlock。
     locks: {
       owner: roomOwner(),
       member_id: memberId(),
-      can_override: isRoomOwner()
+      can_override: canEditAll()
     },
     transport_gaps: transportGaps(),
     // 服务端用它校验 ID、锁定/已完成状态和日期，避免模型编造。
@@ -8423,7 +8426,7 @@ function looksLikeBooking(text) {
 }
 function lockOfferHTML(list, idx, done) {
   if (!Array.isArray(list) || !list.length) return '';
-  const mine = isRoomOwner();
+  const mine = canEditAll();
   return `<div class="ai-block lock-offer">
     <div class="ab-title">${done ? '已锁定' : '可以锁死这些安排'}</div>
     ${list.map(x => `<div class="ai-task"><div><b>${esc(md(x.date))} ${esc(x.time || '')}</b> ${esc(x.title)}<br><span class="lo-reason">${esc(x.reason)}</span></div></div>`).join('')}
@@ -8431,8 +8434,8 @@ function lockOfferHTML(list, idx, done) {
       : `<div class="lo-actions">
         <button class="btn primary" data-lock-accept="${idx}" ${mine ? '' : 'disabled'}>锁定这 ${list.length} 项</button>
         <button class="btn" data-lock-dismiss="${idx}">先不用</button>
-      </div>${mine ? '<div class="ai-note">锁定只在本房间生效，会同步给对方；之后可在这里或「锁定」页解除。</div>'
-        : '<div class="ai-note">只有房主可以锁定，把这段内容发给房主确认。</div>'}`}
+      </div>${mine ? '<div class="ai-note">锁定只在本房间生效，会同步给对方；两人都可修改，之后可在「锁定」页解除。</div>'
+        : '<div class="ai-note">把这段内容发给另一位成员确认。</div>'}`}
   </div>`;
 }
 function ledgerScope() {
@@ -8729,7 +8732,7 @@ function renderStudioView() {
   if (ta) ta.value = STUDIO_TEXT;
 }
 function renderLockView() {
-  const mine = isRoomOwner();
+  const mine = canEditAll();
   const days = DAYS.map((d, di) => {
     const lockedN = d.items.filter(i => i.locked).length;
     return `<details class="lock-day" ${di === state.day ? 'open' : ''}>
@@ -8745,10 +8748,9 @@ function renderLockView() {
   const lockedTotal = DAYS.reduce((n, d) => n + d.items.filter(i => i.locked).length, 0);
   $('#sheetFoot').innerHTML = '';
   $('#agentBody').innerHTML = `
-    <div class="lock-head">锁定 = 两个人、行程管家都不能改（航班、酒店入住退房、门票、已买票的交通）。可共同修改 = 谁都能调整方案，但修改仍会先预览再确认。
-      <br>共 <b>${lockedTotal}</b> 项锁定。房主：<b>${esc(memberName(roomOwner()))}</b>${mine ? '（就是你）' : '。只有房主能改下面的开关。'}
+    <div class="lock-head">锁定 = 重要预订标记（航班、酒店入住退房、门票、已买票的交通），修改时会先确认再解除锁定；两人都可以修改锁定安排，也可以改下面的「已锁定 / 可共同修改」开关。
+      <br>共 <b>${lockedTotal}</b> 项锁定。房主记录：<b>${esc(memberName(roomOwner()))}</b>（仅作标签，两人权限相同）。
       <br>也可以把 Agoda / 航司 / 巴士的确认邮件直接粘到「对话」里，我会认出对应安排并给出锁定提案。</div>
-    ${mine ? '' : '<button class="btn wide lock-owner" data-lock-owner>我是房主，改由我控制</button>'}
     ${days}`;
 }
 function renderMemoryView() {
@@ -8914,7 +8916,7 @@ async function copyAgentContext() {
     rules:[
       '先读 context.trip_brief：它是全量 11 天、住宿、预订、偏好和交通缺口的唯一事实来源；scope 只限制可以修改哪里。',
       '只能使用 context.days[].items[].id 和 context.bookings[].booking_id；不要编造。',
-      'locked=true 的航班/入住/退房/门票/高速巴士默认不能改；只有在房主（context.locks.can_override=true）明确指出原信息有误并给出正确值时，才可在 op 上加 unlock:true 做事实纠错，并在 reason 说明改了什么。',
+      'locked=true 的航班/入住/退房/门票/高速巴士默认不能改；只有在 context.locks.can_override=true 且用户明确指出原信息有误并给出正确值时，才可在 op 上加 unlock:true 做事实纠错，并在 reason 说明改了什么。',
       '单日最多 12 个操作，整案最多 60 个；整案必须一次原子提交。',
       '已完成活动（context.completed）不可移动或删除；过去日期默认不改。',
       '保留吃饭和休息，不要排得过满；交通变更留缓冲。',
