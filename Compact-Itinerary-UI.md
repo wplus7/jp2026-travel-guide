@@ -4,6 +4,7 @@
 > 范围：仅调整日程页（`#days` / 日程面板）的信息架构、组件组织与视觉密度；不重构 BASE + Overlay、同步、记账、地图等底层架构。  
 > 版本：`v0.22.0`（上一版 `v0.21.0`）  
 > 发布状态：2026-12-23 已部署生产（部署 `dpl_HYm5eks6J55fn7cjpqm3zmYtsoFy`，线上 `version.json` = `0.22.0`，`index.html` SHA-256 `393e97da…` 与本地一致）
+> 后续 v0.23.0 新增「卡片 / 简报 / 地图」三视图、行程简报与上次日期记忆，详见 [Trip-Briefing-UI.md](Trip-Briefing-UI.md)。
 
 ## 1. 改版背景
 

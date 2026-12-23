@@ -2249,6 +2249,96 @@ body:not([data-tab="days"]) .trip-top{display:none}
 .overview-head .kicker{display:block;font-size:9px;line-height:1.3;color:var(--color-text-secondary);letter-spacing:.16em}
 .overview-back{min-height:44px;padding:0 12px;font-size:11.5px}
 #tab-overview .hero{padding:0 0 8px}
+
+/* ================= v0.23.0 · 行程简报 / 三视图 / 日期记忆 ================= */
+.day-view-seg{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:8px 0 2px;
+  background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);
+}
+.day-view-seg button{
+  min-height:44px;border:0;border-radius:var(--radius-sm);background:transparent;
+  color:var(--color-text-secondary);font-size:12px;font-weight:750;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+}
+.day-view-seg button.active{background:var(--color-primary-light);color:var(--color-primary)}
+.day-view-seg button:active{transform:scale(.98)}
+
+#briefView{padding-top:2px}
+.brief-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:14px 14px 16px}
+.brief-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.brief-head .kicker{display:block;font-size:9px;letter-spacing:.16em;color:var(--color-text-secondary);line-height:1.3}
+.brief-head h2{margin:1px 0 0;font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.02em;color:var(--color-text)}
+.brief-meta{margin:2px 0 0;font-size:10.5px;line-height:1.45;color:var(--color-text-secondary);font-variant-numeric:tabular-nums}
+.brief-copy-top{min-height:44px;padding:0 12px;font-size:11.5px;flex:0 0 auto}
+.brief-tools{margin-top:10px}
+.brief-scopes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.brief-scopes button{
+  min-height:44px;border:1px solid var(--color-border);border-radius:var(--radius-md);
+  background:var(--color-bg);color:var(--color-text-secondary);font-size:11px;font-weight:750;
+  cursor:pointer;padding:0 4px;white-space:nowrap;
+}
+.brief-scopes button.active{background:var(--color-primary);border-color:var(--color-primary);color:#fff}
+.brief-range{display:flex;align-items:center;gap:6px;margin-top:8px}
+.brief-range label{flex:1;min-width:0;display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--color-text-secondary);font-weight:650}
+.brief-range > .brief-meta{margin:0;flex:0 0 auto;font-size:11px}
+.brief-range select{
+  flex:1;min-width:0;width:100%;min-height:44px;border:1px solid var(--color-border);border-radius:var(--radius-md);
+  background:var(--color-surface);color:var(--color-text);padding:0 8px;font-size:13px;font-family:inherit;
+}
+.brief-opts{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--color-border)}
+.brief-opt{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:11px;font-weight:650;color:var(--color-text);cursor:pointer;padding:0 2px}
+.brief-opt input{width:17px;height:17px;margin:0;accent-color:var(--color-primary)}
+.brief-days{margin-top:6px}
+.brief-day{padding-top:14px;margin-top:14px;border-top:1px solid var(--color-border)}
+.brief-day:first-child{margin-top:4px;border-top:0}
+.brief-day-head h3{margin:0;font-size:14px;line-height:1.35;font-weight:800;color:var(--color-text);letter-spacing:-.01em}
+.brief-date{color:var(--color-primary)}
+.brief-day-theme{margin:2px 0 0;font-size:10.5px;line-height:1.45;color:var(--color-text-secondary)}
+.brief-items{list-style:none;margin:9px 0 0;padding:0}
+.brief-item{display:grid;grid-template-columns:42px 1fr;gap:8px;padding:6px 0;border-bottom:1px dashed var(--color-border)}
+.brief-item:last-child{border-bottom:0;padding-bottom:2px}
+.brief-time{font-size:11px;font-weight:800;line-height:1.55;color:var(--color-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.brief-body{min-width:0}
+.brief-title{font-size:13.5px;line-height:1.45;font-weight:700;color:var(--color-text);overflow-wrap:anywhere}
+.brief-line{font-size:11.5px;line-height:1.5;color:var(--color-text-secondary);margin-top:2px;overflow-wrap:anywhere}
+.brief-line.booking{color:var(--color-primary)}
+.brief-extra-booking{margin-top:8px;padding:8px 10px;border-radius:var(--radius-md);background:var(--color-primary-light);color:var(--color-text);font-size:11px;line-height:1.55}
+.brief-extra-booking b{color:var(--color-primary)}
+.brief-notes{margin-top:9px;padding:9px 11px;border-radius:var(--radius-md);background:var(--color-warning-light);border-left:3px solid var(--color-warning);color:var(--color-text)}
+.brief-notes-h{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--color-warning);margin-bottom:3px}
+.brief-notes ul{margin:0;padding-left:15px}
+.brief-notes li{font-size:11.5px;line-height:1.55;margin:2px 0}
+.brief-foot{margin-top:14px}
+.brief-copy-md{width:100%}
+.brief-source{margin:8px 0 0;font-size:10px;line-height:1.5;color:var(--color-text-secondary);text-align:center}
+
+#dayMapView{padding-top:2px}
+.brief-map-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:14px 14px 15px}
+.dm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.dm-head h2{margin:1px 0 0;font-size:17px;line-height:1.28;font-weight:800;letter-spacing:-.02em;color:var(--color-text);overflow-wrap:anywhere}
+.dm-km{flex:0 0 auto;border-radius:999px;padding:4px 9px;background:var(--color-primary-light);color:var(--color-primary);font-size:10.5px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dm-map-box{position:relative;margin-top:10px;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--color-border);background:var(--color-bg);height:250px}
+.dm-map-canvas{width:100%;height:100%;background:var(--color-bg)}
+.dm-map-svg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:4px}
+.dm-map-svg svg{width:100%;height:100%;display:block}
+.dm-map-status{position:absolute;left:8px;top:8px;z-index:400;background:rgba(255,255,255,.88);color:var(--color-text-secondary);border:1px solid var(--color-border);border-radius:999px;padding:3px 8px;font-size:10px;font-weight:650;pointer-events:none}
+.dm-caption{margin-top:6px;font-size:10px;line-height:1.45;color:var(--color-text-secondary);text-align:center}
+.dm-marker-wrap{position:relative}
+.dm-pin{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px rgba(38,51,61,.28);font-family:var(--font-family)}
+.dm-stops-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 0 4px}
+.dm-stops-head span{font-size:12px;font-weight:800;color:var(--color-text)}
+.dm-stops-head small{font-size:10px;color:var(--color-text-secondary)}
+.dm-stops{list-style:none;margin:0;padding:0}
+.dm-stop{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px dashed var(--color-border)}
+.dm-stop:last-child{border-bottom:0}
+.dm-stop-n{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:800;margin-top:1px}
+.dm-stop-main{flex:1;min-width:0;line-height:1.4}
+.dm-stop-main b{display:block;font-size:12.5px;font-weight:750;color:var(--color-text)}
+.dm-stop-main span{display:block;font-size:10.5px;color:var(--color-text-secondary);margin-top:1px;overflow-wrap:anywhere}
+.dm-go{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;border-radius:var(--radius-md);background:var(--color-bg);border:1px solid var(--color-border);text-decoration:none;font-size:15px}
+.dm-actions{margin-top:12px}
+.dm-actions .btn{width:100%;font-size:11.5px}
+.dm-empty{font-size:11.5px;color:var(--color-text-secondary);padding:8px 0}
 </style>
 </head>
 <body data-tab="days">
@@ -2273,20 +2363,29 @@ body:not([data-tab="days"]) .trip-top{display:none}
   <!-- 行程 -->
   <section class="panel active" id="tab-days">
     <div class="day-strip" id="dayStrip"></div>
-    <div id="daySummary"></div>
-    <div id="contextAlerts" hidden>
-      <details class="priority-card" id="priorityCard">
-        <summary><span class="pi">!</span><span>出发前优先确认</span><span class="pc-count" id="pendingCount">0 项</span></summary>
-        <ul id="pendingList"></ul>
-        <p class="pc-note">这些是行程里仍待核实的硬信息。确认后再改 `data/itinerary.json` 或让 AI 生成调整。</p>
-      </details>
+    <div class="day-view-seg" id="dayViewSeg" role="tablist" aria-label="日程视图">
+      <button type="button" role="tab" data-day-view="card" class="active" aria-selected="true">卡片</button>
+      <button type="button" role="tab" data-day-view="brief" aria-selected="false">简报</button>
+      <button type="button" role="tab" data-day-view="map" aria-selected="false">地图</button>
     </div>
-    <div class="quick-links day-quick-actions" aria-label="快捷操作">
-      <button class="btn ai-entry" id="quickAgent" hidden><span class="qi">✨</span>问 AI</button>
-      <button class="btn" id="quickMoney"><span class="qi">✎</span>快速记账</button>
-      <button class="btn" id="quickCheck"><span class="qi">☑</span>出发待办</button>
+    <div id="dayCardView">
+      <div id="daySummary"></div>
+      <div id="contextAlerts" hidden>
+        <details class="priority-card" id="priorityCard">
+          <summary><span class="pi">!</span><span>出发前优先确认</span><span class="pc-count" id="pendingCount">0 项</span></summary>
+          <ul id="pendingList"></ul>
+          <p class="pc-note">这些是行程里仍待核实的硬信息。确认后再改 `data/itinerary.json` 或让 AI 生成调整。</p>
+        </details>
+      </div>
+      <div class="quick-links day-quick-actions" aria-label="快捷操作">
+        <button class="btn ai-entry" id="quickAgent" hidden><span class="qi">✨</span>问 AI</button>
+        <button class="btn" id="quickMoney"><span class="qi">✎</span>快速记账</button>
+        <button class="btn" id="quickCheck"><span class="qi">☑</span>出发待办</button>
+      </div>
+      <div id="dayView"></div>
     </div>
-    <div id="dayView"></div>
+    <div id="briefView" hidden></div>
+    <div id="dayMapView" hidden></div>
   </section>
 
   <!-- 行程总览（原 Hero 独立展示） -->
@@ -2783,7 +2882,7 @@ const SYNC_ON = !!(SYNC && SYNC.url && SYNC.anonKey);
 const SYNC_POLL_MS = 5000; // 行程/账本轮询间隔；改动后立即同步，断线恢复时立即补传
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-const state = { tab:'days', day:0, mapDay:'all', mapRegion:'all', routeView:'map', moneyView:'overview', moneyFilter:'all', moneyPayer:'' };
+const state = { tab:'days', day:0, dayView:'card', briefScope:'day', briefStart:0, briefEnd:2, briefOpts:{traffic:true, booking:true, notes:true}, mapDay:'all', mapRegion:'all', routeView:'map', moneyView:'overview', moneyFilter:'all', moneyPayer:'' };
 let MONEY = null;
 let CLOCK_OFFSET = 0;
 let syncing = false;
@@ -2936,6 +3035,21 @@ function dayIndexForTokyoDate(today) {
   const span = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(first + 'T00:00:00Z')) / 864e5);
   return Math.max(0, Math.min(DAYS.length - 1, span));
 }
+const LAST_DAY_KEY = 'jp2026.lastDay.v1';
+function loadLastDayIndex() {
+  try {
+    const v = localStorage.getItem(LAST_DAY_KEY);
+    if (!v) return null;
+    const byDate = DAYS.findIndex(d => d.date === v);
+    if (byDate >= 0) return byDate;
+    const n = Number(v);
+    if (Number.isInteger(n) && n >= 0 && n < DAYS.length) return n;
+  } catch (e) {}
+  return null;
+}
+function saveLastDay(date) {
+  try { if (date) localStorage.setItem(LAST_DAY_KEY, String(date)); } catch (e) {}
+}
 function initHero() {
   const first = DAYS[0] || { date: '2026-12-24' };
   const last = DAYS[DAYS.length - 1] || { date: '2027-01-03' };
@@ -2962,9 +3076,10 @@ function initHero() {
   if (tripDates) tripDates.textContent = `${first.date.slice(5).replace('-', '.')} — ${last.date.slice(5).replace('-', '.')} · ${DAYS.length} 天`;
   const progressBar = $('#tripProgressBar');
   if (progressBar) progressBar.style.width = pct + '%';
-  // 默认定位：行前 D1；旅行中按 Asia/Tokyo 当天；结束后最后一天。
-  // 之后用户手动切换只改 state.day，普通重渲染不会覆盖。
-  state.day = idx;
+  // 默认定位优先级：上次退出的日期（本机记忆）→ 行前 D1 / 旅行中东京当天 / 结束后最后一天。
+  // 页头进度仍按实际旅行进度显示，不随手动选择日期改变。
+  const savedDay = loadLastDayIndex();
+  state.day = savedDay != null ? savedDay : idx;
   const genAt = $('#genAt');
   if (genAt) genAt.textContent = DATA.generated;
   const versionText = 'v' + (APP_VERSION || '—');
@@ -3262,6 +3377,7 @@ function fujiVisHTML(d) {
 function renderDay(i) {
   state.day = i;
   const d = DAYS[i];
+  if (d) saveLastDay(d.date);
   const pal = paletteFor(i);
   const hotel = d.hotel ? HOTELS[d.hotel] : null;
   const stayBooking = d.hotel ? effectiveBookings().find(b => b.type === 'hotel'
@@ -3335,6 +3451,460 @@ function renderDay(i) {
 
   renderStrip();
   scrollActiveDayIntoView(true);
+  if (state.dayView === 'brief') renderBriefView();
+  else if (state.dayView === 'map') renderDayMap(i);
+}
+
+/* ---------------- 行程简报（同一套行程数据，连续阅读 / 复制分享） ---------------- */
+function briefClampDay(n) {
+  const v = Number.isFinite(+n) ? Math.round(+n) : state.day;
+  return Math.max(0, Math.min(DAYS.length - 1, v));
+}
+function briefSelectedDays() {
+  if (state.briefScope === 'all') return DAYS.map((_, i) => i);
+  if (state.briefScope === 'range') {
+    let a = briefClampDay(state.briefStart), b = briefClampDay(state.briefEnd);
+    if (b < a) [a, b] = [b, a];
+    const out = [];
+    for (let i = a; i <= b; i++) out.push(i);
+    return out;
+  }
+  return [briefClampDay(state.day)];
+}
+function briefTitleFor(indices) {
+  const days = indices.map(i => DAYS[i]).filter(Boolean);
+  if (!days.length) return '旅行简报';
+  if (days.length === DAYS.length) return '日本冬日旅行简报';
+  const counts = {};
+  days.forEach(d => { counts[d.city] = (counts[d.city] || 0) + 1; });
+  const cities = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  if (cities.length === 1) return `${cities[0]}旅行简报`;
+  if (counts[cities[0]] > days.length / 2) return `${cities[0]}旅行简报`;
+  if (days.length <= 2) return `${days[0].city}旅行简报`;
+  return '日本冬日旅行简报';
+}
+function briefCostSnippets(text, max) {
+  const out = [];
+  const re = /(?:约\s*)?¥\s*\d[\d,]*(?:\s*[–—\-~～]\s*¥?\s*\d[\d,]*)?(?:\s*\/\s*(?:人|车|小时|杯))?/g;
+  let m;
+  while ((m = re.exec(String(text || '')))) {
+    const v = m[0].replace(/\s+/g, ' ').trim();
+    if (v && !out.includes(v)) out.push(v);
+    if (out.length >= (max || 1)) break;
+  }
+  return out;
+}
+function briefDurationSnippet(text) {
+  const m = String(text || '').match(/(?:约\s*)?\d+(?:\s*[–—\-~～至到]\s*\d+)?\s*(?:分钟|小时)/);
+  return m ? m[0].replace(/\s+/g, ' ').trim() : '';
+}
+function briefTrafficLine(it) {
+  const transit = String(it.transit || '').trim();
+  const title = String(it.title || '');
+  const allowCost = !!transit || /餐|租|骑行|喂天鹅|饲料|门票|咖啡|便利店|出租车|巴士|JR|电车|地铁|步行/.test(title);
+  let cost = '';
+  if (allowCost && !/¥/.test(transit)) {
+    cost = briefCostSnippets(it.desc, /租|骑行/.test(title) ? 2 : 1).join(' · ');
+  }
+  let transitLine = transit;
+  const generic = /^(?:出租车|步行|巴士|JR|电车|地铁)$/.test(transit);
+  if (transit && !cost && !/[0-9]|分钟|小时|¥/.test(transit) && (generic || title.includes(transit))) {
+    const dur = briefDurationSnippet(it.desc);
+    if (dur) transitLine = `${transit} · ${dur}`;
+  }
+  return [transitLine, cost].filter(Boolean).join(' · ');
+}
+function briefBookingLine(b) {
+  if (!b) return '';
+  const label = b.status === 'confirmed' ? '已订' : b.status === 'pending' ? '待确认' : b.status === 'planned' ? '计划' : '预约';
+  let detail = String(b.statusNote || '').trim();
+  if (!detail) {
+    if (b.type === 'hotel' && b.date && b.endDate) detail = `${sl(b.date)}–${sl(b.endDate)} · ${b.title || ''}`;
+    else detail = String(b.booking || b.title || '').trim();
+  }
+  const s = [label, detail].filter(Boolean).join(' · ');
+  return s.length > 120 ? s.slice(0, 118) + '…' : s;
+}
+function briefPendingForDay(d) {
+  const parts = String(d.date || '').split('-').map(Number);
+  if (parts.length !== 3) return [];
+  const m = parts[1], dd = parts[2];
+  const tags = [`${m}/${dd}`, `${String(m).padStart(2, '0')}/${String(dd).padStart(2, '0')}`];
+  return pendingTexts().filter(t => tags.some(tag => new RegExp(`(^|[^0-9])${tag.replace('/', '\\/')}(?!\\d)`).test(t)));
+}
+function briefStayInfo(d) {
+  const hotel = d.hotel ? HOTELS[d.hotel] : null;
+  const stayBooking = d.hotel ? effectiveBookings().find(b => b.type === 'hotel'
+    && (b.place_id === d.hotel || !!(hotel && String(b.title || '').includes(hotel.name)))) : null;
+  const hotelItem = stayBooking ? d.items.find(it =>
+    it.booking_id === stayBooking.id || (!it.booking_id && /入住/.test(String(it.title || '')))) : null;
+  return { hotel, stayBooking, hotelItem };
+}
+function briefDayModel(i, opts) {
+  opts = opts || state.briefOpts;
+  const d = DAYS[i];
+  const stay = briefStayInfo(d);
+  const used = new Set();
+  const items = d.items.map(it => {
+    const lines = [];
+    if (opts.traffic) {
+      const t = briefTrafficLine(it);
+      if (t) lines.push({ kind: 'traffic', text: t });
+    }
+    if (opts.booking) {
+      const bk = bookingForItem(it, d);
+      let line = '';
+      if (bk) { used.add(bk.id); line = briefBookingLine(bk); }
+      else if (stay.stayBooking && stay.hotelItem === it) { used.add(stay.stayBooking.id); line = briefBookingLine(stay.stayBooking); }
+      if (line) lines.push({ kind: 'booking', text: line });
+    }
+    return { time: String(it.time || ''), title: String(it.title || ''), lines };
+  });
+  let extraBookings = [];
+  if (opts.booking) {
+    const seen = new Set();
+    extraBookings = effectiveBookings()
+      .filter(b => b.date === d.date && b.status !== 'cancelled' && !used.has(b.id))
+      .map(briefBookingLine)
+      .filter(line => {
+        if (!line || seen.has(line)) return false;
+        seen.add(line);
+        return true;
+      });
+  }
+  let notes = [];
+  if (opts.notes) {
+    notes = (d.tips || []).map(t => String(t || '').trim()).filter(Boolean);
+    briefPendingForDay(d).forEach(t => {
+      const n = '待确认：' + t;
+      if (!notes.includes(n)) notes.push(n);
+    });
+    if (isFujiDay(d) && !notes.some(n => /fuji-san\.info/i.test(n))) {
+      notes.push('富士山能见度预报可在 fuji-san.info 查看（出发当天再确认）');
+    }
+    notes = [...new Set(notes)];
+  }
+  return { items, extraBookings, notes };
+}
+function buildBriefModel() {
+  const indices = briefSelectedDays();
+  const opts = state.briefOpts || { traffic: true, booking: true, notes: true };
+  const title = briefTitleFor(indices);
+  const first = DAYS[indices[0]], last = DAYS[indices[indices.length - 1]];
+  const totalItems = indices.reduce((n, i) => n + DAYS[i].items.length, 0);
+  let meta = '';
+  if (indices.length === DAYS.length) meta = `全部行程 · ${indices.length} 天 · ${totalItems} 个安排`;
+  else if (indices.length === 1) meta = `${sl(first.date)} ${first.weekday} · ${totalItems} 个安排`;
+  else meta = `${sl(first.date)}–${sl(last.date)} · ${indices.length} 天 · ${totalItems} 个安排`;
+  const days = indices.map(i => {
+    const d = DAYS[i];
+    const dm = briefDayModel(i, opts);
+    return {
+      index: i, date: d.date, weekday: d.weekday, city: d.city, title: d.title,
+      items: dm.items, extraBookings: dm.extraBookings, notes: dm.notes
+    };
+  });
+  return { title, meta, indices, opts, days };
+}
+function briefDayOptions(selected) {
+  return DAYS.map((d, i) =>
+    `<option value="${i}" ${i === selected ? 'selected' : ''}>${sl(d.date)} ${esc(d.weekday)}</option>`
+  ).join('');
+}
+function tripBriefPlainText(model) {
+  const lines = [model.title, model.meta, ''];
+  model.days.forEach(day => {
+    lines.push(`${sl(day.date)} ${day.weekday} · ${day.city}`);
+    if (day.title) lines.push(day.title);
+    day.items.forEach(it => {
+      lines.push(`${it.time} ${it.title}`.trim());
+      it.lines.forEach(l => lines.push(`  ${l.kind === 'booking' ? '预约：' : ''}${l.text}`));
+    });
+    if (day.extraBookings.length) lines.push('预约信息：' + day.extraBookings.join('；'));
+    if (day.notes.length) {
+      lines.push('注意事项：');
+      day.notes.forEach(n => lines.push(`- ${n}`));
+    }
+    lines.push('');
+  });
+  return lines.join('\n').trim() + '\n';
+}
+function tripBriefMarkdown(model) {
+  const out = [`# ${model.title}`, '', `> ${model.meta}`, ''];
+  model.days.forEach(day => {
+    out.push(`## ${sl(day.date)} ${day.weekday} · ${day.city}`);
+    if (day.title) out.push(`_${day.title}_`);
+    out.push('');
+    day.items.forEach(it => {
+      out.push(`- **${it.time}** ${it.title}`);
+      it.lines.forEach(l => out.push(`  - ${l.kind === 'booking' ? '预约：' : ''}${l.text}`));
+    });
+    if (day.extraBookings.length) {
+      out.push('', '**预约信息**');
+      day.extraBookings.forEach(b => out.push(`- ${b}`));
+    }
+    if (day.notes.length) {
+      out.push('', '**注意事项**');
+      day.notes.forEach(n => out.push(`- ${n}`));
+    }
+    out.push('');
+  });
+  return out.join('\n').trim() + '\n';
+}
+function renderBriefView() {
+  const box = $('#briefView');
+  if (!box) return;
+  const model = buildBriefModel();
+  const opts = state.briefOpts;
+  const scope = state.briefScope;
+  const isRange = scope === 'range';
+  let start = briefClampDay(state.briefStart), end = briefClampDay(state.briefEnd);
+  if (end < start) end = start;
+  const optsHtml = [
+    ['traffic', '交通与费用'],
+    ['booking', '预约信息'],
+    ['notes', '注意事项']
+  ].map(([key, label]) =>
+    `<label class="brief-opt"><input type="checkbox" data-brief-opt="${key}" ${opts[key] ? 'checked' : ''}><span>${label}</span></label>`
+  ).join('');
+  const rangeHtml = isRange ? `<div class="brief-range" id="briefRangeRow">
+    <label>从<select data-brief-start aria-label="简报起始日期">${briefDayOptions(start)}</select></label>
+    <span class="brief-meta">至</span>
+    <label><select data-brief-end aria-label="简报结束日期">${briefDayOptions(end)}</select></label>
+  </div>` : '';
+  const daysHtml = model.days.map(day => {
+    const itemsHtml = day.items.map(it => `<li class="brief-item">
+      <span class="brief-time">${esc(it.time)}</span>
+      <div class="brief-body">
+        <div class="brief-title">${esc(it.title)}</div>
+        ${it.lines.map(l => `<div class="brief-line ${l.kind === 'booking' ? 'booking' : ''}">${esc(l.text)}</div>`).join('')}
+      </div>
+    </li>`).join('');
+    const extra = day.extraBookings.length
+      ? `<div class="brief-extra-booking"><b>预约信息</b> · ${day.extraBookings.map(esc).join('；')}</div>` : '';
+    const notes = day.notes.length
+      ? `<div class="brief-notes"><div class="brief-notes-h">注意事项</div><ul>${day.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : '';
+    return `<section class="brief-day" data-brief-day="${day.date}">
+      <header class="brief-day-head">
+        <h3><span class="brief-date">${sl(day.date)} ${esc(day.weekday)}</span> · ${esc(day.city)}</h3>
+        <p class="brief-day-theme">${esc(day.title)}</p>
+      </header>
+      <ol class="brief-items">${itemsHtml}</ol>
+      ${extra}${notes}
+    </section>`;
+  }).join('');
+  box.innerHTML = `<div class="brief-card">
+    <div class="brief-head">
+      <div><span class="kicker">TRIP BRIEF</span><h2>${esc(model.title)}</h2><p class="brief-meta">${esc(model.meta)}</p></div>
+      <button class="ds-btn brief-copy-top" type="button" data-brief-copy="text" aria-label="复制简报纯文本">复制</button>
+    </div>
+    <div class="brief-tools">
+      <div class="brief-scopes" role="group" aria-label="简报范围">
+        <button type="button" data-brief-scope="day" class="${scope === 'day' ? 'active' : ''}" aria-pressed="${scope === 'day' ? 'true' : 'false'}">当天</button>
+        <button type="button" data-brief-scope="range" class="${scope === 'range' ? 'active' : ''}" aria-pressed="${scope === 'range' ? 'true' : 'false'}">连续多天</button>
+        <button type="button" data-brief-scope="all" class="${scope === 'all' ? 'active' : ''}" aria-pressed="${scope === 'all' ? 'true' : 'false'}">全部行程</button>
+      </div>
+      ${rangeHtml}
+      <div class="brief-opts" role="group" aria-label="简报显示内容">${optsHtml}</div>
+    </div>
+    <div class="brief-days">${daysHtml}</div>
+    <div class="brief-foot">
+      <button class="btn brief-copy-md" type="button" data-brief-copy="md">复制当前简报为 Markdown</button>
+    </div>
+    <p class="brief-source">依据当前行程数据生成 · 交通、票价与营业信息出发前请再次确认</p>
+  </div>`;
+}
+function setBriefScope(scope) {
+  if (!['day', 'range', 'all'].includes(scope)) scope = 'day';
+  if (scope === 'range' && state.briefScope !== 'range') {
+    let a = briefClampDay(state.day);
+    let b = Math.min(DAYS.length - 1, a + 2);
+    if (b - a < 2) { b = DAYS.length - 1; a = Math.max(0, b - 2); }
+    state.briefStart = a;
+    state.briefEnd = b;
+  }
+  state.briefScope = scope;
+  renderBriefView();
+}
+async function copyBriefText(markdown) {
+  const model = buildBriefModel();
+  const text = markdown ? tripBriefMarkdown(model) : tripBriefPlainText(model);
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch (e) {}
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = !!(document.execCommand && document.execCommand('copy'));
+      ta.remove();
+    } catch (e) { ok = false; }
+  }
+  if (ok) toast(markdown ? '已复制 Markdown 简报' : '已复制简报文本');
+  else toast('复制失败，请长按选择简报文本');
+}
+
+/* ---------------- 日程地图模式（复用同一套路线停靠点） ---------------- */
+let BRIEF_MAP = null;
+function renderDayMap(i) {
+  const box = $('#dayMapView');
+  if (!box) return;
+  i = briefClampDay(i);
+  const d = DAYS[i];
+  const spec = (d.route || []).map(id => ({ id, day: i })).filter(s => s.id !== 'hkg');
+  const stops = buildStops(spec, false);
+  const kmInfo = anaDay(i);
+  const km = kmInfo && kmInfo.planned_km != null ? `${kmInfo.planned_km} km` : '';
+  const stopsHtml = stops.map((s, idx) => {
+    const p = PLACES[s.id];
+    const link = p ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}` : '';
+    const leg = s.leg && s.leg.label ? ` · 下一段 ${s.leg.label}` : '';
+    const sub = [s.time, s.activity].filter(Boolean).join(' · ') + leg;
+    return `<li class="dm-stop">
+      <span class="dm-stop-n" style="background:${s.color}22;color:${s.color}">${idx + 1}</span>
+      <div class="dm-stop-main"><b>${esc(s.name)}</b><span>${esc(sub)}</span></div>
+      ${link ? `<a class="dm-go" href="${link}" target="_blank" rel="noopener" aria-label="在地图中搜索 ${esc(s.name)}">📍</a>` : ''}
+    </li>`;
+  }).join('');
+  box.innerHTML = `<div class="brief-map-card">
+    <div class="dm-head">
+      <div class="ds-main">
+        <span class="ds-kicker">D${i + 1} · ${esc(d.city)} · 地图模式</span>
+        <h2>${esc(d.title)}</h2>
+      </div>
+      ${km ? `<span class="dm-km">${esc(km)}</span>` : ''}
+    </div>
+    <div class="dm-map-box">
+      <div id="dayMapCanvas" class="dm-map-canvas"></div>
+      <div id="dayMapSvg" class="dm-map-svg" hidden></div>
+      <div class="dm-map-status" id="dayMapStatus">正在加载地图…</div>
+    </div>
+    <div class="dm-caption" id="dayMapCaption"></div>
+    <div class="dm-stops-head"><span>本日停靠点</span><small>${stops.length} 站 · 按到访顺序</small></div>
+    <ol class="dm-stops">${stopsHtml || '<li class="dm-empty">这一天没有地图停靠点</li>'}</ol>
+    <div class="dm-actions">
+      <button class="btn" type="button" data-open-route-map="${i}">路线页完整地图 / 分析</button>
+    </div>
+  </div>`;
+  renderDayMapCanvas(i, stops);
+}
+function renderDayMapCanvas(i, stops) {
+  const canvas = $('#dayMapCanvas'), svgBox = $('#dayMapSvg');
+  const status = $('#dayMapStatus'), caption = $('#dayMapCaption');
+  if (!canvas) return;
+  if (BRIEF_MAP) { try { BRIEF_MAP.remove(); } catch (e) {} BRIEF_MAP = null; }
+  const validStops = stops.filter(s => PLACES[s.id]);
+  const showSvg = msg => {
+    if (BRIEF_MAP) { try { BRIEF_MAP.remove(); } catch (e) {} BRIEF_MAP = null; }
+    canvas.hidden = true;
+    canvas.innerHTML = '';
+    if (svgBox) {
+      svgBox.hidden = false;
+      svgBox.innerHTML = geoMapSVG(stops, { h: 250, full: false });
+    }
+    if (status) status.hidden = true;
+    if (caption) caption.textContent = msg || '离线示意图 · 仅显示行程停靠顺序';
+  };
+  if (!validStops.length || !window.L || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    showSvg(navigator && navigator.onLine === false ? '离线示意图 · 联网后重新进入可加载在线底图' : '离线示意图 · 仅显示行程停靠顺序');
+    return;
+  }
+  canvas.hidden = false;
+  if (svgBox) { svgBox.hidden = true; svgBox.innerHTML = ''; }
+  if (status) status.hidden = false;
+  try {
+    const map = L.map(canvas, {
+      zoomControl: false, attributionControl: true, preferCanvas: true, scrollWheelZoom: false,
+      worldCopyJump: false, minZoom: 3, maxZoom: 18, zoomSnap: .5, zoomDelta: .75,
+      fadeAnimation: true, markerZoomAnimation: true
+    });
+    BRIEF_MAP = map;
+    if (map.attributionControl) map.attributionControl.setPrefix(false);
+    const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, maxNativeZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+    });
+    const gsiAttr = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>';
+    const gsi = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+      minZoom: 5, maxZoom: 18, maxNativeZoom: 18, bounds: [[24, 122], [46.6, 146.5]], attribution: gsiAttr
+    });
+    let errs = 0;
+    const tileOk = () => {
+      errs = 0;
+      if (status) status.hidden = true;
+      if (caption) caption.textContent = '在线底图 · 可拖动 / 双指缩放 · 数字 = 到访顺序';
+    };
+    const tileFail = () => {
+      errs++;
+      if (errs >= 6 && BRIEF_MAP === map) showSvg('在线底图加载失败 · 已切换离线示意图');
+    };
+    gsi.on('tileload', tileOk); gsi.on('tileerror', tileFail);
+    osm.on('tileload', tileOk); osm.on('tileerror', tileFail);
+    gsi.addTo(map);
+    osm.addTo(map);
+    const latlngs = [];
+    validStops.forEach((s, idx) => {
+      const p = PLACES[s.id];
+      const ll = [p.lat, p.lon];
+      latlngs.push(ll);
+      const marker = L.marker(ll, {
+        icon: L.divIcon({
+          className: 'dm-marker-wrap', iconSize: [1, 1], iconAnchor: [0, 0],
+          html: `<span class="dm-pin" style="background:${s.color}">${idx + 1}</span>`
+        }),
+        title: s.name, zIndexOffset: idx
+      }).addTo(map);
+      if (s.name) marker.bindTooltip(esc(s.name), { direction: 'top', offset: [0, -12], opacity: .95 });
+    });
+    if (latlngs.length > 1) {
+      L.polyline(latlngs, { color: '#284A60', weight: 3, opacity: .75 }).addTo(map);
+      const bounds = L.latLngBounds(latlngs);
+      const fit = () => {
+        try {
+          map.invalidateSize(false);
+          map.fitBounds(bounds, { padding: [34, 34], maxZoom: i === 0 ? 9 : 14, animate: false });
+        } catch (e) {}
+      };
+      fit();
+      setTimeout(fit, 80);
+      setTimeout(fit, 260);
+    } else {
+      map.setView(latlngs[0], 13, { animate: false });
+      setTimeout(() => { try { map.invalidateSize(false); } catch (e) {} }, 80);
+    }
+    if (caption) caption.textContent = '在线底图 · 可拖动 / 双指缩放 · 数字 = 到访顺序';
+  } catch (e) {
+    showSvg('离线示意图 · 在线底图暂不可用');
+  }
+}
+function setDayView(view) {
+  if (!['card', 'brief', 'map'].includes(view)) view = 'card';
+  state.dayView = view;
+  $$('#dayViewSeg button[data-day-view]').forEach(b => {
+    const active = b.dataset.dayView === view;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  const card = $('#dayCardView'), brief = $('#briefView'), map = $('#dayMapView');
+  if (card) card.hidden = view !== 'card';
+  if (brief) brief.hidden = view !== 'brief';
+  if (map) map.hidden = view !== 'map';
+  if (view !== 'map' && BRIEF_MAP) {
+    try { BRIEF_MAP.remove(); } catch (e) {}
+    BRIEF_MAP = null;
+  }
+  if (view === 'brief') renderBriefView();
+  else if (view === 'map') renderDayMap(state.day);
 }
 
 /* ---------------- route flow / map ---------------- */
@@ -5951,6 +6521,11 @@ function setTab(tab, opts = {}) {
     setMoneyView(state.moneyView || 'overview', true);
     renderMoney();
   }
+  if (tab === 'days' && state.dayView === 'map') {
+    setTimeout(() => {
+      if (state.tab === 'days' && state.dayView === 'map') renderDayMap(state.day);
+    }, 60);
+  }
   if (!opts.noScroll) window.scrollTo({top:0, behavior:'smooth'});
   if (!opts.noHash) history.replaceState(null, '', '#' + hashFor(tab));
 }
@@ -5968,7 +6543,67 @@ function initEvents() {
 
   $('#dayStrip').addEventListener('click', e => {
     const b = e.target.closest('[data-day]');
-    if (b) { renderDay(+b.dataset.day); window.scrollTo({top:0, behavior:'smooth'}); }
+    if (!b) return;
+    const idx = +b.dataset.day;
+    if (state.dayView === 'brief') {
+      state.briefScope = 'day';
+      state.briefStart = idx;
+      state.briefEnd = idx;
+    }
+    renderDay(idx);
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  const dayViewSeg = $('#dayViewSeg');
+  if (dayViewSeg) dayViewSeg.addEventListener('click', e => {
+    const b = e.target.closest('[data-day-view]');
+    if (b) setDayView(b.dataset.dayView);
+  });
+  const briefView = $('#briefView');
+  if (briefView) {
+    briefView.addEventListener('click', e => {
+      const sc = e.target.closest('[data-brief-scope]');
+      if (sc) { setBriefScope(sc.dataset.briefScope); return; }
+      const cp = e.target.closest('[data-brief-copy]');
+      if (cp) copyBriefText(cp.dataset.briefCopy === 'md');
+    });
+    briefView.addEventListener('change', e => {
+      const opt = e.target.closest('[data-brief-opt]');
+      if (opt) {
+        state.briefOpts[opt.dataset.briefOpt] = !!opt.checked;
+        renderBriefView();
+        return;
+      }
+      const st = e.target.closest('[data-brief-start]');
+      if (st) {
+        state.briefStart = briefClampDay(+st.value);
+        if (state.briefEnd < state.briefStart) state.briefEnd = state.briefStart;
+        renderBriefView();
+        return;
+      }
+      const en = e.target.closest('[data-brief-end]');
+      if (en) {
+        state.briefEnd = briefClampDay(+en.value);
+        if (state.briefStart > state.briefEnd) state.briefStart = state.briefEnd;
+        renderBriefView();
+      }
+    });
+  }
+  const dayMapView = $('#dayMapView');
+  if (dayMapView) dayMapView.addEventListener('click', e => {
+    const b = e.target.closest('[data-open-route-map]');
+    if (b) {
+      const i = briefClampDay(+b.dataset.openRouteMap);
+      state.mapDay = i;
+      setTab('route', { routeView: 'map' });
+      renderMap(i);
+      return;
+    }
+    if (e.target.closest('[data-open-route-all]')) {
+      state.mapDay = 'all';
+      setTab('route', { routeView: 'map' });
+      renderMap('all');
+    }
   });
 
   const openOverview = $('#openOverview');
