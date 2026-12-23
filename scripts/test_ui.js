@@ -184,7 +184,7 @@ function ok(name, cond, detail) {
   await send('Page.navigate', {url: fileUrl});
   await wait(1200);
   const offline = await json(`JSON.stringify({tab:document.body.dataset.tab,dayCards:document.querySelectorAll('#dayView .day-card').length,strip:document.querySelectorAll('#dayStrip button').length,tabs:document.querySelectorAll('.tabbar button').length})`);
-  ok('断网直接打开根目录 HTML 可用', offline && offline.tab === 'days' && offline.dayCards === 1 && offline.strip === 11 && offline.tabs === 5, JSON.stringify(offline));
+  ok('断网直接打开根目录 HTML 可用', offline && offline.tab === 'days' && offline.dayCards === 1 && offline.strip === 11 && offline.tabs === 4, JSON.stringify(offline));
   await send('Network.emulateNetworkConditions', {offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1});
 
   if (problems.length) {

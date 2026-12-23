@@ -613,7 +613,7 @@ body[data-money-view="settle"] .fab{display:none}
   box-shadow:0 -10px 30px rgba(20,18,15,.10);
   transform:translateZ(0);will-change:transform;backface-visibility:hidden;
 }
-.tabbar-inner{display:grid;grid-template-columns:repeat(5,1fr);max-width:680px;margin:0 auto}
+.tabbar-inner{display:grid;grid-template-columns:repeat(4,1fr);max-width:680px;margin:0 auto}
 .tabbar button{
   background:none;border:0;padding:4px 0 3px;color:var(--muted);font-size:9px;font-weight:700;
   display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border-radius:999px;
@@ -2252,7 +2252,7 @@ body:not([data-tab="days"]) .trip-top{display:none}
 
 /* ================= v0.23.0 · 行程简报 / 三视图 / 日期记忆 ================= */
 .day-view-seg{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:8px 0 2px;
+  display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;margin:8px 0 2px;
   background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);
 }
 .day-view-seg button{
@@ -2366,7 +2366,6 @@ body:not([data-tab="days"]) .trip-top{display:none}
     <div class="day-view-seg" id="dayViewSeg" role="tablist" aria-label="日程视图">
       <button type="button" role="tab" data-day-view="card" class="active" aria-selected="true">卡片</button>
       <button type="button" role="tab" data-day-view="brief" aria-selected="false">简报</button>
-      <button type="button" role="tab" data-day-view="map" aria-selected="false">地图</button>
     </div>
     <div id="dayCardView">
       <div id="daySummary"></div>
@@ -2377,15 +2376,9 @@ body:not([data-tab="days"]) .trip-top{display:none}
           <p class="pc-note">这些是行程里仍待核实的硬信息。确认后再改 `data/itinerary.json` 或让 AI 生成调整。</p>
         </details>
       </div>
-      <div class="quick-links day-quick-actions" aria-label="快捷操作">
-        <button class="btn ai-entry" id="quickAgent" hidden><span class="qi">✨</span>问 AI</button>
-        <button class="btn" id="quickMoney"><span class="qi">✎</span>快速记账</button>
-        <button class="btn" id="quickCheck"><span class="qi">☑</span>出发待办</button>
-      </div>
       <div id="dayView"></div>
     </div>
     <div id="briefView" hidden></div>
-    <div id="dayMapView" hidden></div>
   </section>
 
   <!-- 行程总览（原 Hero 独立展示） -->
@@ -2594,10 +2587,6 @@ body:not([data-tab="days"]) .trip-top{display:none}
     <button data-tab="days" class="active">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
       <span>行程</span>
-    </button>
-    <button data-tab="route">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H14a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h6.5"/></svg></span>
-      <span>路线</span>
     </button>
     <button data-tab="money">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg></span>
@@ -3422,7 +3411,6 @@ function renderDay(i) {
         <h2>${esc(d.title)}</h2>
       </div>
       <div class="ds-actions">
-        ${gmap ? `<a class="ds-btn ds-map" href="${gmap}" target="_blank" rel="noopener" aria-label="打开当天地图">🗺️ 地图</a>` : ''}
         <button class="ds-btn" type="button" data-itin-history aria-label="行程历史与恢复">历史${pendingSync ? ` ${pendingSync}` : ''}</button>
       </div>
     </div>`;
@@ -3452,7 +3440,6 @@ function renderDay(i) {
   renderStrip();
   scrollActiveDayIntoView(true);
   if (state.dayView === 'brief') renderBriefView();
-  else if (state.dayView === 'map') renderDayMap(i);
 }
 
 /* ---------------- 行程简报（同一套行程数据，连续阅读 / 复制分享） ---------------- */
@@ -3888,23 +3875,17 @@ function renderDayMapCanvas(i, stops) {
   }
 }
 function setDayView(view) {
-  if (!['card', 'brief', 'map'].includes(view)) view = 'card';
+  if (!['card', 'brief'].includes(view)) view = 'card';
   state.dayView = view;
   $$('#dayViewSeg button[data-day-view]').forEach(b => {
     const active = b.dataset.dayView === view;
     b.classList.toggle('active', active);
     b.setAttribute('aria-selected', active ? 'true' : 'false');
   });
-  const card = $('#dayCardView'), brief = $('#briefView'), map = $('#dayMapView');
+  const card = $('#dayCardView'), brief = $('#briefView');
   if (card) card.hidden = view !== 'card';
   if (brief) brief.hidden = view !== 'brief';
-  if (map) map.hidden = view !== 'map';
-  if (view !== 'map' && BRIEF_MAP) {
-    try { BRIEF_MAP.remove(); } catch (e) {}
-    BRIEF_MAP = null;
-  }
   if (view === 'brief') renderBriefView();
-  else if (view === 'map') renderDayMap(state.day);
 }
 
 /* ---------------- route flow / map ---------------- */
@@ -6521,11 +6502,7 @@ function setTab(tab, opts = {}) {
     setMoneyView(state.moneyView || 'overview', true);
     renderMoney();
   }
-  if (tab === 'days' && state.dayView === 'map') {
-    setTimeout(() => {
-      if (state.tab === 'days' && state.dayView === 'map') renderDayMap(state.day);
-    }, 60);
-  }
+  if (tab === 'days' && state.dayView === 'brief') renderBriefView();
   if (!opts.noScroll) window.scrollTo({top:0, behavior:'smooth'});
   if (!opts.noHash) history.replaceState(null, '', '#' + hashFor(tab));
 }
@@ -6589,23 +6566,6 @@ function initEvents() {
       }
     });
   }
-  const dayMapView = $('#dayMapView');
-  if (dayMapView) dayMapView.addEventListener('click', e => {
-    const b = e.target.closest('[data-open-route-map]');
-    if (b) {
-      const i = briefClampDay(+b.dataset.openRouteMap);
-      state.mapDay = i;
-      setTab('route', { routeView: 'map' });
-      renderMap(i);
-      return;
-    }
-    if (e.target.closest('[data-open-route-all]')) {
-      state.mapDay = 'all';
-      setTab('route', { routeView: 'map' });
-      renderMap('all');
-    }
-  });
-
   const openOverview = $('#openOverview');
   if (openOverview) openOverview.addEventListener('click', () => setTab('overview'));
   const overviewBack = $('#overviewBack');
@@ -9822,8 +9782,10 @@ function initCopilot() {
     quickAgent.hidden = !AI_ENABLED;
     if (AI_ENABLED) quickAgent.addEventListener('click', () => openCopilot('chat'));
   }
-  $('#quickMoney').addEventListener('click', () => setTab('money'));
-  $('#quickCheck').addEventListener('click', () => setTab('check'));
+  const quickMoney = $('#quickMoney');
+  if (quickMoney) quickMoney.addEventListener('click', () => setTab('money'));
+  const quickCheck = $('#quickCheck');
+  if (quickCheck) quickCheck.addEventListener('click', () => setTab('check'));
   const pendingList = $('#pendingList');
   if (pendingList) pendingList.addEventListener('change', e => {
     const cb = e.target.closest('[data-preconf]');
