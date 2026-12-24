@@ -2162,9 +2162,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   padding:calc(7px + env(safe-area-inset-top)) 0 7px;
 }
 body:not([data-tab="days"]) .trip-top{display:none}
-.trip-top-inner{display:flex;align-items:center;gap:10px;min-height:46px}
+.trip-top-inner{display:flex;align-items:center;gap:6px;min-height:46px}
 .trip-top-main{flex:1;min-width:0}
-.trip-top-title{font-size:16px;font-weight:800;line-height:1.25;letter-spacing:-.01em;color:var(--color-text)}
+.trip-top-title{font-size:16px;font-weight:800;line-height:1.25;letter-spacing:-.01em;color:var(--color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trip-top-sub{
   display:flex;align-items:center;gap:4px;margin-top:1px;font-size:10px;line-height:1.4;
   color:var(--color-text-secondary);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -2251,18 +2251,25 @@ body:not([data-tab="days"]) .trip-top{display:none}
 #tab-overview .hero{padding:0 0 8px}
 
 /* ================= v0.23.0 · 行程简报 / 三视图 / 日期记忆 ================= */
+/* v0.25.0：卡片 / 简报 / 历史收进紧凑页头，紧邻行程总览入口；三项等宽，视觉 44×32，点击区仍为 44×44 */
 .day-view-seg{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;
-  width:min(264px,100%);margin:8px 0 2px auto;
-  background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:2px;
+  width:146px;flex:0 0 auto;margin:0;
+  background:var(--color-surface);border:1px solid var(--color-border);border-radius:10px;
 }
 .day-view-seg button{
-  min-height:44px;height:44px;padding:0 4px;border:0;border-radius:var(--radius-sm);background:transparent;
-  color:var(--color-text-secondary);font-size:12px;font-weight:750;line-height:1;white-space:nowrap;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  position:relative;min-height:32px;height:32px;padding:0 2px;border:0;border-radius:8px;background:transparent;
+  color:var(--color-text-secondary);font-size:10.5px;font-weight:750;line-height:1;white-space:nowrap;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:1px;
 }
+.day-view-seg button::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
 .day-view-seg button.active{background:var(--color-primary-light);color:var(--color-primary)}
 .day-view-seg button:active{transform:scale(.98)}
+@media (max-width:374px){
+  .trip-top-inner{flex-wrap:wrap;row-gap:4px}
+  .trip-top-main{flex:1 1 100%}
+  .day-view-seg{margin-left:auto}
+}
 
 #briefView{padding-top:2px}
 .brief-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:14px 14px 16px}
@@ -2355,6 +2362,11 @@ body:not([data-tab="days"]) .trip-top{display:none}
       </div>
       <div class="trip-progress" aria-hidden="true"><i id="tripProgressBar"></i></div>
     </div>
+    <div class="day-view-seg" id="dayViewSeg" role="group" aria-label="日程视图与历史">
+      <button type="button" role="tab" data-day-view="card" class="active" aria-selected="true">卡片</button>
+      <button type="button" role="tab" data-day-view="brief" aria-selected="false">简报</button>
+      <button type="button" data-itin-history aria-label="行程历史与恢复">历史<span id="itinHistoryCount"></span></button>
+    </div>
     <button class="trip-overview-btn" id="openOverview" type="button" aria-label="打开行程总览">行程总览 ›</button>
   </div>
 </header>
@@ -2364,11 +2376,6 @@ body:not([data-tab="days"]) .trip-top{display:none}
   <!-- 行程 -->
   <section class="panel active" id="tab-days">
     <div class="day-strip" id="dayStrip"></div>
-    <div class="day-view-seg" id="dayViewSeg" role="group" aria-label="日程视图与历史">
-      <button type="button" role="tab" data-day-view="card" class="active" aria-selected="true">卡片</button>
-      <button type="button" role="tab" data-day-view="brief" aria-selected="false">简报</button>
-      <button type="button" data-itin-history aria-label="行程历史与恢复">历史<span id="itinHistoryCount"></span></button>
-    </div>
     <div id="dayCardView">
       <div id="daySummary"></div>
       <div id="contextAlerts" hidden>
