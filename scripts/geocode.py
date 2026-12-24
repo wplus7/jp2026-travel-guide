@@ -22,6 +22,7 @@ QUERIES = {
     "hkg": ["香港国際空港", "Hong Kong International Airport"],
     "cts": ["新千歳空港", "New Chitose Airport"],
     "otaru_korakuen": ["おたる宏楽園", "小樽市新光5丁目", "北海道小樽市新光5-18-2"],
+    "asari_station": ["朝里駅", "JR朝里駅 小樽"],
     "otaru_canal": ["小樽運河"],
     "shukutsu_observatory": ["小樽市祝津展望台", "祝津展望台 小樽"],
     "otaru_aquarium": ["おたる水族館", "小樽水族館"],
@@ -55,6 +56,7 @@ QUERIES = {
 # Nominatim 查不到时的兜底坐标（人工核对，标注 manual）
 MANUAL = {
     "otaru_korakuen": {"lat": 43.198500, "lon": 141.001500, "note": "小樽市新光5丁目，运河西侧，人工估算"},
+    "asari_station": {"lat": 43.176800, "lon": 140.946500, "note": "JR 函館本線 朝里駅，人工核对坐标，待地图复核"},
     "shukutsu_observatory": {"lat": 43.238900, "lon": 141.014200, "note": "小樽市祝津展望台，人工估算，待核对"},
     "otaru_aquarium": {"lat": 43.236300, "lon": 141.016700, "note": "小樽市祝津3丁目 おたる水族館，人工估算，待核对"},
     "aotsuka_shokudo": {"lat": 43.236800, "lon": 141.019500, "note": "小樽市祝津 青塚食堂，人工估算，待核对"},
@@ -65,6 +67,7 @@ MANUAL = {
 
 NAMES = {
     "hkg": "香港国际机场", "cts": "新千岁机场", "otaru_korakuen": "おたる宏楽園",
+    "asari_station": "朝里站",
     "otaru_canal": "小樽运河", "shukutsu_observatory": "祝津展望台", "otaru_aquarium": "小樽水族馆",
     "aotsuka_shokudo": "青塚食堂", "tenguyama_ropeway": "天狗山缆车",
     "sakaimachi": "堺町通り", "kitaichi_glass": "北一硝子",

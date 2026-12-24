@@ -23,6 +23,14 @@
     "source": "OpenStreetMap/Nominatim",
     "display_name": "新光五丁目, 新光, 小樽市, 後志綜合振興局, 北海道, 北海道地方, 047-0152, 日本"
   },
+  "asari_station": {
+    "id": "asari_station",
+    "name": "朝里站",
+    "lat": 43.1768,
+    "lon": 140.9465,
+    "source": "manual",
+    "display_name": "北海道小樽市朝里1丁目（JR 函館本線 朝里駅，人工核对坐标，待地图复核）"
+  },
   "otaru_canal": {
     "id": "otaru_canal",
     "name": "小樽运河",
