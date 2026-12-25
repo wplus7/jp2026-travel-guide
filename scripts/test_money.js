@@ -106,6 +106,32 @@ test('删除的记录被忽略', () => {
   eq(b.spent, 0);
   eq(b.net, {m1:0, m2:0});
 });
+test('共同支付计入总支出与分类，但不计入个人垫付与结算', () => {
+  const b = T.computeBalances([
+    exp({id:'a', baseMinor:5000, amountMinor:5000, split:{mode:'equal', aMinor:2500, bMinor:2500}}),
+    exp({id:'j', baseMinor:3000, amountMinor:3000, payer:'joint', split:{mode:'equal', aMinor:1500, bMinor:1500}})
+  ]);
+  eq(b.spent, 8000);
+  eq(b.joint, 3000);
+  eq(b.paid, {m1:5000, m2:0});
+  eq(b.paidTrip, {m1:5000, m2:0});
+  eq(b.owed, {m1:2500, m2:2500});
+  eq(b.net, {m1:2500, m2:-2500});
+  eq(b.net.m1 + b.net.m2, 0);
+});
+test('只有共同支付时双方净额为 0', () => {
+  const b = T.computeBalances([
+    exp({id:'j1', baseMinor:2400, amountMinor:2400, payer:'joint', split:{mode:'custom', aMinor:2000, bMinor:400}}),
+    exp({id:'j2', baseMinor:1000, amountMinor:1000, payer:'joint', split:{mode:'equal', aMinor:500, bMinor:500}})
+  ]);
+  eq(b.spent, 3400);
+  eq(b.joint, 3400);
+  eq(b.net, {m1:0, m2:0});
+  eq(T.categoryTotals([
+    exp({id:'j1', baseMinor:2400, amountMinor:2400, payer:'joint'}),
+    exp({id:'j2', category:'transit', baseMinor:1000, amountMinor:1000, payer:'joint'})
+  ]), {food:2400, transit:1000});
+});
 test('分类小计排除转账与结算', () => {
   const cats = T.categoryTotals([
     exp({id:'f', category:'food', baseMinor:1200}),
@@ -151,10 +177,20 @@ test('normalizeRecord 修复非法字段', () => {
   eq(e.split.bMinor, 0);
   eq(e.date, '');
 });
+test('normalizeRecord 保留共同支付付款人，转账仍归个人', () => {
+  const e = T.normalizeRecord({id:'j', kind:'expense', payer:'joint', baseMinor:100, amountMinor:100, split:{mode:'equal', aMinor:50, bMinor:50}});
+  eq(e.payer, 'joint');
+  const t = T.normalizeRecord({id:'t', kind:'transfer', payer:'joint', baseMinor:100, split:{mode:'custom', aMinor:100, bMinor:0}});
+  eq(t.payer, 'm1');
+});
 test('CSV 转义逗号、引号与换行', () => {
   const csv = T.moneyCsv([exp({title:'咖啡, "大杯"\n加奶', note:'a,b'})]);
   assert.ok(csv.includes('"咖啡, ""大杯""\n加奶"'));
   assert.ok(csv.includes('"a,b"'));
+});
+test('CSV 付款人列输出 joint', () => {
+  const csv = T.moneyCsv([exp({payer:'joint'})]);
+  assert.ok(csv.includes(',joint,'));
 });
 test('CSV 排除已删除记录', () => {
   const csv = T.moneyCsv([exp({id:'a'}), exp({id:'b', deleted:true})]);
@@ -191,6 +227,18 @@ test('草稿金额无效时拒绝写入', () => {
   const r = T.draftExpenseData({title:'未知', amount:'abc', currency:'JPY'}, draftOpts);
   eq(r.ok, false);
   assert.ok(r.error);
+});
+test('草稿识别“共同支付”付款人', () => {
+  const r = T.draftExpenseData({title:'共同晚餐', amount:6000, currency:'JPY', payer:'共同支付', split:'equal'}, draftOpts);
+  assert.ok(r.ok);
+  eq(r.values.payer, 'joint');
+  eq(r.values.split, {mode:'equal', aMinor:3000, bMinor:3000});
+});
+test('草稿“共同”付款人搭配 payer 分摊时默认平分', () => {
+  const r = T.draftExpenseData({title:'共同车费', amount:2000, currency:'JPY', payer:'共同', split:'payer'}, draftOpts);
+  assert.ok(r.ok);
+  eq(r.values.payer, 'joint');
+  eq(r.values.split, {mode:'equal', aMinor:1000, bMinor:1000});
 });
 
 console.log(`\n${passed} 项通过${process.exitCode ? '，有失败' : ''}`);

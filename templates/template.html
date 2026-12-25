@@ -2677,6 +2677,12 @@ const DEC = {JPY:0, HKD:2, USD:2, CNY:2};
 const CUR_SYMBOL = {JPY:'¥', HKD:'HK$', USD:'US$', CNY:'CN¥'};
 const DEFAULT_RATES = {JPY:1, HKD:19.4, USD:152, CNY:21.2};
 const DEFAULT_MEMBERS = [{id:'m1', name:'嘉琪', color:'coral'}, {id:'m2', name:'旅伴', color:'cobalt'}];
+/* 付款人扩展：m1 / m2 为个人垫付；joint 表示两人共同资金一起支付（不计入个人垫付与结算）。 */
+const JOINT_PAYER = 'joint';
+const JOINT_PAYER_LABEL = '共同支付';
+function normalizePayer(value) {
+  return value === 'm2' ? 'm2' : value === JOINT_PAYER ? JOINT_PAYER : 'm1';
+}
 const CATS = [
   {id:'food',   name:'餐饮',   color:'coral',  icon:'🍜'},
   {id:'transit',name:'交通',   color:'cobalt', icon:'🚇'},
@@ -2718,20 +2724,26 @@ function splitShares(baseMinor, mode, aMinor) {
 function computeBalances(expenses, ids = ['m1','m2']) {
   const paid = {}, owed = {}, paidTrip = {}, net = {};
   ids.forEach(id => { paid[id] = 0; owed[id] = 0; paidTrip[id] = 0; });
-  let spent = 0;
+  let spent = 0, joint = 0;
   for (const e of expenses || []) {
     if (!e || e.deleted) continue;
     const base = Math.round(Number(e.baseMinor) || 0);
-    if (paid[e.payer] !== undefined) paid[e.payer] += base;
-    if (owed.m1 !== undefined) owed.m1 += Math.round(Number(e.split?.aMinor) || 0);
-    if (owed.m2 !== undefined) owed.m2 += Math.round(Number(e.split?.bMinor) || 0);
+    const payer = normalizePayer(e.payer);
+    const isJoint = payer === JOINT_PAYER;
+    /* 共同支付不是任一方垫付，也不产生两人之间的待结算债务；仍计入总支出与分类统计。 */
+    if (!isJoint && paid[payer] !== undefined) paid[payer] += base;
+    if (!isJoint) {
+      if (owed.m1 !== undefined) owed.m1 += Math.round(Number(e.split?.aMinor) || 0);
+      if (owed.m2 !== undefined) owed.m2 += Math.round(Number(e.split?.bMinor) || 0);
+    }
     if (e.kind !== 'transfer' && e.category !== 'settle') {
       spent += base;
-      if (paidTrip[e.payer] !== undefined) paidTrip[e.payer] += base;
+      if (isJoint) joint += base;
+      else if (paidTrip[payer] !== undefined) paidTrip[payer] += base;
     }
   }
   ids.forEach(id => { net[id] = paid[id] - owed[id]; });
-  return {spent, paid, owed, paidTrip, net};
+  return {spent, paid, owed, paidTrip, joint, net};
 }
 function categoryTotals(expenses) {
   const out = {};
@@ -2767,7 +2779,9 @@ function normalizeRecord(rec) {
   e.amountMinor = Math.max(0, Math.round(Number(e.amountMinor) || 0));
   e.rate = Number(e.rate) || 1;
   e.baseMinor = Math.max(0, Math.round(Number(e.baseMinor) || 0));
-  e.payer = e.payer === 'm2' ? 'm2' : 'm1';
+  e.payer = e.kind === 'transfer'
+    ? (e.payer === 'm2' ? 'm2' : 'm1')
+    : normalizePayer(e.payer);
   const base = e.baseMinor;
   if (!e.split || typeof e.split !== 'object') e.split = splitShares(base, 'equal');
   e.split.aMinor = Math.max(0, Math.min(base, Math.round(Number(e.split.aMinor) || 0)));
@@ -2798,7 +2812,7 @@ function moneyCsv(expenses) {
   const rows = (expenses || []).filter(e => !e.deleted).map(e => [
     e.date, (CAT_BY_ID[e.category] || CAT_BY_ID.other).name, e.title,
     e.currency, (e.amountMinor / Math.pow(10, DEC[e.currency] ?? 2)).toFixed(DEC[e.currency] ?? 2),
-    e.rate, e.baseMinor, e.payer === 'm1' ? 'm1' : 'm2', e.split.aMinor, e.split.bMinor, e.note
+    e.rate, e.baseMinor, e.payer === JOINT_PAYER ? JOINT_PAYER : (e.payer === 'm1' ? 'm1' : 'm2'), e.split.aMinor, e.split.bMinor, e.note
   ].map(csvCell).join(','));
   return [head.join(','), ...rows].join('\n');
 }
@@ -2816,6 +2830,7 @@ function draftPayerId(name, members, currentId) {
   const cur = currentId === 'm2' ? 'm2' : 'm1';
   const other = cur === 'm1' ? 'm2' : 'm1';
   if (!q || q === 'me' || q === 'self' || q === '我' || q === '自己' || q === cur) return cur;
+  if (q === 'joint' || q === 'shared' || q === 'common' || q === 'pool' || /共同|一起付|公账/.test(q)) return JOINT_PAYER;
   if (q === 'm1' || q === 'a') return 'm1';
   if (q === 'm2' || q === 'b') return 'm2';
   const list = Array.isArray(members) ? members : [];
@@ -2849,7 +2864,8 @@ function draftExpenseData(draft, opts = {}) {
   const payer = draftPayerId(d.payer, opts.members, opts.currentId || 'm1');
   const mode = draftSplitMode(d.split);
   let split;
-  if (mode === 'payer') split = splitShares(baseMinor, payer === 'm1' ? 'a' : 'b');
+  if (payer === JOINT_PAYER && (mode === 'payer' || mode === 'other')) split = splitShares(baseMinor, 'equal');
+  else if (mode === 'payer') split = splitShares(baseMinor, payer === 'm1' ? 'a' : 'b');
   else if (mode === 'other') split = splitShares(baseMinor, payer === 'm1' ? 'b' : 'a');
   else if (mode === 'm1') split = splitShares(baseMinor, 'a');
   else if (mode === 'm2') split = splitShares(baseMinor, 'b');
@@ -2906,8 +2922,14 @@ function fmtMoney(minor, cur) {
 function fmtDate(ds) { return ds ? md(ds) : '未填日期'; }
 function paletteFor(i) { return DAY_PALETTES[i % DAY_PALETTES.length]; }
 function catOf(e) { return CAT_BY_ID[e.category] || CAT_BY_ID.other; }
-function memberName(id) { return (MONEY.members.find(m => m.id === id) || {}).name || (id === 'm2' ? '旅伴' : '嘉琪'); }
-function memberColor(id) { return (MONEY.members.find(m => m.id === id) || {}).color || (id === 'm2' ? 'cobalt' : 'coral'); }
+function memberName(id) {
+  if (id === JOINT_PAYER) return JOINT_PAYER_LABEL;
+  return (MONEY.members.find(m => m.id === id) || {}).name || (id === 'm2' ? '旅伴' : '嘉琪');
+}
+function memberColor(id) {
+  if (id === JOINT_PAYER) return 'teal';
+  return (MONEY.members.find(m => m.id === id) || {}).color || (id === 'm2' ? 'cobalt' : 'coral');
+}
 function otherMember(id) { return id === 'm1' ? 'm2' : 'm1'; }
 
 function safeGet(key, fallback) {
@@ -5489,7 +5511,12 @@ function renderMoneyOverview(totals) {
       <div class="stat-name"><i></i>${esc(memberName(id))}</div>
       <b>${fmtJPY(totals.paidTrip[id] || 0)}</b>
       <small>已垫付</small>
-    </div>`).join('');
+    </div>`).join('') + (totals.joint > 0 ? `
+    <div class="stat" style="--dot:var(--${memberColor(JOINT_PAYER)}-bg);grid-column:1/-1">
+      <div class="stat-name"><i></i>${esc(JOINT_PAYER_LABEL)}</div>
+      <b>${fmtJPY(totals.joint)}</b>
+      <small>共同资金支出 · 不计入个人垫付</small>
+    </div>` : '');
 
   const n = netInfo();
   if (!n.from) {
@@ -5533,9 +5560,10 @@ function moneyRow(e, compact) {
   const isTransfer = e.kind === 'transfer';
   const cur = e.currency || 'JPY';
   const amt = isTransfer ? fmtJPY(e.baseMinor) : fmtMoney(e.amountMinor, cur);
+  const payerLabel = e.payer === JOINT_PAYER ? JOINT_PAYER_LABEL : `${memberName(e.payer)} 付`;
   const sub = isTransfer
     ? `${esc(memberName(e.payer))} → ${esc(memberName(e.split.aMinor > 0 ? 'm1' : 'm2'))} · ${fmtDate(e.date)}`
-    : `${esc(memberName(e.payer))} 付 · ${esc(splitText(e))} · ${fmtDate(e.date)}`;
+    : `${esc(payerLabel)} · ${esc(splitText(e))} · ${fmtDate(e.date)}`;
   return `<div class="swipe-wrap" data-swipe-wrap>
     <button class="swipe-del" data-del="${e.id}">删除</button>
     <div class="swipe-content">
@@ -5553,8 +5581,8 @@ function moneyRow(e, compact) {
 function renderMoneyList() {
   const filters = [`<button class="chip ${state.moneyFilter === 'all' ? 'active' : ''}" data-filter="all">全部</button>`]
     .concat(CATS.map(c => `<button class="chip ${state.moneyFilter === c.id ? 'active' : ''}" data-filter="${c.id}">${c.icon} ${esc(c.name)}</button>`))
-    .concat(['m1','m2'].map(id =>
-      `<button class="chip ${state.moneyPayer === id ? 'active' : ''}" data-payer="${id}">${esc(memberName(id))}付</button>`));
+    .concat(['m1','m2',JOINT_PAYER].map(id =>
+      `<button class="chip ${state.moneyPayer === id ? 'active' : ''}" data-payer="${id}">${esc(id === JOINT_PAYER ? JOINT_PAYER_LABEL : memberName(id) + '付')}</button>`));
   $('#moneyFilters').innerHTML = filters.join('');
 
   let list = MONEY.expenses.filter(e => !e.deleted);
@@ -5593,7 +5621,12 @@ function renderMoneySettle(totals) {
       <b>${net >= 0 ? '+' : '−'}${fmtJPY(Math.abs(net))}</b>
       <small style="color:inherit;opacity:.65">已付 ${fmtJPY(totals.paid[id] || 0)} · 应担 ${fmtJPY(totals.owed[id] || 0)}</small>
     </div>`;
-  }).join('');
+  }).join('') + (totals.joint > 0 ? `
+    <div class="stat block" style="grid-column:1/-1;border:0">
+      <div class="stat-name" style="color:inherit;opacity:.7">${esc(JOINT_PAYER_LABEL)}</div>
+      <b>${fmtJPY(totals.joint)}</b>
+      <small style="color:inherit;opacity:.65">由共同资金支付 · 不计入两人垫付与结算</small>
+    </div>` : '');
   $('#moneyRates').innerHTML = `<div class="card-head"><h3>参考汇率</h3><button class="btn" data-settings style="padding:5px 9px;font-size:10px">修改</button></div>
     <p class="note-line" style="margin:0">1 HKD = ¥${MONEY.rates.HKD} · 1 USD = ¥${MONEY.rates.USD} · 1 CNY = ¥${MONEY.rates.CNY}<br>录入时冻结汇率；实际以刷卡/现金为准。</p>`;
 }
@@ -5680,7 +5713,7 @@ function openExpenseSheet(id, opts) {
       <div class="field"><span class="field-label">币种</span>${segButtons('exCurrency', [['JPY','JPY'],['HKD','HKD'],['USD','USD'],['CNY','CNY']], cur)}</div>
       <div class="field"><span class="field-label">名称</span><input id="exTitle" maxlength="40" placeholder="例如 小樽运河咖啡" value="${esc(e.title || '')}"></div>
       <div class="field"><span class="field-label">分类</span>${catPicker(e.category || 'food')}</div>
-      <div class="field"><span class="field-label">付款人</span>${segButtons('exPayer', [['m1', memberName('m1')],['m2', memberName('m2')]], e.payer || memberId())}</div>
+      <div class="field"><span class="field-label">付款人</span>${segButtons('exPayer', [['m1', memberName('m1')],['m2', memberName('m2')],[JOINT_PAYER, JOINT_PAYER_LABEL]], normalizePayer(e.payer || memberId()))}</div>
       <div class="field"><span class="field-label">分摊</span>${segButtons('exSplit', [['equal','平分'],['a', `${memberName('m1')}全付`],['b', `${memberName('m2')}全付`],['custom','自定义']], splitMode)}</div>
       <div class="field" id="exCustomWrap" ${splitMode === 'custom' ? '' : 'hidden'}>
         <span class="field-label">${esc(memberName('m1'))} 承担（JPY）</span>
@@ -5700,7 +5733,7 @@ function bindExpenseSheet(existing, base, onSaved) {
   const form = $('#expenseForm');
   let currency = base.currency || 'JPY';
   let category = base.category || 'food';
-  let payer = base.payer || memberId();
+  let payer = normalizePayer(base.payer || memberId());
   let splitMode = base.split.mode === 'custom'
     ? (base.split.aMinor === 0 ? 'b' : base.split.bMinor === 0 ? 'a' : 'custom')
     : 'equal';
@@ -6014,6 +6047,7 @@ function shareSummary() {
     `总支出：${fmtJPY(b.spent)}`,
     `${memberName('m1')} 垫付：${fmtJPY(b.paidTrip.m1)}`,
     `${memberName('m2')} 垫付：${fmtJPY(b.paidTrip.m2)}`,
+    ...(b.joint > 0 ? [`${JOINT_PAYER_LABEL}：${fmtJPY(b.joint)}（不计入个人垫付与结算）`] : []),
     n.from ? `结算：${memberName(n.from)} 应付 ${memberName(n.to)} ${fmtJPY(n.amount)}（≈ HK$${fmtNum(hkdEquiv(n.amount))}）` : '结算：已结清'
   ];
   const text = lines.join('\n');
@@ -9283,7 +9317,8 @@ function expenseDraftsHTML(list, msgIdx) {
     const cat = CAT_BY_ID[d.category] || CAT_BY_ID.other;
     const amount = p.ok ? fmtMoney(p.values.amount, p.values.currency) : '金额待核对';
     const date = p.ok && p.values.date ? md(p.values.date) : '日期待定';
-    const payer = p.ok ? memberName(p.values.payer) : (d.payer || '付款人待定');
+    const isJointPayerDraft = p.ok ? p.values.payer === JOINT_PAYER : /共同|joint|shared|common/i.test(String(d.payer || ''));
+    const payer = p.ok ? (isJointPayerDraft ? JOINT_PAYER_LABEL : `${memberName(p.values.payer)} 付`) : (d.payer || '付款人待定');
     const title = (p.ok && p.values.title) || d.title || cat.name;
     const state = d.applied
       ? `<span class="exp-state done">${d.scope === 'shared' ? '已保存 · 待同步' : '已写入本机'}</span>`
@@ -9296,7 +9331,7 @@ function expenseDraftsHTML(list, msgIdx) {
       <span class="exp-ico">${cat.icon}</span>
       <div class="exp-main">
         <b>${esc(title)}</b>
-        <small>${esc(amount)} · ${esc(date)} · ${esc(payer)} 付 · ${esc(draftSplitText(d, p))}</small>
+        <small>${esc(amount)} · ${esc(date)} · ${esc(payer)}${isJointPayerDraft ? '' : ' 付'} · ${esc(draftSplitText(d, p))}</small>
         ${d.note ? `<span class="exp-note">${esc(d.note)}</span>` : ''}
         ${p.ok ? '' : `<span class="exp-note err">${esc(p.error)}；请点「改一下」手动补全。</span>`}
         ${actions}
