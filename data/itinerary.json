@@ -5,9 +5,9 @@
     "traveler": "王嘉琪",
     "start": "2026-12-24",
     "end": "2027-01-03",
-    "version": "0.28.0",
+    "version": "0.29.0",
     "source": "TravelItinerary.pdf (签证行程单)",
-    "updated": "2026-12-26",
+    "updated": "2026-12-28",
     "pending": [
       {
         "text": "1/1、1/2 迪士尼指定日期票",
@@ -69,21 +69,22 @@
       "phone": "055-525-7217"
     },
     {
-      "id": "via_inn",
-      "name": "VIA INN 新宿",
-      "addr": "5-11-16 Shinjuku, Shinjuku-ku, Tokyo",
+      "id": "hotel_sunroute_shinjuku",
+      "name": "Hotel Sunroute Plaza Shinjuku 新宿灿路都广场大饭店",
+      "addr": "2-3-1 Yoyogi, Shibuya-ku, Tokyo",
       "checkin": "2026-12-28",
-      "checkout": "2026-12-31",
-      "nights": 3,
-      "phone": "03-3226-5489"
+      "checkout": "2027-01-01",
+      "nights": 4,
+      "phone": "03-3375-1111",
+      "note": "新宿站南口步行约 3–5 分钟；12/28–12/31 连住 4 晚"
     },
     {
       "id": "hotel_ginnan",
       "name": "Hotel Ginnan ホテル銀杏",
       "addr": "2-15-4 Tsukiji, Chuo-ku, Tokyo",
-      "checkin": "2026-12-31",
+      "checkin": "2027-01-01",
       "checkout": "2027-01-03",
-      "nights": 3,
+      "nights": 2,
       "phone": "—"
     }
   ],
@@ -665,7 +666,7 @@
       "weekday": "周一",
       "city": "东京",
       "title": "河口湖 → 新宿",
-      "hotel": "via_inn",
+      "hotel": "hotel_sunroute_shinjuku",
       "route": [
         "haostay",
         "arakura_sengen_park",
@@ -673,7 +674,7 @@
         "haostay",
         "kawaguchiko_station",
         "shinjuku_station",
-        "via_inn"
+        "hotel_sunroute_shinjuku"
       ],
       "items": [
         {
@@ -782,7 +783,7 @@
         {
           "time": "14:55",
           "title": "抵达バスタ新宿",
-          "desc": "14:55 到バスタ新宿（南口）；VIA INN 步行约 8 分钟，15:00 后可入住。",
+          "desc": "14:55 到バスタ新宿（南口）；Hotel Sunroute Plaza Shinjuku 步行约 3–5 分钟，15:00 后可入住。",
           "icon": "hotel",
           "id": "d05-03",
           "flex": "flexible",
@@ -791,15 +792,15 @@
         },
         {
           "time": "15:15",
-          "title": "入住 VIA INN 新宿",
-          "desc": "地址：新宿区新宿 5-11-16，离新宿三丁目站最近。",
+          "title": "入住 Hotel Sunroute Plaza Shinjuku",
+          "desc": "地址：涩谷区代代木 2-3-1（新宿站南口步行约 3–5 分钟）。",
           "icon": "hotel",
           "id": "d05-06",
           "flex": "fixed",
           "locked": true,
           "uid": "act_ad4447fddb8142e59773aacf2d2c7c5c",
           "legacyId": "d05-06",
-          "booking_id": "hotel-via-inn"
+          "booking_id": "hotel-sunroute-shinjuku"
         },
         {
           "time": "16:00",
@@ -814,7 +815,7 @@
         {
           "time": "18:30",
           "title": "晚餐 + 早点休息",
-          "desc": "接下来 5 晚都住这里，可把大件行李整理好。",
+          "desc": "接下来 4 晚都住 Hotel Sunroute Plaza Shinjuku（12/28–12/31），可把大件行李整理好。",
           "icon": "food",
           "id": "d05-07",
           "flex": "flexible",
@@ -837,13 +838,13 @@
       "weekday": "周二",
       "city": "东京",
       "title": "明治神宫 · 涩谷 · 新宿御苑（注意休园）",
-      "hotel": "via_inn",
+      "hotel": "hotel_sunroute_shinjuku",
       "route": [
-        "via_inn",
+        "hotel_sunroute_shinjuku",
         "meiji_jingu",
         "shibuya_crossing",
         "shinjuku_gyoen",
-        "via_inn"
+        "hotel_sunroute_shinjuku"
       ],
       "items": [
         {
@@ -908,13 +909,13 @@
       "weekday": "周三",
       "city": "东京",
       "title": "浅草 · 上野 · 秋叶原",
-      "hotel": "via_inn",
+      "hotel": "hotel_sunroute_shinjuku",
       "route": [
-        "via_inn",
+        "hotel_sunroute_shinjuku",
         "sensoji",
         "ueno_park",
         "akihabara",
-        "via_inn"
+        "hotel_sunroute_shinjuku"
       ],
       "items": [
         {
@@ -979,18 +980,18 @@
       "weekday": "周四",
       "city": "东京",
       "title": "筑地场外市场 · 银座 · 跨年",
-      "hotel": "hotel_ginnan",
+      "hotel": "hotel_sunroute_shinjuku",
       "route": [
-        "via_inn",
+        "hotel_sunroute_shinjuku",
         "tsukiji",
         "ginza",
-        "hotel_ginnan"
+        "hotel_sunroute_shinjuku"
       ],
       "items": [
         {
           "time": "07:30",
-          "title": "新宿退房 → 筑地酒店寄存",
-          "desc": "先到 Hotel Ginnan 寄存行李，再逛市场。新宿→筑地约 20–25 分钟。",
+          "title": "新宿酒店 → 筑地场外市场",
+          "desc": "从 Hotel Sunroute Plaza Shinjuku 出发，乘地铁到筑地约 20–25 分钟；今天不退房，晚上仍回新宿。",
           "icon": "train",
           "transit": "地铁",
           "id": "d08-01",
@@ -1030,15 +1031,15 @@
         },
         {
           "time": "15:00",
-          "title": "入住 Hotel Ginnan",
-          "desc": "地址：中央区筑地 2-15-4。确认明早 04:45 出租车及凌晨退房方式。",
+          "title": "回 Hotel Sunroute Plaza Shinjuku 休息 / 放行李",
+          "desc": "12/28 已入住，跨年夜仍住这里（1/1 退房）；地址：涩谷区代代木 2-3-1，新宿站南口步行约 3–5 分钟。",
           "icon": "hotel",
           "id": "d08-05",
           "flex": "fixed",
           "locked": true,
           "uid": "act_208597038fc848659e7ed2484c16425a",
           "legacyId": "d08-05",
-          "booking_id": "hotel-ginnan"
+          "booking_id": "hotel-sunroute-shinjuku"
         },
         {
           "time": "19:00",
@@ -1062,9 +1063,9 @@
         }
       ],
       "tips": [
-        "12/31 从新宿换到筑地，先把行李寄到 Hotel Ginnan，别拖着箱子逛市场",
+        "12/28–12/31 连住 Hotel Sunroute Plaza Shinjuku（新宿站南口步行约 3–5 分钟），跨年夜也回新宿，不用拖着行李换酒店",
         "筑地场外市场 12/31 营业但 1/1–1/3 多数店铺休息",
-        "跨年夜地铁部分线路通宵运行，但极拥挤；回筑地比回新宿近"
+        "跨年夜地铁部分线路通宵运行，但极拥挤；今晚回新宿的 Hotel Sunroute Plaza Shinjuku"
       ]
     },
     {
@@ -1358,30 +1359,32 @@
       "addr": "2793 Kawaguchi, Fujikawaguchiko, Yamanashi"
     },
     {
-      "id": "hotel-via-inn",
+      "id": "hotel-sunroute-shinjuku",
       "type": "hotel",
-      "title": "VIA INN 新宿",
+      "title": "Hotel Sunroute Plaza Shinjuku 新宿灿路都广场大饭店",
       "date": "2026-12-28",
-      "endDate": "2026-12-31",
-      "status": "confirmed",
+      "endDate": "2027-01-01",
+      "status": "planned",
       "locked": true,
-      "source": "酒店确认单",
-      "booking_id": "hotel-via-inn",
-      "place_id": "via_inn",
-      "addr": "5-11-16 Shinjuku, Shinjuku-ku, Tokyo"
+      "source": "用户指定改住",
+      "booking_id": "hotel-sunroute-shinjuku",
+      "place_id": "hotel_sunroute_shinjuku",
+      "addr": "2-3-1 Yoyogi, Shibuya-ku, Tokyo",
+      "statusNote": "12/28 入住、1/1 退房，共 4 晚"
     },
     {
       "id": "hotel-ginnan",
       "type": "hotel",
       "title": "Hotel Ginnan ホテル銀杏",
-      "date": "2026-12-31",
+      "date": "2027-01-01",
       "endDate": "2027-01-03",
       "status": "planned",
       "locked": true,
       "source": "待确认改住筑地",
       "booking_id": "hotel-ginnan",
       "place_id": "hotel_ginnan",
-      "addr": "2-15-4 Tsukiji, Chuo-ku, Tokyo"
+      "addr": "2-15-4 Tsukiji, Chuo-ku, Tokyo",
+      "statusNote": "1/1 入住、1/3 退房，共 2 晚"
     },
     {
       "id": "bus-kawaguchiko",

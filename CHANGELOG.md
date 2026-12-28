@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.29.0 — 2026-12-28（12/28–12/31 改住 Hotel Sunroute Plaza Shinjuku）
+
+- **住宿数据**：`data/itinerary.json` 的 `hotels` 移除 VIA INN 新宿，新增 `hotel_sunroute_shinjuku`「Hotel Sunroute Plaza Shinjuku 新宿灿路都广场大饭店」（地址 2-3-1 Yoyogi, Shibuya-ku, Tokyo，电话 03-3375-1111，2026-12-28 入住、2027-01-01 退房，共 4 晚）；`hotel_ginnan` 改为 2027-01-01–2027-01-03 共 2 晚，避免与 12/31 住宿重叠。
+- **每日住宿**：12/28、12/29、12/30、12/31 的 `hotel` 与 `route` 全部改指向 `hotel_sunroute_shinjuku`；12/28 抵达バスタ新宿、入住项与晚餐说明改为新酒店步行/地址；12/31 移除「新宿退房 → 筑地酒店寄存」「入住 Hotel Ginnan」等旧住宿安排，改为从新宿酒店出发去筑地、回新酒店休息放行李，并更新跨年当晚回新宿的提示。
+- **订单与地点**：`bookings` 中 `hotel-via-inn` 替换为 `hotel-sunroute-shinjuku`（place_id `hotel_sunroute_shinjuku`，12/28–1/1，状态 `planned`、来源「用户指定改住」）；`hotel-ginnan` 改为 2027-01-01–2027-01-03 并补 2 晚备注；`data/places.json` 替换为新酒店坐标（人工估算）与地址，`scripts/geocode.py`、`templates/template.html` 的新宿酒店标签、别名与 noBroad 同步更新；`scripts/analyze_route.py` 酒店集合与两处 1/1 换酒店分析文案同步；`PREFERENCES.md`、`data/guide.json` 的旧住宿说明同步更新。
+- **保留项**：其他日期（含 1/1、1/2 既有活动）、非住宿订单、`AI_ENABLED=False`、点击日程直接编辑、版本徽章、多人同步、概览页、卡片/简报/历史切换、共同支付等功能未改动；未手动修改生成 HTML。
+- **验证状态**：当前环境无 Bash，未执行 `python scripts/analyze_route.py && python scripts/build_site.py`、3 个白名单测试或截图预览；未手动修改 `web/index.html` 与 `日本行程-2026.html`，待执行器构建验证；未 Commit / Push / Deploy。地址/步行时间/电话为酒店公开信息参考，未实时联网核验。
+
 ## v0.28.0 — 2026-12-26（记账付款人新增「共同支付」）
 
 - **付款人选项**：记账弹层（新增 / 编辑 / 管家草稿确认）的「付款人」新增「共同支付」（存储值 `joint`），默认仍为当前成员；原 `m1` / `m2` 选项与默认值不变。

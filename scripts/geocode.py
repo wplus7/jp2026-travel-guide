@@ -38,7 +38,7 @@ QUERIES = {
     "music_forest": ["河口湖音楽と森の美術館", "山梨県富士河口湖町河口3077-20"],
     "ropeway": ["河口湖天上山公園", "カチカチ山ロープウェイ"],
     "shinjuku_station": ["新宿駅"],
-    "via_inn": ["ヴィアイン新宿", "東京都新宿区新宿5-11-16"],
+    "hotel_sunroute_shinjuku": ["Hotel Sunroute Plaza Shinjuku", "東京都渋谷区代々木2-3-1"],
     "meiji_jingu": ["明治神宮"],
     "shibuya_crossing": ["渋谷スクランブル交差点"],
     "shinjuku_gyoen": ["新宿御苑"],
@@ -63,6 +63,7 @@ MANUAL = {
     "tenguyama_ropeway": {"lat": 43.187900, "lon": 140.993200, "note": "小樽市最上 天狗山ロープウェイ，人工估算，待核对"},
     "music_forest": {"lat": 35.517700, "lon": 138.766500, "note": "河口湖畔河口3077-20，人工估算"},
     "hotel_ginnan": {"lat": 35.668100, "lon": 139.772300, "note": "築地2-15-4，筑地站步行2分钟，人工估算"},
+    "hotel_sunroute_shinjuku": {"lat": 35.687500, "lon": 139.700400, "note": "渋谷区代々木2-3-1，新宿站南口步行约 3–5 分钟，人工估算"},
 }
 
 NAMES = {
@@ -73,7 +74,7 @@ NAMES = {
     "sakaimachi": "堺町通り", "kitaichi_glass": "北一硝子",
     "otaru_musicbox": "小樽音乐盒堂", "hnd": "羽田机场", "kawaguchiko": "河口湖",
     "haostay": "HAOSTAY 河口湖", "oishi_park": "大石公园", "music_forest": "河口湖音乐之森美术馆",
-    "ropeway": "天上山公园缆车", "shinjuku_station": "新宿站", "via_inn": "VIA INN 新宿",
+    "ropeway": "天上山公园缆车", "shinjuku_station": "新宿站", "hotel_sunroute_shinjuku": "Hotel Sunroute Plaza Shinjuku 新宿灿路都广场大饭店",
     "meiji_jingu": "明治神宫", "shibuya_crossing": "涩谷十字路口", "shinjuku_gyoen": "新宿御苑",
     "sensoji": "浅草寺", "ueno_park": "上野公园", "akihabara": "秋叶原", "tsukiji": "筑地场外市场",
     "ginza": "银座", "disneyland": "东京迪士尼乐园", "disneysea": "东京迪士尼海洋",

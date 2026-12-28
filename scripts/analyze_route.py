@@ -25,7 +25,7 @@ OUT_JSON = BASE / "analysis" / "route_analysis.json"
 OUT_MD = BASE / "analysis" / "route_analysis.md"
 
 AIRPORTS = {"hkg", "cts", "hnd", "nrt"}
-HOTELS = {"otaru_korakuen", "haostay", "via_inn", "hotel_ginnan"}
+HOTELS = {"otaru_korakuen", "haostay", "hotel_sunroute_shinjuku", "hotel_ginnan"}
 HUBS = AIRPORTS | HOTELS
 WALK_SPEED = 4.5      # km/h
 TRANSIT_SPEED = 22.0  # km/h（含等待）
@@ -34,9 +34,9 @@ ROAD_FACTOR = 1.3     # 直线距离 → 实际路程的经验系数
 # 坐标算不出来的跨天问题，人工核对后写死，供页面展示
 FINDINGS = [
     {"tag": "跨天 · 约 16 km", "title": "12/31 与 1/2 的筑地重复往返",
-     "desc": "12/31 从新宿往返筑地/银座，1/2 又要把行李搬到筑地。若酒店可改，建议 12/31 起住 Hotel Ginnan：省一次往返，1/1–1/2 去迪士尼也更近。"},
-    {"tag": "行李", "title": "1/2 换酒店 + 迪士尼海洋",
-     "desc": "全程最累的一天。建议 1/1 晚把大件行李用宅急便寄到 Hotel Ginnan（约 ¥2,000，次日达），1/2 只带随身包去舞滨。"},
+     "desc": "12/28–12/31 住新宿 Hotel Sunroute Plaza Shinjuku，12/31 往返筑地/银座；1/1 起换住筑地 Hotel Ginnan，1/1–1/2 去迪士尼也更近。"},
+    {"tag": "行李", "title": "1/1 换酒店 + 迪士尼乐园",
+     "desc": "1/1 从新宿换到筑地 Hotel Ginnan，建议只带随身包去舞滨，大件行李先寄存或寄到 Hotel Ginnan（约 ¥2,000，次日达）。"},
     {"tag": "已优化 · 省 2.8 km", "title": "12/27 河口湖改为顺时针",
      "desc": "大石公园（上午顺光）→ 音乐之森 → 天上山缆车（16:40 日落）→ 酒店，不再东西折返。"},
     {"tag": "行程失效", "title": "12/29 新宿御苑休园",
@@ -216,9 +216,9 @@ def main() -> None:
         "",
         "## 人工结论（坐标算不出来的部分）",
         "",
-        "1. **12/31 筑地—银座 与 1/2 换酒店到筑地重复**：12/31 从新宿往返筑地/银座约 16 km，"
-        "1/2 又要把行李搬到筑地。若酒店可改，建议 12/31 起住筑地，省一次往返，1/1–1/2 去迪士尼也更近。",
-        "2. **1/2 换酒店 + 迪士尼海洋**是全程最累的一天，行李建议用宅急便直送 Hotel Ginnan。",
+        "1. **12/31 筑地—银座 与 1/1 换酒店到筑地重复**：12/28–12/31 住新宿 Hotel Sunroute Plaza Shinjuku，"
+        "12/31 往返筑地/银座约 16 km；1/1 起换住筑地 Hotel Ginnan，1/1–1/2 去迪士尼也更近。",
+        "2. **1/1 换酒店 + 迪士尼乐园**行李建议用宅急便直送 Hotel Ginnan，1/1 只带随身包去舞滨。",
         "3. **12/26 河口湖往返**是富士山支线，单程 2.5–3 小时，属必要成本，不是回头路。",
         "4. **小樽 → 新千岁**经札幌顺路，无回头路。",
         "5. **12/29 新宿御苑年末休园（12/29–1/3）**，该点应删除或改为代代木公园。",

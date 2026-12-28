@@ -151,13 +151,13 @@
     "source": "OpenStreetMap/Nominatim",
     "display_name": "新宿駅;3番出入口, 西新宿一丁目, 西新宿, 新宿区, 东京都/東京都, 160-0023, 日本"
   },
-  "via_inn": {
-    "id": "via_inn",
-    "name": "VIA INN 新宿",
-    "lat": 35.693326,
-    "lon": 139.707415,
-    "source": "OpenStreetMap/Nominatim",
-    "display_name": "ヴィアイン新宿, 新宿五丁目, 新宿区, 東京都"
+  "hotel_sunroute_shinjuku": {
+    "id": "hotel_sunroute_shinjuku",
+    "name": "Hotel Sunroute Plaza Shinjuku 新宿灿路都广场大饭店",
+    "lat": 35.687500,
+    "lon": 139.700400,
+    "source": "manual",
+    "display_name": "東京都渋谷区代々木2-3-1（新宿站南口，人工估算）"
   },
   "meiji_jingu": {
     "id": "meiji_jingu",
