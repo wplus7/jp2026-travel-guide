@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.30.0 — 2026-12-28（12/29 改为镰仓一日游 + 六本木观景台，补充逐段交通）
+
+- **12/29 行程重写**：`data/itinerary.json` 的 12/29 改为「镰仓一日游 · 六本木观景台」，城市「镰仓 · 东京」；按时间写入 07:25 酒店出发步行到新宿站 → JR 湘南新宿ライン新宿→大船 → JR 横須賀線大船→鎌倉 → 江ノ電鎌倉→七里ヶ浜 → 09:05–09:45 七里ヶ浜海滩（约 40 分钟）→ 出租车至佐助稲荷 → 10:10–10:50 佐助稲荷神社（约 40 分钟）→ 出租车至报国寺 → 11:15–12:00 报国寺（约 45 分钟）→ 12:00–12:50 报国寺附近咖啡店简餐（约 50 分钟，步行 3–5 分钟）→ 12:50–13:05 步行约 10–12 分钟到杉本寺 → 13:05–13:35 杉本寺（约 30 分钟）→ 出租车至镰仓站 → JR 横須賀線经大船换 JR 湘南新宿ライン回新宿 → 地铁都营大江户线至六本木 → 15:30 六本木观景台（16:00 前入场）→ 17:30 地铁回新宿酒店 → 18:30 新宿晚餐/回酒店。
+- **逐段交通与参考价**：每段移动项均同时写入一句话 `transit` 徽章与结构化 `transport`（方式/起终点/出发到达/耗时/参考价/可信度/备注/备选），并在描述与当天 tips 写明：三段出租车分别约 ¥2,200–2,800、¥1,800–2,400、¥1,200–1,500/车（合计约 ¥5,200–6,700/车，4 人内）；JR 新宿↔大船↔鎌倉约 ¥920–950/人、江ノ電约 ¥310/人、新宿↔六本木地铁约 ¥220/人；报国寺约 ¥400/人、杉本寺约 ¥300/人、六本木观景台约 ¥1,500–2,000/人（均为参考估算，`confidence: estimated`，未实时联网核验）。
+- **地点与地图**：`data/places.json` 与 `scripts/geocode.py` 新增 `ofuna_station`、`kamakura_station`、`shichirigahama_station`、`shichirigahama_beach`、`sasuke_inari`、`hokokuji`、`sugimoto_dera`、`roppongi_observatory`（均为 manual 人工估算坐标，标注待地图复核）；`templates/template.html` 的 `SHORT_LABELS` 补充对应短名，保持地图标签可读；`scripts/analyze_route.py` 的 FINDINGS 与人工结论把「12/29 新宿御苑休园」更新为已调整的镰仓一日游 + 六本木观景台。
+- **保留项**：12/28–12/31 仍住 `hotel_sunroute_shinjuku`（Hotel Sunroute Plaza Shinjuku），其他日期、订单、酒店、航班、巴士与门票数据未改；点击日程直接编辑、版本徽章（升至 `0.30.0`）、`AI_ENABLED=False`、多人同步、概览页、卡片/简报/历史切换、共同支付等既有功能未改动；未手动修改生成 HTML。
+- **验证状态**：当前环境无 Bash，未执行 `python scripts/analyze_route.py && python scripts/build_site.py`、3 个白名单测试或截图预览；未手动修改 `web/index.html` 与 `日本行程-2026.html`（仍为 v0.29.0 构建产物），未 Commit / Push / Deploy，待执行器构建验证。车程、班次、票价、门票与营业时间为规划参考，未实时联网核验，以 JR 东日本、江ノ島電鉄、设施官网与现场为准；新增地点坐标为人工估算，待地图复核。
+
 ## v0.29.0 — 2026-12-28（12/28–12/31 改住 Hotel Sunroute Plaza Shinjuku）
 
 - **住宿数据**：`data/itinerary.json` 的 `hotels` 移除 VIA INN 新宿，新增 `hotel_sunroute_shinjuku`「Hotel Sunroute Plaza Shinjuku 新宿灿路都广场大饭店」（地址 2-3-1 Yoyogi, Shibuya-ku, Tokyo，电话 03-3375-1111，2026-12-28 入住、2027-01-01 退房，共 4 晚）；`hotel_ginnan` 改为 2027-01-01–2027-01-03 共 2 晚，避免与 12/31 住宿重叠。

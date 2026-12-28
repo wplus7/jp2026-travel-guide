@@ -318,5 +318,69 @@
     "lon": 138.7686,
     "source": "OpenStreetMap/Nominatim",
     "display_name": "河口湖駅, 富士河口湖町, 南都留郡, 山梨県"
+  },
+  "ofuna_station": {
+    "id": "ofuna_station",
+    "name": "大船站",
+    "lat": 35.3534,
+    "lon": 139.5384,
+    "source": "manual",
+    "display_name": "神奈川県鎌倉市大船（JR 大船駅，人工估算，待地图复核）"
+  },
+  "kamakura_station": {
+    "id": "kamakura_station",
+    "name": "镰仓站",
+    "lat": 35.3191,
+    "lon": 139.5503,
+    "source": "manual",
+    "display_name": "神奈川県鎌倉市小町（JR/江ノ電 鎌倉駅，人工估算，待地图复核）"
+  },
+  "shichirigahama_station": {
+    "id": "shichirigahama_station",
+    "name": "七里ヶ浜站",
+    "lat": 35.3066,
+    "lon": 139.5104,
+    "source": "manual",
+    "display_name": "神奈川県鎌倉市七里ガ浜（江ノ電 七里ヶ浜駅，人工估算，待地图复核）"
+  },
+  "shichirigahama_beach": {
+    "id": "shichirigahama_beach",
+    "name": "七里ヶ浜海滩",
+    "lat": 35.3052,
+    "lon": 139.5133,
+    "source": "manual",
+    "display_name": "神奈川県鎌倉市七里ガ浜東（七里ヶ浜海岸，人工估算，待地图复核）"
+  },
+  "sasuke_inari": {
+    "id": "sasuke_inari",
+    "name": "佐助稲荷神社",
+    "lat": 35.3177,
+    "lon": 139.5367,
+    "source": "manual",
+    "display_name": "神奈川県鎌倉市佐助2丁目（佐助稲荷神社，人工估算，待地图复核）"
+  },
+  "hokokuji": {
+    "id": "hokokuji",
+    "name": "报国寺（竹寺）",
+    "lat": 35.3202,
+    "lon": 139.5684,
+    "source": "manual",
+    "display_name": "神奈川県鎌倉市浄明寺2-7-4（報国寺，人工估算，待地图复核）"
+  },
+  "sugimoto_dera": {
+    "id": "sugimoto_dera",
+    "name": "杉本寺",
+    "lat": 35.3298,
+    "lon": 139.5658,
+    "source": "manual",
+    "display_name": "神奈川県鎌倉市二階堂903（杉本寺，人工估算，待地图复核）"
+  },
+  "roppongi_observatory": {
+    "id": "roppongi_observatory",
+    "name": "六本木观景台（TOKYO CITY VIEW）",
+    "lat": 35.6605,
+    "lon": 139.7293,
+    "source": "manual",
+    "display_name": "東京都港区六本木6-10-1 六本木ヒルズ森タワー52F（東京シティビュー，人工估算，待地图复核）"
   }
 }

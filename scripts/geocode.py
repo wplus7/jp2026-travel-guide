@@ -51,6 +51,14 @@ QUERIES = {
     "disneysea": ["東京ディズニーシー"],
     "nrt": ["成田国際空港"],
     "hotel_ginnan": ["ホテル銀杏 築地", "東京都中央区築地2-15-4"],
+    "ofuna_station": ["大船駅", "JR大船駅 鎌倉"],
+    "kamakura_station": ["鎌倉駅", "江ノ電鎌倉駅"],
+    "shichirigahama_station": ["七里ヶ浜駅", "江ノ電七里ヶ浜駅"],
+    "shichirigahama_beach": ["七里ヶ浜海岸", "七里ガ浜 海岸 鎌倉"],
+    "sasuke_inari": ["佐助稲荷神社", "鎌倉市佐助 佐助稲荷"],
+    "hokokuji": ["報国寺 鎌倉", "鎌倉市浄明寺2-7-4"],
+    "sugimoto_dera": ["杉本寺 鎌倉", "鎌倉市二階堂903"],
+    "roppongi_observatory": ["東京シティビュー 六本木ヒルズ", "六本木ヒルズ森タワー 52階"],
 }
 
 # Nominatim 查不到时的兜底坐标（人工核对，标注 manual）
@@ -64,6 +72,14 @@ MANUAL = {
     "music_forest": {"lat": 35.517700, "lon": 138.766500, "note": "河口湖畔河口3077-20，人工估算"},
     "hotel_ginnan": {"lat": 35.668100, "lon": 139.772300, "note": "築地2-15-4，筑地站步行2分钟，人工估算"},
     "hotel_sunroute_shinjuku": {"lat": 35.687500, "lon": 139.700400, "note": "渋谷区代々木2-3-1，新宿站南口步行约 3–5 分钟，人工估算"},
+    "ofuna_station": {"lat": 35.353400, "lon": 139.538400, "note": "JR 大船駅，人工估算，待地图复核"},
+    "kamakura_station": {"lat": 35.319100, "lon": 139.550300, "note": "JR/江ノ電 鎌倉駅，人工估算，待地图复核"},
+    "shichirigahama_station": {"lat": 35.306600, "lon": 139.510400, "note": "江ノ電 七里ヶ浜駅，人工估算，待地图复核"},
+    "shichirigahama_beach": {"lat": 35.305200, "lon": 139.513300, "note": "七里ヶ浜海岸，人工估算，待地图复核"},
+    "sasuke_inari": {"lat": 35.317700, "lon": 139.536700, "note": "鎌倉市佐助2丁目 佐助稲荷神社，人工估算，待地图复核"},
+    "hokokuji": {"lat": 35.320200, "lon": 139.568400, "note": "鎌倉市浄明寺2-7-4 報国寺，人工估算，待地图复核"},
+    "sugimoto_dera": {"lat": 35.329800, "lon": 139.565800, "note": "鎌倉市二階堂903 杉本寺，人工估算，待地图复核"},
+    "roppongi_observatory": {"lat": 35.660500, "lon": 139.729300, "note": "六本木ヒルズ森タワー52F 東京シティビュー，人工估算，待地图复核"},
 }
 
 NAMES = {
@@ -79,6 +95,10 @@ NAMES = {
     "sensoji": "浅草寺", "ueno_park": "上野公园", "akihabara": "秋叶原", "tsukiji": "筑地场外市场",
     "ginza": "银座", "disneyland": "东京迪士尼乐园", "disneysea": "东京迪士尼海洋",
     "nrt": "成田机场", "hotel_ginnan": "Hotel Ginnan 筑地",
+    "ofuna_station": "大船站", "kamakura_station": "镰仓站",
+    "shichirigahama_station": "七里ヶ浜站", "shichirigahama_beach": "七里ヶ浜海滩",
+    "sasuke_inari": "佐助稲荷神社", "hokokuji": "报国寺（竹寺）",
+    "sugimoto_dera": "杉本寺", "roppongi_observatory": "六本木观景台（TOKYO CITY VIEW）",
 }
 
 

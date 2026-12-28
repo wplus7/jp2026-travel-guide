@@ -5,7 +5,7 @@
     "traveler": "王嘉琪",
     "start": "2026-12-24",
     "end": "2027-01-03",
-    "version": "0.29.0",
+    "version": "0.30.0",
     "source": "TravelItinerary.pdf (签证行程单)",
     "updated": "2026-12-28",
     "pending": [
@@ -836,72 +836,385 @@
     {
       "date": "2026-12-29",
       "weekday": "周二",
-      "city": "东京",
-      "title": "明治神宫 · 涩谷 · 新宿御苑（注意休园）",
+      "city": "镰仓 · 东京",
+      "title": "镰仓一日游 · 六本木观景台",
       "hotel": "hotel_sunroute_shinjuku",
       "route": [
         "hotel_sunroute_shinjuku",
-        "meiji_jingu",
-        "shibuya_crossing",
-        "shinjuku_gyoen",
+        "shinjuku_station",
+        "ofuna_station",
+        "kamakura_station",
+        "shichirigahama_beach",
+        "sasuke_inari",
+        "hokokuji",
+        "sugimoto_dera",
+        "roppongi_observatory",
         "hotel_sunroute_shinjuku"
       ],
       "items": [
         {
-          "time": "09:00",
-          "title": "明治神宫",
-          "desc": "都内最神圣的森林，参道很长。12 月底仍有余叶，清晨人少。",
-          "icon": "temple",
-          "id": "d06-01",
-          "flex": "flexible",
-          "uid": "act_9358d30999834a4f81715140a12e26a9",
-          "legacyId": "d06-01"
+          "time": "07:25",
+          "title": "酒店出发 · 步行到新宿站",
+          "desc": "从 Hotel Sunroute Plaza Shinjuku 步行约 3–5 分钟到 JR 新宿站南口/新南口，按指示牌进站；提前确认 IC 卡余额（Suica/PASMO 可用），目标搭 07:35 前后的 JR 湘南新宿ライン。",
+          "transit": "步行 3–5 分钟",
+          "transport": {
+            "mode": "步行",
+            "from": "Hotel Sunroute Plaza Shinjuku",
+            "to": "新宿站",
+            "depart": "07:25",
+            "arrive": "07:30",
+            "duration_min": 5,
+            "cost_jpy": 0,
+            "status": "planned",
+            "confidence": "estimated",
+            "source": "酒店地址与步行时间参考，未实时联网核验",
+            "note": "新宿站较大，认准南口/新南口指示；步行约 3–5 分钟。"
+          },
+          "icon": "train",
+          "id": "d06-11",
+          "flex": "fixed",
+          "uid": "act_6a1f0c2e4b7d48a9b1c3d5e7f9012345"
         },
         {
-          "time": "11:00",
-          "title": "原宿 竹下通 / 表参道",
-          "desc": "可丽饼、古着、表参道建筑巡礼。午餐在表参道或涩谷。",
-          "icon": "shop",
-          "id": "d06-02",
-          "flex": "flexible",
-          "uid": "act_c34ab4009672445abe30bf41c80d20fd",
-          "legacyId": "d06-02"
+          "time": "07:35",
+          "title": "JR 湘南新宿ライン 新宿 → 大船",
+          "desc": "新宿站乘 JR 湘南新宿ライン（小田原/逗子方向，站台与班次以现场显示为准）约 50–55 分钟到大船站；自由席参考 ¥920–950/人（IC，以现场票价为准）。若衔接不顺，可在同一站改乘 JR 横須賀線，整体约 1 小时。",
+          "transit": "JR 湘南新宿ライン 约 50–55 分钟 · 约 ¥920–950/人",
+          "transport": {
+            "mode": "JR 湘南新宿ライン",
+            "from": "新宿站",
+            "to": "大船站",
+            "depart": "07:35",
+            "arrive": "08:30",
+            "duration_min": 55,
+            "cost_jpy": 950,
+            "status": "planned",
+            "confidence": "estimated",
+            "source": "车程/票价估算，班次与站台未实时联网核验",
+            "note": "自由席参考 ¥920–950/人（新宿→大船→鎌倉连续区间以现场计价为准）；具体班次以 JR 东日本现场显示为准。",
+            "alternatives": [
+              "JR 山手线到品川换 JR 横須賀線（约 1 小时，票价相近）"
+            ]
+          },
+          "icon": "train",
+          "id": "d06-12",
+          "flex": "fixed",
+          "uid": "act_7b2e1d3f5c8a49bad2c4e6f801234567"
         },
         {
-          "time": "13:30",
-          "title": "涩谷十字路口 + Shibuya Sky",
-          "desc": "Shibuya Sky 需提前订日落时段（16:00 左右），冬季日落约 16:40。",
+          "time": "08:35",
+          "title": "JR 横須賀線 大船 → 镰仓",
+          "desc": "大船站同站换乘 JR 横須賀線（久里浜/逗子方向）约 5–6 分钟到鎌倉站；跟着换乘指示牌走，约 08:40–08:45 抵达镰仓站。",
+          "transit": "JR 横須賀線 约 5–6 分钟",
+          "transport": {
+            "mode": "JR 横須賀線",
+            "from": "大船站",
+            "to": "鎌倉站",
+            "depart": "08:35",
+            "arrive": "08:41",
+            "duration_min": 6,
+            "cost_jpy": 0,
+            "status": "planned",
+            "confidence": "estimated",
+            "source": "车程估算，未实时联网核验",
+            "note": "大船同站换乘，约 5–6 分钟；票价按新宿→大船→鎌倉的 JR 连续区间计算，以现场为准。"
+          },
+          "icon": "train",
+          "id": "d06-13",
+          "flex": "fixed",
+          "uid": "act_8c3f2e4a6d9b4acbe3d5f70912345678"
+        },
+        {
+          "time": "08:45",
+          "title": "江ノ電 镰仓 → 七里ヶ浜",
+          "desc": "从 JR 镰仓站步行到江ノ電镰仓站，乘江ノ電（藤沢方向）约 22–25 分钟到七里ヶ浜站，参考 ¥310/人（IC 可刷，以现场为准）；出站步行约 3–5 分钟到海边，约 09:05 到七里ヶ浜海滩。江ノ電班次约 12 分钟 1 班，预留等车时间。",
+          "transit": "江ノ電 约 22–25 分钟 · 约 ¥310/人 + 步行 3–5 分钟",
+          "transport": {
+            "mode": "江ノ電",
+            "from": "鎌倉站（江ノ電）",
+            "to": "七里ヶ浜站",
+            "depart": "08:45",
+            "arrive": "09:08",
+            "duration_min": 23,
+            "cost_jpy": 310,
+            "status": "planned",
+            "confidence": "estimated",
+            "source": "车程/票价估算，未实时联网核验",
+            "note": "参考 ¥310/人，出站步行约 3–5 分钟到海边；班次与票价以江ノ島電鉄现场为准。",
+            "alternatives": [
+              "出租车 鎌倉站→七里ヶ浜 约 15 分钟，约 ¥2,500–3,000/车"
+            ]
+          },
+          "icon": "train",
+          "id": "d06-14",
+          "flex": "fixed",
+          "uid": "act_9d4a3f5b7e0c4bdcb4e6f80123456789"
+        },
+        {
+          "time": "09:05",
+          "title": "七里ヶ浜海滩 · 看海 / 富士山",
+          "desc": "停留约 40 分钟（09:05–09:45）。从七里ヶ浜站步行约 3–5 分钟到海边，晴天可望相模湾与富士山；冬季海边风大，注意帽子、手套与保暖。09:45 前回到路边准备叫出租车。",
+          "transit": "",
           "icon": "camera",
-          "id": "d06-03",
+          "id": "d06-15",
           "flex": "flexible",
-          "uid": "act_efbc2ca2fc604b1891fd2c4a506b52fe",
-          "legacyId": "d06-03"
+          "uid": "act_ae5b4a6c8f1d4cedc5f7f9123456789a"
         },
         {
-          "time": "16:30",
-          "title": "新宿御苑（原计划）",
-          "desc": "⚠️ 12/29–1/3 年末年始休园，且周一休园。此点建议改为代代木公园或直接回新宿。",
-          "icon": "warning",
-          "id": "d06-04",
-          "flex": "flexible",
-          "uid": "act_1550bfcf530e432d9d8c354ca0aa9860",
-          "legacyId": "d06-04"
+          "time": "09:45",
+          "title": "出租车 七里ヶ浜 → 佐助稲荷神社",
+          "desc": "从七里ヶ浜海滩路边叫出租车约 20 分钟，参考 ¥2,200–2,800/车（4 人内，以现场计价为准）；路边空车可能不多，建议用叫车 App 或请沿海店铺帮忙叫车，预留 5–10 分钟等车。预计 10:05–10:10 到佐助稲荷神社。",
+          "transit": "出租车 约 20 分钟 · 参考 ¥2,200–2,800/车",
+          "transport": {
+            "mode": "出租车",
+            "from": "七里ヶ浜海滩",
+            "to": "佐助稲荷神社",
+            "depart": "09:45",
+            "arrive": "10:05",
+            "duration_min": 20,
+            "cost_jpy": 2200,
+            "status": "planned",
+            "confidence": "estimated",
+            "source": "车程/车费估算，未实时联网核验",
+            "note": "参考 ¥2,200–2,800/车（4 人内）；路边可能需要等车/叫车，以现场计价为准。",
+            "alternatives": [
+              "江ノ電回鎌倉站再打车（绕路且耗时，不推荐）"
+            ]
+          },
+          "icon": "taxi",
+          "id": "d06-16",
+          "flex": "fixed",
+          "uid": "act_bf6c5b7d9a2e4dfed6f80123456789ab"
         },
         {
-          "time": "18:00",
-          "title": "新宿晚餐",
-          "desc": "推荐思出横丁、烧肉或百货地下美食。",
+          "time": "10:10",
+          "title": "佐助稲荷神社",
+          "desc": "停留约 40 分钟（10:10–10:50）。藏在山谷里的朱红鸟居参道，台阶较多，穿防滑鞋；免费参拜。10:50 回到入口叫出租车前往报国寺。",
+          "transit": "",
+          "icon": "temple",
+          "id": "d06-17",
+          "flex": "flexible",
+          "uid": "act_c07d6c8eab3f4e0fe70123456789abcd"
+        },
+        {
+          "time": "10:50",
+          "title": "出租车 佐助稲荷神社 → 报国寺",
+          "desc": "出租车约 15–20 分钟到报国寺，参考 ¥1,800–2,400/车（4 人内，以现场计价为准）；若一时无车，可请神社工作人员或附近店铺帮忙叫车。预计 11:05–11:15 到报国寺。",
+          "transit": "出租车 约 15–20 分钟 · 参考 ¥1,800–2,400/车",
+          "transport": {
+            "mode": "出租车",
+            "from": "佐助稲荷神社",
+            "to": "报国寺",
+            "depart": "10:50",
+            "arrive": "11:10",
+            "duration_min": 18,
+            "cost_jpy": 1800,
+            "status": "planned",
+            "confidence": "estimated",
+            "source": "车程/车费估算，未实时联网核验",
+            "note": "参考 ¥1,800–2,400/车（4 人内）；以现场计价为准。",
+            "alternatives": [
+              "步行约 35–45 分钟（时间紧不推荐）"
+            ]
+          },
+          "icon": "taxi",
+          "id": "d06-18",
+          "flex": "fixed",
+          "uid": "act_d18e7d9fbc4a5f10f8123456789abcde"
+        },
+        {
+          "time": "11:15",
+          "title": "报国寺（竹寺）",
+          "desc": "停留约 45 分钟（11:15–12:00）。以竹林和枯山水庭园闻名；拜观料参考 ¥400/人（抹茶/庭园另计，以现场为准）。先看竹林再逛庭园，12:00 前离开去附近咖啡店简餐。",
+          "transit": "",
+          "icon": "temple",
+          "id": "d06-19",
+          "flex": "flexible",
+          "uid": "act_e29f8e0acd5b60110923456789abcdef"
+        },
+        {
+          "time": "12:00",
+          "title": "报国寺附近咖啡店简餐",
+          "desc": "停留约 50 分钟（12:00–12:50）。从报国寺步行约 3–5 分钟到周边咖啡店/简餐（报国寺前、浄妙寺附近按现场营业情况选择）；简餐 + 咖啡参考 ¥1,200–2,000/人。12:50 前结账出发。",
+          "transit": "步行 3–5 分钟（报国寺附近）· 简餐约 50 分钟",
+          "transport": {
+            "mode": "步行",
+            "from": "报国寺",
+            "to": "报国寺附近咖啡店",
+            "depart": "12:00",
+            "arrive": "12:05",
+            "duration_min": 5,
+            "cost_jpy": 0,
+            "status": "planned",
+            "confidence": "estimated",
+            "source": "步行时间估算，店铺营业情况未实时联网核验",
+            "note": "报国寺周边咖啡店/简餐步行约 3–5 分钟；12:00–12:50 用餐，营业情况以现场为准。"
+          },
           "icon": "food",
-          "id": "d06-05",
+          "id": "d06-20",
           "flex": "flexible",
-          "uid": "act_2215a205941d4de594b1c5fb5ec3de82",
-          "legacyId": "d06-05"
+          "uid": "act_f3a09f1bde6c71121a3456789abcdef0"
+        },
+        {
+          "time": "12:50",
+          "title": "步行 报国寺附近 → 杉本寺",
+          "desc": "步行约 10–12 分钟到杉本寺；沿途有坡道与住宅区，跟着地图走，13:05 前抵达。",
+          "transit": "步行 约 10–12 分钟",
+          "transport": {
+            "mode": "步行",
+            "from": "报国寺附近咖啡店",
+            "to": "杉本寺",
+            "depart": "12:50",
+            "arrive": "13:02",
+            "duration_min": 12,
+            "cost_jpy": 0,
+            "status": "planned",
+            "confidence": "estimated",
+            "source": "步行时间估算，路线未实时联网核验",
+            "note": "步行约 10–12 分钟，以现场地图/路标为准。"
+          },
+          "icon": "train",
+          "id": "d06-21",
+          "flex": "fixed",
+          "uid": "act_04b1a02cef7d82132b456789abcdef01"
+        },
+        {
+          "time": "13:05",
+          "title": "杉本寺",
+          "desc": "停留约 30 分钟（13:05–13:35）。镰仓最古寺院之一，茅草屋顶山门与苔藓石阶；拜观料参考 ¥300/人（以现场为准）。13:35 在寺前打车去镰仓站。",
+          "transit": "",
+          "icon": "temple",
+          "id": "d06-22",
+          "flex": "flexible",
+          "uid": "act_15c2b13df08e93143c56789abcdef012"
+        },
+        {
+          "time": "13:35",
+          "title": "出租车 杉本寺 → 镰仓站",
+          "desc": "出租车约 10 分钟到镰仓站，参考 ¥1,200–1,500/车（4 人内，以现场计价为准）；预计 13:45–13:50 到站。若叫不到车，可步行约 20–25 分钟下山，但会压缩返回新宿和六本木的时间。",
+          "transit": "出租车 约 10 分钟 · 参考 ¥1,200–1,500/车",
+          "transport": {
+            "mode": "出租车",
+            "from": "杉本寺",
+            "to": "鎌倉站",
+            "depart": "13:35",
+            "arrive": "13:45",
+            "duration_min": 10,
+            "cost_jpy": 1200,
+            "status": "planned",
+            "confidence": "estimated",
+            "source": "车程/车费估算，未实时联网核验",
+            "note": "参考 ¥1,200–1,500/车（4 人内）；以现场计价为准。",
+            "alternatives": [
+              "步行约 20–25 分钟到鎌倉站（不赶时间可选）"
+            ]
+          },
+          "icon": "taxi",
+          "id": "d06-23",
+          "flex": "fixed",
+          "uid": "act_26d3c24e019fa4154d6789abcdef0123"
+        },
+        {
+          "time": "13:50",
+          "title": "JR 横須賀線 → 大船 → JR 湘南新宿ライン → 新宿",
+          "desc": "镰仓站乘 JR 横須賀線（东京/大船方向）约 5–6 分钟到大船，同站换 JR 湘南新宿ライン（新宿/池袋方向）约 50–55 分钟到新宿；全程约 1 小时 10 分钟，参考 ¥920–950/人（与去程分开计费，以现场票价为准）。预计 15:00–15:05 到新宿站。",
+          "transit": "JR 横須賀線 + JR 湘南新宿ライン 约 1 小时 10 分钟 · 约 ¥920–950/人",
+          "transport": {
+            "mode": "JR 横須賀線 → JR 湘南新宿ライン",
+            "from": "鎌倉站",
+            "to": "新宿站",
+            "depart": "13:50",
+            "arrive": "15:00",
+            "duration_min": 70,
+            "cost_jpy": 950,
+            "status": "planned",
+            "confidence": "estimated",
+            "source": "车程/票价估算，班次未实时联网核验",
+            "note": "鎌倉→大船换 JR 横須賀線，大船→新宿换 JR 湘南新宿ライン；参考 ¥920–950/人，班次以现场为准。"
+          },
+          "icon": "train",
+          "id": "d06-24",
+          "flex": "fixed",
+          "uid": "act_37e4d35f12a0b5165e789abcdef01234"
+        },
+        {
+          "time": "15:05",
+          "title": "地铁 新宿站 → 六本木站",
+          "desc": "新宿站乘都营大江户线直达六本木站约 10–12 分钟，参考 ¥220/人（IC 可刷，以现场为准）；出站步行约 5–8 分钟到六本木ヒルズ森タワー 52F 东京城市观景台（Tokyo City View）。预计 15:20–15:30 到，确保 16:00 前入场。",
+          "transit": "都营大江户线 约 10–12 分钟 · 约 ¥220/人 + 步行 5–8 分钟",
+          "transport": {
+            "mode": "地铁（都营大江户线）",
+            "from": "新宿站",
+            "to": "六本木站",
+            "depart": "15:05",
+            "arrive": "15:17",
+            "duration_min": 12,
+            "cost_jpy": 220,
+            "status": "planned",
+            "confidence": "estimated",
+            "source": "车程/票价估算，未实时联网核验",
+            "note": "都营大江户线直达约 10–12 分钟、约 ¥220/人；六本木站步行约 5–8 分钟到六本木ヒルズ展望台，目标 16:00 前入场。",
+            "alternatives": [
+              "JR 山手线到滨松町/地铁换乘，约 20–25 分钟"
+            ]
+          },
+          "icon": "train",
+          "id": "d06-25",
+          "flex": "fixed",
+          "uid": "act_48f5e46023b1c6176f89abcdef012345"
+        },
+        {
+          "time": "15:30",
+          "title": "六本木观景台（TOKYO CITY VIEW · 六本木ヒルズ）",
+          "desc": "16:00 前入场（目标 15:30–15:40 到 52F 检票）。东京城市观景台可看东京塔、涩谷/新宿天际线，天气好可远望富士山；12/29 东京日落约 16:40，建议先占窗边位置。门票参考约 ¥1,500–2,000/人（以官网/当日为准）；年末年始营业时间可能调整，出发前查官网。停留至 17:15–17:30。",
+          "transit": "",
+          "icon": "camera",
+          "id": "d06-26",
+          "flex": "flexible",
+          "uid": "act_5906f57134c2d718709abcdef0123456"
+        },
+        {
+          "time": "17:30",
+          "title": "地铁 六本木 → 新宿站 · 步行回酒店",
+          "desc": "从六本木ヒルズ步行约 5–8 分钟到六本木站，乘都营大江户线约 10–12 分钟回新宿站，再步行约 3–5 分钟回 Hotel Sunroute Plaza Shinjuku；参考 ¥220/人。若想在六本木吃晚餐，可稍晚再回酒店。",
+          "transit": "都营大江户线 约 10–12 分钟 · 约 ¥220/人 + 步行 3–8 分钟",
+          "transport": {
+            "mode": "地铁（都营大江户线）+ 步行",
+            "from": "六本木ヒルズ",
+            "to": "Hotel Sunroute Plaza Shinjuku",
+            "depart": "17:30",
+            "arrive": "17:55",
+            "duration_min": 25,
+            "cost_jpy": 220,
+            "status": "planned",
+            "confidence": "estimated",
+            "source": "车程/票价估算，未实时联网核验",
+            "note": "六本木站→新宿站约 10–12 分钟、约 ¥220/人，出站步行约 3–5 分钟回酒店；以现场为准。"
+          },
+          "icon": "train",
+          "id": "d06-27",
+          "flex": "flexible",
+          "uid": "act_6a17068245d3e81981abcdef01234567"
+        },
+        {
+          "time": "18:30",
+          "title": "新宿晚餐 / 回酒店",
+          "desc": "在新宿站周边吃晚餐（思出横丁、烧肉或百货地下美食），之后步行回 Hotel Sunroute Plaza Shinjuku；12/28–12/31 连住这里。",
+          "transit": "步行",
+          "icon": "food",
+          "id": "d06-28",
+          "flex": "flexible",
+          "uid": "act_7b28179356e4f91a92bcdef012345678"
         }
       ],
       "tips": [
-        "新宿御苑年末年始休园，这是行程里最需要调整的一点",
-        "Shibuya Sky 日落场次提前 2 周售罄，尽快订",
-        "明治神宫 12/31 深夜有初诣，人会非常多"
+        "12/29 改为镰仓一日游 + 六本木观景台：07:25 从 Hotel Sunroute Plaza Shinjuku 出发，步行到新宿站 → JR 湘南新宿ライン到 大船 → JR 横須賀線到 鎌倉 → 江ノ電到 七里ヶ浜；返程 鎌倉 → 大船 → 新宿，再地铁到六本木，目标 16:00 前到六本木观景台",
+        "三段出租车参考价：七里ヶ浜→佐助稲荷约 ¥2,200–2,800/车、佐助稲荷→报国寺约 ¥1,800–2,400/车、杉本寺→镰仓站约 ¥1,200–1,500/车，合计约 ¥5,200–6,700/车（4 人内）；路边/神社前可能需叫车等待，预留 5–10 分钟",
+        "JR + 江ノ電参考票价：新宿→大船→鎌倉约 ¥920–950/人、鎌倉→七里ヶ浜约 ¥310/人、返程约 ¥920–950/人、新宿→六本木地铁约 ¥220/人；均以现场票价/IC 卡扣费为准",
+        "景点门票/消费参考：报国寺拜观约 ¥400/人、杉本寺约 ¥300/人、报国寺附近咖啡简餐约 ¥1,200–2,000/人、六本木观景台约 ¥1,500–2,000/人；年末年始营业时间与票价请出发前查官方",
+        "六本木观景台目标 15:30–15:40 到、16:00 前入场；12/29 东京日落约 16:40，建议先占窗边位置，室内外温差大注意保暖",
+        "七里ヶ浜海边风大、佐助稲荷与杉本寺台阶多，穿防滑鞋并带帽子手套；大件行李留在 Hotel Sunroute Plaza Shinjuku，当天轻装往返",
+        "以上班次、车程与票价为规划参考，未实时联网核验；出发前用乘换案内确认 JR/江ノ電班次，以现场时刻表与计价为准"
       ]
     },
     {
