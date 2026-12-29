@@ -75,7 +75,7 @@ function ok(name, cond, detail) {
   current = 'init';
   await send('Page.navigate', {url: BASE + '#days'});
   await wait(900);
-  await ev(`try{['jp2026.money.v1','jp2026.money.queue.v1','jp2026.money.cursor.v1','jp2026.money.meta.v1','jp2026.member.v1'].forEach(k=>localStorage.removeItem(k))}catch(e){}`);
+  await ev(`try{['jp2026.money.v1','jp2026.money.seeds.v1','jp2026.money.queue.v1','jp2026.money.cursor.v1','jp2026.money.meta.v1','jp2026.member.v1'].forEach(k=>localStorage.removeItem(k))}catch(e){}`);
   await send('Page.reload');
   await wait(900);
 
@@ -123,8 +123,9 @@ function ok(name, cond, detail) {
   })()`);
   await wait(600);
   const saved = await json(`JSON.stringify((JSON.parse(localStorage.getItem('jp2026.money.v1')||'{"expenses":[]}').expenses||[]).map(e=>({title:e.title,note:e.note,baseMinor:e.baseMinor,deleted:!!e.deleted})))`);
-  ok('写入本地账本', Array.isArray(saved) && saved.length === 1 && saved[0].baseMinor === 1800, JSON.stringify(saved));
-  ok('标题按原文保存（未执行 HTML）', Array.isArray(saved) && saved[0]?.title === payload);
+  const addedRec = Array.isArray(saved) ? saved.find(e => e.baseMinor === 1800) : null;
+  ok('写入本地账本', Array.isArray(saved) && !!addedRec, JSON.stringify(saved));
+  ok('标题按原文保存（未执行 HTML）', addedRec?.title === payload);
   const xss = await ev(`window.__xss === 1`);
   ok('未执行注入脚本', xss !== true);
   const imgInDom = await ev(`!!document.querySelector('#moneyListRows img')`);
@@ -135,20 +136,26 @@ function ok(name, cond, detail) {
   await wait(900);
   await ev(`location.hash = '#money/list'`);
   await wait(400);
-  const afterReload = await json(`JSON.stringify({rows:document.querySelectorAll('#moneyListRows .money-row').length,txt:(document.querySelector('#moneyListRows .money-title')||{}).textContent||''})`);
-  ok('刷新后账目仍在', afterReload && afterReload.rows === 1 && afterReload.txt === payload, JSON.stringify(afterReload));
+  const afterReload = await json(`JSON.stringify({rows:document.querySelectorAll('#moneyListRows .money-row').length,hasSaved:[...document.querySelectorAll('#moneyListRows .money-title')].some(x=>x.textContent===${JSON.stringify(payload)})})`);
+  ok('刷新后账目仍在', afterReload && afterReload.rows >= 2 && afterReload.hasSaved === true, JSON.stringify(afterReload));
 
   // 3. 删除与撤销
   console.log('删除与撤销');
   current = 'delete';
-  await ev(`document.querySelector('#moneyListRows [data-del]').click()`);
+  await ev(`(()=>{
+    const rows=[...document.querySelectorAll('#moneyListRows .money-row')];
+    const row=rows.find(r=>(r.querySelector('.money-title')||{}).textContent===${JSON.stringify(payload)});
+    const btn=row&&row.closest('.swipe-wrap')?.querySelector('[data-del]');
+    if(btn) btn.click();
+    return btn ? 1 : 0;
+  })()`);
   await wait(400);
-  const del = await json(`JSON.stringify({deleted:JSON.parse(localStorage.getItem('jp2026.money.v1')).expenses[0].deleted,undo:!!document.querySelector('#toastAction')})`);
+  const del = await json(`JSON.stringify((()=>{const e=JSON.parse(localStorage.getItem('jp2026.money.v1')).expenses.find(x=>x.title===${JSON.stringify(payload)});return {deleted:!!e&&e.deleted===true,undo:!!document.querySelector('#toastAction')}})())`);
   ok('删除写入墓碑并显示撤销', del && del.deleted === true && del.undo === true, JSON.stringify(del));
   await ev(`document.querySelector('#toastAction').click()`);
   await wait(400);
-  const undone = await ev(`JSON.parse(localStorage.getItem('jp2026.money.v1')).expenses[0].deleted`);
-  ok('撤销后恢复', undone === false);
+  const undone = await ev(`(()=>{const e=JSON.parse(localStorage.getItem('jp2026.money.v1')).expenses.find(x=>x.title===${JSON.stringify(payload)});return e&&e.deleted===false})()`);
+  ok('撤销后恢复', undone === true);
 
   // 4. 双人结算：A 付 5000 平分，应显示 B 应付 A 2500
   console.log('结算');

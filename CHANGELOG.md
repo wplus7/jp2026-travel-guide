@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.32.0 — 2026-12-29（新增默认账目：12/29 烧鸟关东煮 ¥9,416 · 共同支付）
+
+- **源数据**：`data/itinerary.json` 新增顶层 `ledger.expenses`，按现有账本记录格式写入 1 笔：`date=2026-12-29`、`title="烧鸟关东煮"`、`category="food"`、`currency="JPY"`、`amountMinor=9416`、`rate=1`、`baseMinor=9416`、`payer="joint"`（共同支付）、`split={mode:"equal",aMinor:4708,bMinor:4708}`、`id="seed-2026-12-29-yakitori-oden"`、`deleted=false`。其他账本字段、行程、酒店、订单与功能不变。
+- **初始化与生效方式**：`templates/template.html` 的 `defaultMoney()` 从 `DATA.itinerary.ledger.expenses` 生成默认账本；`loadMoney()` 通过 `jp2026.money.seeds.v1` 记录已应用种子，对已有本机账本按 `id` 幂等补入缺失种子（不覆盖同 id 记录、不恢复已删除墓碑），写入 `jp2026.money.v1`；若已在共享房间且开启同步，把新增种子放入 `jp2026.money.queue.v1` 排队同步。用户清空账本或删除该记录后不会在刷新时自动复活。
+- **测试适配**：`scripts/test_ui.js` 的干净环境清理加入 `jp2026.money.seeds.v1`，并把记账/删除断言改为按新增记录查找，兼容默认账本已有 1 笔种子记录。
+- **验证状态**：当前环境无 Bash，未执行 `python scripts/analyze_route.py && python scripts/build_site.py`、3 个白名单测试或生成预览；未手动修改 `web/index.html` 与 `日本行程-2026.html`（仍为上一版构建产物，需执行器重建后种子才会进入页面），未 Commit / Push / Deploy。生成页面的实际生效需先构建部署；已有浏览器本机已同步过种子标记的用户不会再重复插入。
+
 ## v0.31.0 — 2026-12-28（12/29 交通写法精简：只写起终点与线路名）
 
 - **12/29 去程合并**：将原「JR 湘南新宿ライン 新宿→大船」「JR 横須賀線 大船→镰仓」「江ノ電 镰仓→七里ヶ浜」3 个交通条目合并为 1 个 `07:35` 条目「新宿 → 七里ヶ浜：JR 湘南新宿ライン・横須賀線＋江ノ電（途中换乘1次）」；`desc` / `transit` / 结构化 `transport` 不再写大船等中间换乘站，只保留起点新宿站、终点七里ヶ浜站与线路名，合并参考价约 ¥1,230–1,260/人（JR ¥920–950 + 江ノ電 ¥310）。

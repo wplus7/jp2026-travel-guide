@@ -2886,6 +2886,7 @@ function draftExpenseData(draft, opts = {}) {
 /* MONEY_PURE_END */
 
 const MONEY_KEY = 'jp2026.money.v1';
+const MONEY_SEED_KEY = 'jp2026.money.seeds.v1';
 const MEMBER_KEY = 'jp2026.member.v1';
 const QUEUE_KEY = 'jp2026.money.queue.v1';
 const CURSOR_KEY = 'jp2026.money.cursor.v1';
@@ -2943,6 +2944,31 @@ function safeSet(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)); return true; }
   catch (e) { toast('本机存储空间不足，请先导出备份'); return false; }
 }
+function defaultLedgerExpenses() {
+  const src = DATA && DATA.itinerary && DATA.itinerary.ledger && Array.isArray(DATA.itinerary.ledger.expenses)
+    ? DATA.itinerary.ledger.expenses : [];
+  return src.filter(x => x && x.id).map(x => normalizeRecord({
+    ...x,
+    split: x.split && typeof x.split === 'object' ? {...x.split} : undefined
+  }));
+}
+function applyLedgerSeeds(m) {
+  const stored = safeGet(MONEY_SEED_KEY, []);
+  const applied = new Set(Array.isArray(stored) ? stored.map(String) : []);
+  const added = [];
+  let changed = false;
+  for (const seed of defaultLedgerExpenses()) {
+    if (applied.has(seed.id)) continue;
+    if (!m.expenses.some(e => e && e.id === seed.id)) {
+      m.expenses.push(normalizeRecord({...seed, split: seed.split ? {...seed.split} : undefined}));
+      added.push(seed.id);
+    }
+    applied.add(seed.id);
+    changed = true;
+  }
+  if (changed) safeSet(MONEY_SEED_KEY, [...applied]);
+  return added;
+}
 function defaultMoney() {
   return {
     schema: 1, roomId: null, roomCode: null,
@@ -2950,7 +2976,7 @@ function defaultMoney() {
     rates: {...DEFAULT_RATES}, ratesUpdatedAt: '',
     budget: {totalJPY: 0, categories: {}},
     brief: '',
-    expenses: [], settingsUpdatedAt: 0
+    expenses: defaultLedgerExpenses(), settingsUpdatedAt: 0
   };
 }
 function migrateMoney(m) {
@@ -2971,13 +2997,28 @@ function migrateMoney(m) {
 function loadMoney() {
   let raw = null;
   try { raw = localStorage.getItem(MONEY_KEY); } catch (e) {}
-  if (!raw) return defaultMoney();
-  try { return migrateMoney(JSON.parse(raw)); }
-  catch (e) {
-    try { localStorage.setItem(MONEY_KEY + '.corrupt.' + Date.now(), raw); } catch (e2) {}
-    toast('账本数据损坏，已备份并新建');
-    return defaultMoney();
+  let fresh = !raw;
+  let out;
+  if (!raw) out = defaultMoney();
+  else {
+    try { out = migrateMoney(JSON.parse(raw)); }
+    catch (e) {
+      try { localStorage.setItem(MONEY_KEY + '.corrupt.' + Date.now(), raw); } catch (e2) {}
+      toast('账本数据损坏，已备份并新建');
+      out = defaultMoney();
+      fresh = true;
+    }
   }
+  const added = applyLedgerSeeds(out);
+  if (fresh || added.length) safeSet(MONEY_KEY, out);
+  if (added.length && out.roomCode && SYNC_ON) {
+    const recs = out.expenses.filter(e => added.includes(e.id)).map(e => ({
+      rec_id: e.id, kind: 'expense', payload: e, deleted: !!e.deleted,
+      updated_at: e.updatedAt, updated_by: e.updatedBy || memberId()
+    }));
+    if (recs.length) saveQueue([...loadQueue(), ...recs]);
+  }
+  return out;
 }
 function saveMoney() { return safeSet(MONEY_KEY, MONEY); }
 function loadMember() {

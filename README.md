@@ -167,7 +167,7 @@ git add -A && git commit -m "feat: ..."
 
 版本号在 `data/itinerary.json` 的 `meta.version`，遵循语义化版本；每个可用节点打 tag（当前 `v0.10.0`）。
 
-账本数据存在手机浏览器 `localStorage`（`jp2026.money.v1`）；行程调整缓存在 `jp2026.overlay.v2`（v0.16 起行程待同步队列在 `jp2026.itinerary.queue.v1`，云端共享以 `trip_revisions` 为准），记忆在 `jp2026.memories.v1`，AI 对话在 `jp2026.agent.chat.v1`，房主的锁定覆盖在 `jp2026.locks.v1`。未配置同步也能完整使用；配置方法与故障排查见 `docs/同步设置.md`。换手机或清缓存前，先在「花销 → 设置 → 导出 JSON」备份。
+账本数据存在手机浏览器 `localStorage`（`jp2026.money.v1`）；源数据里的默认账本记录在 `data/itinerary.json` 的 `ledger.expenses`，页面首次打开或升级后按 `id` 一次性补入本机账本（标记 `jp2026.money.seeds.v1`），已在共享房间时会排队同步；行程调整缓存在 `jp2026.overlay.v2`（v0.16 起行程待同步队列在 `jp2026.itinerary.queue.v1`，云端共享以 `trip_revisions` 为准），记忆在 `jp2026.memories.v1`，AI 对话在 `jp2026.agent.chat.v1`，房主的锁定覆盖在 `jp2026.locks.v1`。未配置同步也能完整使用；配置方法与故障排查见 `docs/同步设置.md`。换手机或清缓存前，先在「花销 → 设置 → 导出 JSON」备份。
 
 ## 数据与免责
 
