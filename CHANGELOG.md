@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.33.0 — 2026-12-31（新增默认账目：12/28 酒店住宿税费 ¥1,200 · 梁玥垫付 m2）
+
+- **成员与付款人映射核对**：`templates/template.html` 的默认成员为 `m1=嘉琪`、`m2=旅伴`，运行时成员姓名保存在本机/共享账本设置；项目 `CHANGELOG.md`（v0.19.0 记录）与 `docs/决策记录.md` 明确把另一位成员梁玥对应为 `m2`（王嘉琪为 `m1`），因此本笔 `payer="m2"`，未改动现有成员名称与默认成员配置。
+- **源数据**：`data/itinerary.json` 的 `ledger.expenses` 按现有账本记录格式新增 1 笔：`date="2026-12-28"`、`title="酒店住宿税费"`、`category="stay"`、`currency="JPY"`、`amountMinor=1200`、`rate=1`、`baseMinor=1200`、`payer="m2"`（梁玥垫付）、`split={mode:"equal",aMinor:600,bMinor:600}`、`id="seed-2026-12-28-hotel-tax"`、`updatedBy="m2"`、`deleted=false`；`meta.version` 升至 `0.33.0`、`meta.updated` 改为 `2026-12-31`。其他账目、行程、酒店、订单与功能不变。
+- **初始化与生效方式**：沿用 v0.32.0 的 `templates/template.html` 账本种子机制，无需再改模板：新设备由 `defaultMoney()` 从 `DATA.itinerary.ledger.expenses` 初始化为默认账本；已有本机 `jp2026.money.v1` 的设备在 `loadMoney()` 中经 `applyLedgerSeeds()` 按 `id` 幂等补入缺失种子（不覆盖同 id 记录、不复活已删除记录），并在 `jp2026.money.seeds.v1` 记录已应用 id；若已在共享房间且开启同步，会把新增种子放进 `jp2026.money.queue.v1` 排队同步给对方。
+- **保留项**：12/29 烧鸟关东煮 ¥9,416 共同支付记录、其他本机账本数据、点击日程编辑、版本徽章、AI 关闭、多人同步、概览页、卡片/简报/历史切换、共同支付与既有付款人逻辑均未改动；未手动修改 `web/index.html` 与 `日本行程-2026.html`。
+- **验证状态**：当前环境无 Bash，未执行 `python scripts/analyze_route.py && python scripts/build_site.py`、3 个白名单测试（`test_money.js` / `test_agent_server.js` / `test_agent_harness.mjs`）或生成预览；`web/index.html` 与 `日本行程-2026.html` 仍为上一版构建产物，需执行器重建后本种子才会进入页面；未 Commit / Push / Deploy。
+
 ## v0.32.0 — 2026-12-29（新增默认账目：12/29 烧鸟关东煮 ¥9,416 · 共同支付）
 
 - **源数据**：`data/itinerary.json` 新增顶层 `ledger.expenses`，按现有账本记录格式写入 1 笔：`date=2026-12-29`、`title="烧鸟关东煮"`、`category="food"`、`currency="JPY"`、`amountMinor=9416`、`rate=1`、`baseMinor=9416`、`payer="joint"`（共同支付）、`split={mode:"equal",aMinor:4708,bMinor:4708}`、`id="seed-2026-12-29-yakitori-oden"`、`deleted=false`。其他账本字段、行程、酒店、订单与功能不变。

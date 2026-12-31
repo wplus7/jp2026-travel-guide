@@ -5,9 +5,9 @@
     "traveler": "王嘉琪",
     "start": "2026-12-24",
     "end": "2027-01-03",
-    "version": "0.32.0",
+    "version": "0.33.0",
     "source": "TravelItinerary.pdf (签证行程单)",
-    "updated": "2026-12-29",
+    "updated": "2026-12-31",
     "pending": [
       {
         "text": "1/1、1/2 迪士尼指定日期票",
@@ -1726,6 +1726,29 @@
         "createdAt": 1798502400000,
         "updatedAt": 1798502400000,
         "updatedBy": "m1",
+        "deleted": false,
+        "deletedAt": null
+      },
+      {
+        "id": "seed-2026-12-28-hotel-tax",
+        "kind": "expense",
+        "category": "stay",
+        "currency": "JPY",
+        "amountMinor": 1200,
+        "rate": 1,
+        "baseMinor": 1200,
+        "payer": "m2",
+        "split": {
+          "mode": "equal",
+          "aMinor": 600,
+          "bMinor": 600
+        },
+        "date": "2026-12-28",
+        "title": "酒店住宿税费",
+        "note": "",
+        "createdAt": 1798416000000,
+        "updatedAt": 1798416000000,
+        "updatedBy": "m2",
         "deleted": false,
         "deletedAt": null
       }
